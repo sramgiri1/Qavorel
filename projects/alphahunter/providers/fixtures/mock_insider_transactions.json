@@ -1,0 +1,31 @@
+[
+  {
+    "symbol": "TEST",
+    "insiderName": "Taylor Example",
+    "insiderTitle": "Chief Product Officer",
+    "transactionDate": "2026-05-20",
+    "filingDate": "2026-05-22",
+    "transactionType": "buy",
+    "shares": 5000,
+    "price": 25.1,
+    "totalValue": 125500,
+    "ownershipAfterTransaction": 85000,
+    "sourceForm": "Form 4",
+    "currency": "USD",
+    "confidence": 0.91,
+    "fetched_at": "2026-05-30T14:17:00Z",
+    "source": {
+      "source_id": "mock_form4_TEST_2026_05_22",
+      "source_type": "sec_filing",
+      "document_id": "mock-form4-TEST-2026-05-22",
+      "filing_accession_number": "0000000000-26-000002",
+      "retrieved_at": "2026-05-30T14:17:00Z",
+      "published_at": "2026-05-22T12:00:00Z",
+      "title": "Mock TEST Form 4",
+      "reliability_score": 0.91,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  }
+]

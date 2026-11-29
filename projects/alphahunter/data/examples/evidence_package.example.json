@@ -1,0 +1,170 @@
+{
+  "id": "evidence_package_TEST_2026_05_30",
+  "schema_version": "1.0.0",
+  "created_at": "2026-05-30T14:20:00Z",
+  "updated_at": "2026-05-30T14:20:00Z",
+  "company_id": "company_TEST",
+  "ticker": "TEST",
+  "generated_at": "2026-05-30T14:20:00Z",
+  "evidence_version": "evidence-package-v1",
+  "linked_score_id": "score_TEST_alpha_score_2026_05_30",
+  "positive_evidence": [
+    {
+      "evidence_id": "evidence_TEST_growth_001",
+      "claim": "Synthetic Q1 fixture shows revenue growth in the mock period.",
+      "evidence_type": "derived_signal",
+      "source_reference": {
+        "schema_version": "1.0.0",
+        "source_id": "src_alpha_signal_TEST_growth_q1_2026",
+        "source_provider": "alphahunter_internal",
+        "source_type": "calculated",
+        "retrieved_at": "2026-05-30T14:18:00Z",
+        "reliability_score": 0.86,
+        "notes": []
+      },
+      "raw_value": {
+        "quarterly_revenue": 82000000
+      },
+      "derived_value": {
+        "quarterly_revenue_growth": 0.22
+      },
+      "confidence": 0.86,
+      "relevance": 0.8
+    }
+  ],
+  "negative_evidence": [
+    {
+      "evidence_id": "evidence_TEST_missing_valuation_001",
+      "claim": "Valuation component is missing from this Phase 1 fixture.",
+      "evidence_type": "missing_data",
+      "source_reference": {
+        "schema_version": "1.0.0",
+        "source_id": "src_alpha_score_TEST_2026_05_30",
+        "source_provider": "alphahunter_internal",
+        "source_type": "calculated",
+        "retrieved_at": "2026-05-30T14:19:00Z",
+        "reliability_score": 0.84,
+        "notes": []
+      },
+      "confidence": 0.8,
+      "relevance": 0.6
+    }
+  ],
+  "neutral_evidence": [
+    {
+      "evidence_id": "evidence_TEST_news_001",
+      "claim": "Synthetic product news item is present but treated as neutral until corroborated.",
+      "evidence_type": "raw_data",
+      "source_reference": {
+        "schema_version": "1.0.0",
+        "source_id": "src_mock_test_news_2026_05_12",
+        "source_provider": "mock_provider",
+        "source_type": "news_article",
+        "retrieved_at": "2026-05-30T14:14:00Z",
+        "reliability_score": 0.84,
+        "notes": []
+      },
+      "confidence": 0.84,
+      "relevance": 0.4
+    }
+  ],
+  "missing_data": [
+    {
+      "field": "valuation_component",
+      "reason": "No valuation fixture included for Phase 1.",
+      "impact": "Score should not be treated as complete."
+    }
+  ],
+  "source_references": [
+    {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    },
+    {
+      "schema_version": "1.0.0",
+      "source_id": "src_alpha_signal_TEST_growth_q1_2026",
+      "source_provider": "alphahunter_internal",
+      "source_type": "calculated",
+      "retrieved_at": "2026-05-30T14:18:00Z",
+      "reliability_score": 0.86,
+      "notes": []
+    }
+  ],
+  "raw_data_references": [
+    {
+      "entity_type": "quarterly_fundamentals",
+      "entity_id": "quarterly_fundamentals_TEST_2026_Q1",
+      "field": "revenue",
+      "source_reference": {
+        "schema_version": "1.0.0",
+        "source_id": "src_mock_test_q1_2026_filing",
+        "source_provider": "mock_provider",
+        "source_type": "sec_filing",
+        "retrieved_at": "2026-05-30T14:08:00Z",
+        "reliability_score": 0.94,
+        "notes": []
+      }
+    }
+  ],
+  "derived_signal_ids": [
+    "signal_TEST_revenue_growth_q1_2026"
+  ],
+  "score_component_references": [
+    {
+      "score_id": "score_TEST_alpha_score_2026_05_30",
+      "component_name": "growth",
+      "signal_ids": [
+        "signal_TEST_revenue_growth_q1_2026"
+      ],
+      "source_reference": {
+        "schema_version": "1.0.0",
+        "source_id": "src_alpha_score_TEST_2026_05_30",
+        "source_provider": "alphahunter_internal",
+        "source_type": "calculated",
+        "retrieved_at": "2026-05-30T14:19:00Z",
+        "reliability_score": 0.84,
+        "notes": []
+      }
+    }
+  ],
+  "confidence": 0.78,
+  "data_quality": {
+    "quality_status": "partial",
+    "completeness_score": 0.78,
+    "freshness_score": 0.92,
+    "consistency_score": 0.88,
+    "validation_errors": [],
+    "warnings": [
+      "Evidence package is intentionally partial for fixture coverage."
+    ],
+    "stale": false,
+    "missing_fields": [
+      "valuation_component"
+    ],
+    "provider_conflicts": [],
+    "last_validated_at": "2026-05-30T14:20:00Z"
+  },
+  "audit_status": "needs_review",
+  "source_provider": "alphahunter_internal",
+  "source_reference": {
+    "schema_version": "1.0.0",
+    "source_id": "src_alpha_evidence_TEST_2026_05_30",
+    "source_provider": "alphahunter_internal",
+    "source_type": "calculated",
+    "retrieved_at": "2026-05-30T14:20:00Z",
+    "title": "AlphaHunter Evidence Package Fixture",
+    "reliability_score": 0.78,
+    "notes": [
+      "Evidence package is traceable to raw data, derived signals, and score components."
+    ]
+  },
+  "fetched_at": "2026-05-30T14:20:00Z",
+  "notes": [
+    "Every claim includes a source reference."
+  ]
+}

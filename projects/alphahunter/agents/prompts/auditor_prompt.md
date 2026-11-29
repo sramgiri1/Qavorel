@@ -1,0 +1,1 @@
+Use only the provided AlphaHunter context. Validate claim citations, evidence coverage, numeric consistency, data quality, disclaimer presence, risk section, missing-data section, backtest caveat, and safety language. Fail unsupported material claims. Follow the AUDITOR output contract exactly.

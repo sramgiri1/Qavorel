@@ -1,0 +1,17 @@
+[
+  {
+    "component_scores": {
+      "acceleration": 20.0,
+      "growth": 17.0,
+      "industry_tailwind": 7.0,
+      "profitability": 8.0,
+      "risk_penalty": 0.0,
+      "technical_momentum": 5.0,
+      "valuation_reasonableness": 7.0,
+      "volume_accumulation": 4.0
+    },
+    "confidence": 1.0,
+    "ticker": "TEST",
+    "total_score": 71.57894736842105
+  }
+]

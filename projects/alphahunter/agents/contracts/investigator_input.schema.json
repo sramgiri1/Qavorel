@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"investigator_input.schema.json","type":"object","additionalProperties":true,"required":["contract_id","schema_version","agent_name","task_id","created_at","input_paths","required_inputs","optional_inputs","allowed_sources","forbidden_actions","guardrails","human_review_policy"]}

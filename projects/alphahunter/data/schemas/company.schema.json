@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "company.schema.json",
+  "title": "AlphaHunter Company",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9.\\-]{0,15}$"
+    },
+    "company_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "legal_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cik": {
+      "type": "string",
+      "pattern": "^\\d{10}$"
+    },
+    "lei": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string",
+      "minLength": 2
+    },
+    "exchange": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sector": {
+      "type": "string"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "website": {
+      "type": "string",
+      "format": "uri"
+    },
+    "employees": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fiscal_year_end": {
+      "type": "string",
+      "pattern": "^\\d{2}-\\d{2}$"
+    },
+    "active": {
+      "type": "boolean"
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_reference": {
+      "$ref": "source_reference.schema.json"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_quality": {
+      "$ref": "data_quality.schema.json"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "created_at",
+    "updated_at",
+    "ticker",
+    "company_name",
+    "legal_name",
+    "cik",
+    "country",
+    "exchange",
+    "sector",
+    "industry",
+    "description",
+    "website",
+    "active",
+    "source_provider",
+    "source_reference",
+    "fetched_at",
+    "confidence",
+    "data_quality",
+    "notes"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "outcome_tracker_name": "alphahunter_m6_outcome_tracker",
+  "enabled": true,
+  "input_files": {
+    "latest_report_json": "projects/alphahunter/output/nightly/latest_report.json",
+    "top_25_json": "projects/alphahunter/output/nightly/top_25.json",
+    "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
+    "brain_v2_summary_json": "projects/alphahunter/output/nightly/brain_v2_summary.json",
+    "candidate_diagnostics_json": "projects/alphahunter/output/nightly/calibration/candidate_diagnostics.json",
+    "watchlist_state_json": "projects/alphahunter/output/nightly/state/watchlist_state.json",
+    "provider_config_file": "projects/alphahunter/nightly/config/provider_config.example.json",
+    "run_log_json": "projects/alphahunter/output/nightly/run_log.json"
+  },
+  "output": {
+    "outcome_dir": "projects/alphahunter/output/nightly/outcomes",
+    "candidate_outcomes_file": "projects/alphahunter/output/nightly/outcomes/candidate_outcomes.json",
+    "selection_history_file": "projects/alphahunter/output/nightly/outcomes/selection_history.json",
+    "latest_outcome_report_json": "projects/alphahunter/output/nightly/outcomes/latest_outcome_report.json",
+    "latest_outcome_report_md": "projects/alphahunter/output/nightly/outcomes/latest_outcome_report.md",
+    "latest_outcome_summary_json": "projects/alphahunter/output/nightly/outcomes/latest_outcome_summary.json"
+  },
+  "tracking_windows": {
+    "one_day": 1,
+    "one_week": 5,
+    "one_month": 21,
+    "three_months": 63
+  },
+  "price": {
+    "use_adjusted_close": true,
+    "fallback_to_close": true,
+    "selection_price_policy": "latest_available_close",
+    "current_price_policy": "latest_available_close",
+    "minimum_price_history_days_for_drawdown": 2
+  },
+  "selection": {
+    "track_top_n": 25,
+    "track_new_entrants": true,
+    "track_score_gainers": true,
+    "deduplicate_same_ticker_same_date": true
+  },
+  "analysis": {
+    "minimum_completed_outcomes_for_summary": 5,
+    "winner_threshold": 0.0,
+    "strong_winner_threshold": 0.10,
+    "drawdown_warning_threshold": -0.10,
+    "poor_outcome_threshold": -0.05
+  },
+  "integration": {
+    "run_after_scanner": true,
+    "include_outcome_summary_in_nightly_report": true,
+    "include_outcome_summary_in_email": true
+  }
+}

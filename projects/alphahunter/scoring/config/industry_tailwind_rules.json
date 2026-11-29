@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0.0",
+  "source_fields": [
+    "sector",
+    "industry",
+    "company_name"
+  ],
+  "categories": {
+    "ai_infrastructure": {
+      "strong_keywords": [
+        "artificial intelligence",
+        "ai infrastructure",
+        "machine learning infrastructure",
+        "accelerated computing"
+      ],
+      "moderate_keywords": [
+        "ai",
+        "machine learning"
+      ],
+      "indirect_keywords": [
+        "data infrastructure",
+        "analytics software"
+      ]
+    },
+    "datacenter": {
+      "strong_keywords": [
+        "data center",
+        "datacenter",
+        "cloud infrastructure",
+        "networking infrastructure",
+        "optical networking",
+        "power infrastructure",
+        "cooling"
+      ],
+      "moderate_keywords": [
+        "cloud",
+        "networking"
+      ],
+      "indirect_keywords": [
+        "data infrastructure"
+      ]
+    },
+    "cybersecurity": {
+      "strong_keywords": [
+        "cybersecurity",
+        "identity security",
+        "cloud security",
+        "endpoint security",
+        "network security"
+      ],
+      "moderate_keywords": [
+        "security software"
+      ],
+      "indirect_keywords": [
+        "technology"
+      ]
+    },
+    "semiconductors": {
+      "strong_keywords": [
+        "semiconductor",
+        "chip",
+        "memory",
+        "storage",
+        "wafer",
+        "foundry"
+      ],
+      "moderate_keywords": [
+        "silicon"
+      ],
+      "indirect_keywords": [
+        "hardware"
+      ]
+    },
+    "semiconductor_equipment": {
+      "strong_keywords": [
+        "semiconductor equipment",
+        "lithography",
+        "etch",
+        "deposition",
+        "wafer inspection"
+      ],
+      "moderate_keywords": [
+        "process equipment"
+      ],
+      "indirect_keywords": [
+        "semiconductor"
+      ]
+    },
+    "defense_technology": {
+      "strong_keywords": [
+        "defense",
+        "aerospace",
+        "drone",
+        "unmanned",
+        "missile",
+        "radar"
+      ],
+      "moderate_keywords": [
+        "space systems"
+      ],
+      "indirect_keywords": [
+        "industrial"
+      ]
+    },
+    "energy_infrastructure": {
+      "strong_keywords": [
+        "grid",
+        "electrical equipment",
+        "power management",
+        "energy storage",
+        "transmission"
+      ],
+      "moderate_keywords": [
+        "power",
+        "infrastructure"
+      ],
+      "indirect_keywords": [
+        "industrial"
+      ]
+    },
+    "robotics": {
+      "strong_keywords": [
+        "robotics",
+        "automation robotics",
+        "autonomous systems"
+      ],
+      "moderate_keywords": [
+        "automation"
+      ],
+      "indirect_keywords": [
+        "industrial automation"
+      ]
+    },
+    "healthcare_ai": {
+      "strong_keywords": [
+        "healthcare ai",
+        "medical ai",
+        "clinical ai"
+      ],
+      "moderate_keywords": [
+        "healthcare analytics"
+      ],
+      "indirect_keywords": [
+        "healthcare technology"
+      ]
+    },
+    "cloud_infrastructure": {
+      "strong_keywords": [
+        "cloud infrastructure",
+        "cloud platform",
+        "distributed systems"
+      ],
+      "moderate_keywords": [
+        "cloud"
+      ],
+      "indirect_keywords": [
+        "data infrastructure"
+      ]
+    },
+    "industrial_automation": {
+      "strong_keywords": [
+        "industrial automation",
+        "factory automation",
+        "process automation"
+      ],
+      "moderate_keywords": [
+        "automation"
+      ],
+      "indirect_keywords": [
+        "industrial"
+      ]
+    }
+  },
+  "generic_keywords": [
+    "technology",
+    "industrial"
+  ],
+  "scores": {
+    "strong": 10,
+    "moderate": 7,
+    "indirect": 4,
+    "generic": 2,
+    "none_or_unknown": 0
+  }
+}
+

@@ -1,0 +1,7 @@
+# Run AlphaHunter at 8:30 AM New York time on weekdays.
+# Make sure your machine timezone is set correctly, or use systemd timers for timezone-aware scheduling.
+30 8 * * 1-5 cd /path/to/repo && /path/to/python3 -m projects.alphahunter.automation.run_premarket >> projects/alphahunter/output/automation/cron.log 2>&1
+
+# Dry-run example for setup validation:
+30 8 * * 1-5 cd /path/to/repo && /path/to/python3 -m projects.alphahunter.automation.run_premarket --dry-run >> projects/alphahunter/output/automation/cron.log 2>&1
+

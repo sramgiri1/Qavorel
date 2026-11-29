@@ -1,0 +1,10 @@
+{
+  "workflow_name": "relay_digest",
+  "schema_version": "1.0.0",
+  "steps": [
+    "load final reports",
+    "load review queue",
+    "generate daily digest",
+    "generate weekly digest"
+  ]
+}

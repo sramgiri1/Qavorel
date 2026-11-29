@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0.0",
+  "calibration_name": "alphahunter_m17_directional_signal_calibration_v2",
+  "enabled": true,
+  "mode": "local_outputs_only",
+  "provider_calls_allowed": false,
+  "input_files": {
+    "directional_signals_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signals.json",
+    "directional_signal_diagnostics_json": "projects/alphahunter/output/nightly/directional_signals/directional_signal_input_diagnostics.json",
+    "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
+    "candidate_diagnostics_json": "projects/alphahunter/output/nightly/calibration/candidate_diagnostics.json",
+    "triage_report_json": "projects/alphahunter/output/nightly/triage/latest_triage_report.json",
+    "review_queue_json": "projects/alphahunter/output/nightly/triage/review_queue.json",
+    "alerts_json": "projects/alphahunter/output/nightly/alerts/latest_alerts.json",
+    "outcomes_json": "projects/alphahunter/output/nightly/outcomes/candidate_outcomes.json",
+    "backtest_summary_json": "projects/alphahunter/output/nightly/backtests/latest_lightweight_backtest_summary.json",
+    "news_catalysts_json": "projects/alphahunter/output/nightly/news/latest_catalysts.json",
+    "sector_watchlists_json": "projects/alphahunter/output/nightly/sector_watchlists/latest_sector_watchlists.json",
+    "freshness_json": "projects/alphahunter/output/nightly/freshness/latest_freshness.json",
+    "provider_validation_json": "projects/alphahunter/output/nightly/provider_logs/latest_provider_validation.json"
+  },
+  "output": {
+    "calibrated_signals_json": "projects/alphahunter/output/nightly/signal_calibration/latest_calibrated_signals.json",
+    "calibrated_signals_md": "projects/alphahunter/output/nightly/signal_calibration/latest_calibrated_signals.md",
+    "calibration_summary_json": "projects/alphahunter/output/nightly/signal_calibration/latest_signal_calibration_summary.json",
+    "calibration_report_md": "projects/alphahunter/output/nightly/signal_calibration/latest_signal_calibration_report.md",
+    "signal_distribution_diagnostics_json": "projects/alphahunter/output/nightly/signal_calibration/signal_distribution_diagnostics.json",
+    "threshold_suggestions_json": "projects/alphahunter/output/nightly/signal_calibration/threshold_suggestions.json",
+    "threshold_suggestions_md": "projects/alphahunter/output/nightly/signal_calibration/threshold_suggestions.md"
+  },
+  "weights": {
+    "brain_score": 30,
+    "confidence": 15,
+    "data_reliability": 15,
+    "trend_confirmation": 15,
+    "catalyst": 10,
+    "outcome": 7,
+    "backtest": 5,
+    "sector_relative": 3
+  },
+  "thresholds": {
+    "strong_buy_positive_score": 85,
+    "buy_positive_score": 72,
+    "watch_positive_score": 55,
+    "hold_positive_score": 60,
+    "sell_negative_score": 75,
+    "sell_review_negative_score": 55,
+    "avoid_blocker_score": 80,
+    "needs_review_uncertainty_score": 50,
+    "minimum_buy_data_reliability": 65,
+    "minimum_strong_buy_data_reliability": 75,
+    "minimum_buy_confidence": 70,
+    "minimum_strong_buy_confidence": 80,
+    "calibrated_buy_raw_score": 75,
+    "calibrated_buy_positive_score": 60,
+    "calibrated_buy_data_reliability": 75,
+    "calibrated_buy_confidence": 65,
+    "calibrated_buy_negative_max": 38
+  },
+  "risk_severity": {
+    "severe_flags": [
+      "legal_regulatory_risk",
+      "financing_dilution_risk",
+      "severe_provider_conflict",
+      "critical_price_missing",
+      "critical_fundamentals_missing",
+      "stale_critical_price",
+      "severe_negative_guidance",
+      "earnings_miss_with_gap_down",
+      "liquidity_failure",
+      "data_quality_very_low"
+    ],
+    "moderate_flags": [
+      "negative_free_cash_flow",
+      "high_debt_to_equity",
+      "partial_data_fetch_warning",
+      "missing_fundamentals",
+      "medium_confidence",
+      "upcoming_earnings",
+      "provider_warning",
+      "stale_noncritical_data"
+    ],
+    "positive_drivers": [
+      "strong_base_score",
+      "sector_relative_leader",
+      "momentum_confirmation",
+      "volume_surge",
+      "positive_catalyst",
+      "confirmed_watchlist",
+      "breakout_watch",
+      "new_entrant",
+      "favorable_backtest_bucket",
+      "positive_outcome_history"
+    ]
+  },
+  "decision_rules": {
+    "severe_blocker_overrides_positive": true,
+    "moderate_risk_does_not_force_avoid": true,
+    "partial_data_warning_blocks_strong_buy": true,
+    "partial_data_warning_can_allow_buy": false,
+    "single_negative_fcf_can_still_watch": true,
+    "single_high_debt_can_still_watch": true,
+    "upcoming_earnings_forces_needs_review_if_buy_candidate": true,
+    "stale_critical_data_blocks_buy": true,
+    "stale_noncritical_data_adds_warning_only": true
+  },
+  "distribution_warnings": {
+    "needs_review_warning_ratio": 0.70,
+    "avoid_warning_ratio": 0.30,
+    "data_blocked_warning_ratio": 0.10,
+    "buy_warning_ratio": 0.40
+  },
+  "integration": {
+    "replace_directional_signal_output": true,
+    "include_calibration_scores_in_digest": true,
+    "include_distribution_warning_in_digest": true
+  }
+}

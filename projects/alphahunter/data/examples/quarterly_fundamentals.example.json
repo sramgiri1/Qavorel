@@ -1,0 +1,371 @@
+{
+  "id": "quarterly_fundamentals_TEST_2026_Q1",
+  "schema_version": "1.0.0",
+  "created_at": "2026-05-30T14:10:00Z",
+  "updated_at": "2026-05-30T14:10:00Z",
+  "company_id": "company_TEST",
+  "ticker": "TEST",
+  "fiscal_year": 2026,
+  "fiscal_quarter": 1,
+  "period_start": "2026-01-01",
+  "period_end": "2026-03-31",
+  "report_date": "2026-05-10",
+  "currency": "USD",
+  "revenue": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 82000000,
+    "normalized_value": 82000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "gross_profit": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 53300000,
+    "normalized_value": 53300000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "operating_income": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 9600000,
+    "normalized_value": 9600000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "net_income": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 7200000,
+    "normalized_value": 7200000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "eps_basic": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 0.15,
+    "normalized_value": 0.15,
+    "unit": "USD/share",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "eps_diluted": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 0.14,
+    "normalized_value": 0.14,
+    "unit": "USD/share",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "free_cash_flow": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 6100000,
+    "normalized_value": 6100000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "operating_cash_flow": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 7800000,
+    "normalized_value": 7800000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "capital_expenditures": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": -1700000,
+    "normalized_value": -1700000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "gross_margin": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 0.65,
+    "normalized_value": 0.65,
+    "unit": "ratio",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "operating_margin": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 0.1171,
+    "normalized_value": 0.1171,
+    "unit": "ratio",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "net_margin": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 0.0878,
+    "normalized_value": 0.0878,
+    "unit": "ratio",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "cash_and_equivalents": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 145000000,
+    "normalized_value": 145000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "total_debt": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 36000000,
+    "normalized_value": 36000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "shareholders_equity": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 210000000,
+    "normalized_value": 210000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "shares_outstanding_basic": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 49000000,
+    "normalized_value": 49000000,
+    "unit": "shares",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "shares_outstanding_diluted": {
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 1,
+    "currency": "USD",
+    "reported_value": 51000000,
+    "normalized_value": 51000000,
+    "unit": "shares",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_q1_2026_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "reliability_score": 0.94,
+      "notes": []
+    }
+  },
+  "restated": false,
+  "source_provider": "mock_provider",
+  "source_reference": {
+    "schema_version": "1.0.0",
+    "source_id": "src_mock_test_q1_2026_filing",
+    "source_provider": "mock_provider",
+    "source_type": "sec_filing",
+    "source_url": "https://example.com/mock-provider/test-q1-2026-filing",
+    "document_id": "mock-10q-TEST-2026-Q1",
+    "retrieved_at": "2026-05-30T14:08:00Z",
+    "published_at": "2026-05-10T12:00:00Z",
+    "title": "Mock TEST Form 10-Q",
+    "reliability_score": 0.94,
+    "notes": [
+      "Synthetic filing fixture."
+    ]
+  },
+  "fetched_at": "2026-05-30T14:08:00Z",
+  "confidence": 0.94,
+  "data_quality": {
+    "quality_status": "valid",
+    "completeness_score": 1,
+    "freshness_score": 0.93,
+    "consistency_score": 0.95,
+    "validation_errors": [],
+    "warnings": [],
+    "stale": false,
+    "missing_fields": [],
+    "provider_conflicts": [],
+    "last_validated_at": "2026-05-30T14:10:00Z"
+  },
+  "notes": [
+    "Synthetic quarterly fundamentals fixture."
+  ]
+}

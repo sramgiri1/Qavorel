@@ -1,0 +1,332 @@
+[
+  {
+    "symbol": "TEST",
+    "companyName": "Test Systems Inc.",
+    "legalName": "Test Systems Incorporated",
+    "cik": "0000123456",
+    "lei": "549300TESTSYSTEMS00",
+    "country": "US",
+    "exchange": "XNYS",
+    "sector": "Technology",
+    "industry": "Data Infrastructure",
+    "description": "Synthetic public company fixture used to test AlphaHunter universe inclusion.",
+    "website": "https://example.com/test-systems",
+    "employees": 1200,
+    "fiscalYearEnd": "12-31",
+    "active": true,
+    "confidence": 0.94,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_TEST",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe TEST Company Profile",
+      "reliability_score": 0.92,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKA",
+    "companyName": "Mock Analytics Inc.",
+    "legalName": "Mock Analytics Incorporated",
+    "cik": "0000123457",
+    "country": "US",
+    "exchange": "XNAS",
+    "sector": "Technology",
+    "industry": "Analytics Software",
+    "description": "Synthetic common stock fixture expected to pass default universe filters.",
+    "website": "https://example.com/mock-analytics",
+    "employees": 450,
+    "fiscalYearEnd": "12-31",
+    "active": true,
+    "confidence": 0.91,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKA",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKA Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKB",
+    "companyName": "Mock Preferred Systems Inc.",
+    "legalName": "Mock Preferred Systems Incorporated",
+    "cik": "0000123458",
+    "country": "US",
+    "exchange": "XNYS",
+    "sector": "Industrials",
+    "industry": "Industrial Technology",
+    "description": "Synthetic preferred share exclusion fixture.",
+    "website": "https://example.com/mock-preferred",
+    "active": true,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKB",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKB Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKETF",
+    "companyName": "Mock ETF Trust",
+    "legalName": "Mock ETF Trust",
+    "cik": "0000123459",
+    "country": "US",
+    "exchange": "ARCX",
+    "sector": "Financials",
+    "industry": "Exchange Traded Fund",
+    "description": "Synthetic ETF exclusion fixture.",
+    "website": "https://example.com/mock-etf",
+    "active": true,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKETF",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKETF Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKLOWVOL",
+    "companyName": "Mock Low Volume Inc.",
+    "legalName": "Mock Low Volume Incorporated",
+    "cik": "0000123460",
+    "country": "US",
+    "exchange": "XNAS",
+    "sector": "Technology",
+    "industry": "Infrastructure Software",
+    "description": "Synthetic low dollar-volume exclusion fixture.",
+    "website": "https://example.com/mock-lowvol",
+    "active": true,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKLOWVOL",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKLOWVOL Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKBIG",
+    "companyName": "Mock Big Platforms Inc.",
+    "legalName": "Mock Big Platforms Incorporated",
+    "cik": "0000123461",
+    "country": "US",
+    "exchange": "XNAS",
+    "sector": "Technology",
+    "industry": "Platform Software",
+    "description": "Synthetic above-market-cap-range exclusion fixture.",
+    "website": "https://example.com/mock-big",
+    "active": true,
+    "confidence": 0.91,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKBIG",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKBIG Company Profile",
+      "reliability_score": 0.91,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKPENNY",
+    "companyName": "Mock Penny Labs Inc.",
+    "legalName": "Mock Penny Labs Incorporated",
+    "cik": "0000123462",
+    "country": "US",
+    "exchange": "XNAS",
+    "sector": "Healthcare",
+    "industry": "Diagnostics",
+    "description": "Synthetic low-share-price exclusion fixture.",
+    "website": "https://example.com/mock-penny",
+    "active": true,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKPENNY",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKPENNY Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKWARRANT",
+    "companyName": "Mock Warrant Corp.",
+    "legalName": "Mock Warrant Corporation",
+    "cik": "0000123463",
+    "country": "US",
+    "exchange": "XNYS",
+    "sector": "Financials",
+    "industry": "Capital Markets",
+    "description": "Synthetic warrant exclusion fixture.",
+    "website": "https://example.com/mock-warrant",
+    "active": true,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKWARRANT",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKWARRANT Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKINACTIVE",
+    "companyName": "Mock Inactive Inc.",
+    "legalName": "Mock Inactive Incorporated",
+    "cik": "0000123464",
+    "country": "US",
+    "exchange": "XNYS",
+    "sector": "Consumer Discretionary",
+    "industry": "Specialty Retail",
+    "description": "Synthetic inactive-security exclusion fixture.",
+    "website": "https://example.com/mock-inactive",
+    "active": false,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKINACTIVE",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKINACTIVE Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKOTC",
+    "companyName": "Mock OTC Inc.",
+    "legalName": "Mock OTC Incorporated",
+    "cik": "0000123465",
+    "country": "US",
+    "exchange": "OTC",
+    "sector": "Materials",
+    "industry": "Specialty Materials",
+    "description": "Synthetic OTC exclusion fixture.",
+    "website": "https://example.com/mock-otc",
+    "active": true,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKOTC",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKOTC Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKSMALL",
+    "companyName": "Mock Too Small Inc.",
+    "legalName": "Mock Too Small Incorporated",
+    "cik": "0000123466",
+    "country": "US",
+    "exchange": "XNAS",
+    "sector": "Technology",
+    "industry": "Semiconductor Equipment",
+    "description": "Synthetic below-market-cap-range exclusion fixture.",
+    "website": "https://example.com/mock-small",
+    "active": true,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKSMALL",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKSMALL Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKSHORT",
+    "companyName": "Mock Short History Inc.",
+    "legalName": "Mock Short History Incorporated",
+    "cik": "0000123467",
+    "country": "US",
+    "exchange": "XNAS",
+    "sector": "Technology",
+    "industry": "Cloud Infrastructure",
+    "description": "Synthetic insufficient-price-history exclusion fixture.",
+    "website": "https://example.com/mock-short",
+    "active": true,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKSHORT",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKSHORT Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKNOSECURITY",
+    "companyName": "Mock No Security Inc.",
+    "legalName": "Mock No Security Incorporated",
+    "cik": "0000123468",
+    "country": "US",
+    "exchange": "XNYS",
+    "sector": "Technology",
+    "industry": "Data Services",
+    "description": "Synthetic missing-security exclusion fixture.",
+    "website": "https://example.com/mock-no-security",
+    "active": true,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:00:00Z",
+    "source": {
+      "source_id": "mock_universe_company_MOCKNOSECURITY",
+      "source_type": "manual_upload",
+      "retrieved_at": "2026-05-30T14:00:00Z",
+      "title": "Mock Universe MOCKNOSECURITY Company Profile",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  }
+]

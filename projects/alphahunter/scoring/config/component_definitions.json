@@ -1,0 +1,201 @@
+[
+  {
+    "component_name": "growth",
+    "max_score": 20,
+    "description": "Formula-based score for raw growth signals.",
+    "input_signals": [
+      "revenue_growth_yoy",
+      "revenue_growth_qoq",
+      "eps_diluted_growth_yoy",
+      "free_cash_flow_growth_yoy",
+      "gross_profit_growth_yoy",
+      "net_income_growth_yoy"
+    ],
+    "scoring_formula": "threshold points: revenue_yoy 0-8, revenue_qoq 0-3, eps_yoy 0-3, fcf_yoy 0-2, gross_profit_yoy 0-2, net_income_yoy 0-2",
+    "thresholds": {
+      "revenue_growth_yoy": [[0, 0], [0.1, 2], [0.25, 4], [0.4, 6], ["above", 8]],
+      "revenue_growth_qoq": [[0, 0], [0.05, 1], [0.1, 2], ["above", 3]],
+      "eps_diluted_growth_yoy": [[0, 0], [0.2, 1], [0.5, 2], ["above", 3]],
+      "free_cash_flow_growth_yoy": [[0, 0], [0.25, 1], ["above", 2]],
+      "gross_profit_growth_yoy": [[0, 0], [0.25, 1], ["above", 2]],
+      "net_income_growth_yoy": [[0, 0], [0.25, 1], ["above", 2]]
+    },
+    "missing_data_behavior": "Missing revenue_growth_yoy is critical; missing secondary signals reduce confidence.",
+    "confidence_impact": "critical -0.10, secondary -0.03",
+    "calculation_version": "alpha_score_v1.0.0"
+  },
+  {
+    "component_name": "acceleration",
+    "max_score": 20,
+    "description": "Formula-based score for growth and margin acceleration signals.",
+    "input_signals": [
+      "revenue_growth_acceleration_3q",
+      "revenue_growth_acceleration_consistency",
+      "eps_growth_acceleration_3q",
+      "gross_margin_acceleration_3q",
+      "operating_margin_acceleration_3q",
+      "free_cash_flow_margin_acceleration_3q",
+      "revenue_growth_trend_slope"
+    ],
+    "scoring_formula": "threshold points: revenue acceleration 0-6, consistency 0-4, eps acceleration 0-3, three margin acceleration signals 0-2 each, trend slope 0-1",
+    "thresholds": {
+      "strong_acceleration": 0.15,
+      "modest_acceleration": 0.02,
+      "flat_tolerance": 0.005,
+      "strong_eps_acceleration": 0.25,
+      "modest_eps_acceleration": 0.02
+    },
+    "missing_data_behavior": "Missing acceleration signals reduce confidence and score unavailable subcomponents as zero.",
+    "confidence_impact": "secondary -0.03 per missing acceleration signal",
+    "calculation_version": "alpha_score_v1.0.0"
+  },
+  {
+    "component_name": "profitability",
+    "max_score": 10,
+    "description": "Formula-based score for raw profitability and quality signals.",
+    "input_signals": [
+      "gross_margin",
+      "operating_margin",
+      "net_margin",
+      "free_cash_flow_margin",
+      "operating_cash_flow_margin",
+      "return_on_equity"
+    ],
+    "scoring_formula": "threshold points: gross margin 0-2, operating margin 0-2, net margin 0-1, FCF margin 0-2, OCF margin 0-1, ROE 0-2",
+    "thresholds": {
+      "gross_margin_mid": 0.2,
+      "gross_margin_high": 0.4,
+      "operating_margin_mid": 0.0,
+      "operating_margin_high": 0.1,
+      "fcf_margin_mid": 0.0,
+      "fcf_margin_high": 0.1,
+      "roe_mid": 0.0,
+      "roe_high": 0.15
+    },
+    "missing_data_behavior": "Missing profitability signals reduce confidence and score unavailable subcomponents as zero.",
+    "confidence_impact": "secondary -0.03 per missing profitability signal",
+    "calculation_version": "alpha_score_v1.0.0"
+  },
+  {
+    "component_name": "technical_momentum",
+    "max_score": 15,
+    "description": "Formula-based score for technical confirmation signals.",
+    "input_signals": [
+      "price_above_50dma",
+      "price_above_200dma",
+      "distance_from_52_week_high",
+      "percent_return_1m",
+      "percent_return_3m",
+      "percent_return_6m",
+      "percent_return_12m"
+    ],
+    "scoring_formula": "threshold points: price above 50DMA 0/3, price above 200DMA 0/3, distance from high 0-3, returns 0-6",
+    "thresholds": {
+      "near_high_5pct": -0.05,
+      "near_high_10pct": -0.1,
+      "near_high_20pct": -0.2,
+      "return_3m_high": 0.1,
+      "return_6m_high": 0.2
+    },
+    "missing_data_behavior": "Missing price-history signals reduce confidence and score unavailable subcomponents as zero.",
+    "confidence_impact": "secondary -0.03 per missing technical signal",
+    "calculation_version": "alpha_score_v1.0.0"
+  },
+  {
+    "component_name": "volume_accumulation",
+    "max_score": 10,
+    "description": "Formula-based score for volume behavior. This is not institutional accumulation.",
+    "input_signals": [
+      "relative_volume_30d",
+      "relative_volume_90d",
+      "dollar_volume_change_30d_vs_90d",
+      "volume_trend_slope_30d",
+      "average_dollar_volume_30d"
+    ],
+    "scoring_formula": "threshold points: relative volume 30D 0-4, relative volume 90D 0-2, dollar volume change 0-2, volume slope 0-1, average dollar volume 0-1",
+    "thresholds": {
+      "relative_volume_30d": [1.0, 1.5, 2.0, 3.0],
+      "relative_volume_90d": [1.0, 2.0],
+      "dollar_volume_change_high": 0.25
+    },
+    "missing_data_behavior": "Missing volume signals reduce confidence and score unavailable subcomponents as zero.",
+    "confidence_impact": "secondary -0.03 per missing volume signal",
+    "calculation_version": "alpha_score_v1.0.0"
+  },
+  {
+    "component_name": "valuation_reasonableness",
+    "max_score": 10,
+    "description": "Formula-based score for valuation reasonableness relative to growth and cash flow.",
+    "input_signals": [
+      "price_to_sales_ttm",
+      "price_to_free_cash_flow_ttm",
+      "earnings_yield_ttm",
+      "revenue_growth_adjusted_price_to_sales",
+      "enterprise_value_to_sales"
+    ],
+    "scoring_formula": "threshold points: growth-adjusted P/S 0-4, P/S 0-2, P/FCF 0-2, earnings yield 0-1, EV/Sales 0-1",
+    "thresholds": {
+      "growth_adjusted_ps": [0.15, 0.3, 0.6, 1.0],
+      "price_to_sales": [5, 10],
+      "price_to_fcf": [30, 60],
+      "ev_to_sales": 10
+    },
+    "missing_data_behavior": "Missing valuation signals reduce confidence and score unavailable subcomponents as zero.",
+    "confidence_impact": "secondary -0.03 per missing valuation signal",
+    "calculation_version": "alpha_score_v1.0.0"
+  },
+  {
+    "component_name": "industry_tailwind",
+    "max_score": 10,
+    "description": "Deterministic sector and industry keyword rule score.",
+    "input_signals": [],
+    "scoring_formula": "deterministic keyword match over universe sector and industry fields",
+    "thresholds": {
+      "strong": 10,
+      "moderate": 7,
+      "indirect": 4,
+      "generic": 2,
+      "unknown": 0
+    },
+    "missing_data_behavior": "Unknown sector or industry scores zero with confidence impact.",
+    "confidence_impact": "secondary -0.03 when sector and industry are missing",
+    "calculation_version": "alpha_score_v1.0.0"
+  },
+  {
+    "component_name": "risk_penalty",
+    "max_score": 0,
+    "description": "Formula-based negative penalty from raw risk flags.",
+    "input_signals": [
+      "negative_revenue_growth_flag",
+      "negative_free_cash_flow_flag",
+      "negative_fcf_margin_flag",
+      "high_debt_to_equity_flag",
+      "declining_gross_margin_yoy_flag",
+      "declining_operating_margin_yoy_flag",
+      "share_dilution_flag",
+      "insufficient_price_history_flag",
+      "missing_fundamentals_flag",
+      "stale_data_flag",
+      "debt_to_equity",
+      "cash_to_debt"
+    ],
+    "scoring_formula": "sum configured risk flag penalties and clamp to [-25, 0]",
+    "thresholds": {
+      "negative_revenue_growth_flag": -5,
+      "negative_free_cash_flow_flag": -3,
+      "negative_fcf_margin_flag": -3,
+      "high_debt_to_equity_flag": -4,
+      "declining_gross_margin_yoy_flag": -2,
+      "declining_operating_margin_yoy_flag": -2,
+      "share_dilution_flag": -3,
+      "insufficient_price_history_flag": -3,
+      "missing_fundamentals_flag": -5,
+      "stale_data_flag": -3,
+      "min_penalty": -25
+    },
+    "missing_data_behavior": "Missing critical data may create a risk penalty and reduces confidence.",
+    "confidence_impact": "critical -0.10 for missing fundamentals, secondary -0.03 for missing risk flags",
+    "calculation_version": "alpha_score_v1.0.0"
+  }
+]
+

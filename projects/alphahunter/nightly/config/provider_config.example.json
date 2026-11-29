@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "provider_mode": "cache-first",
+  "primary_provider": "etrade",
+  "fallback_providers": ["yfinance", "fmp", "finnhub"],
+  "market_data_primary": "auto",
+  "etrade_market_data": {
+    "enabled": true,
+    "use_as_primary_quote_provider": true,
+    "environment": "production",
+    "default_detail_flag": "ALL",
+    "require_earnings_date": true,
+    "batch_size": 25,
+    "allow_override_symbol_count": false,
+    "max_quote_calls_per_run": 40,
+    "throttle_seconds_between_batches": 0.25,
+    "require_realtime_for_sandbox_eligibility": true,
+    "allow_delayed_for_analysis": true,
+    "never_use_sandbox_quotes_for_live_selection": true,
+    "realtime_cache_ttl_seconds": 60,
+    "delayed_cache_ttl_seconds": 900
+  },
+  "fmp": {
+    "base_url": "https://financialmodelingprep.com/stable",
+    "use_stable_endpoints": true,
+    "legacy_endpoints_enabled": false
+  },
+  "enabled_providers": {
+    "etrade": {
+      "enabled": true,
+      "requires_api_key": true,
+      "role": "primary_quote_market_snapshot"
+    },
+    "fmp": {
+      "enabled": true,
+      "requires_api_key": true,
+      "api_key_env": "ALPHAHUNTER_FMP_API_KEY",
+      "role": "primary_fundamentals_and_profile"
+    },
+    "finnhub": {
+      "enabled": true,
+      "requires_api_key": true,
+      "api_key_env": "ALPHAHUNTER_FINNHUB_API_KEY",
+      "role": "secondary_profile_quote_earnings"
+    },
+    "yfinance": {
+      "enabled": true,
+      "requires_api_key": false,
+      "role": "fallback_price_history_and_profile"
+    },
+    "polygon": {
+      "enabled": false,
+      "requires_api_key": true,
+      "api_key_env": "ALPHAHUNTER_POLYGON_API_KEY",
+      "role": "future_price_data"
+    }
+  },
+  "field_preference": {
+    "company_name": ["fmp", "finnhub", "yfinance"],
+    "sector": ["fmp", "finnhub", "yfinance"],
+    "industry": ["fmp", "finnhub", "yfinance"],
+    "description": ["fmp", "finnhub", "yfinance"],
+    "exchange": ["fmp", "finnhub", "yfinance"],
+    "latest_price": ["etrade", "yfinance", "fmp", "finnhub"],
+    "market_cap": ["fmp", "finnhub", "yfinance"],
+    "shares_outstanding": ["fmp", "yfinance", "finnhub"],
+    "price_history": ["yfinance", "fmp"],
+    "revenue_growth": ["fmp", "finnhub", "yfinance"],
+    "earnings_growth": ["fmp", "finnhub", "yfinance"],
+    "gross_margin": ["fmp", "finnhub", "yfinance"],
+    "operating_margin": ["fmp", "finnhub", "yfinance"],
+    "profit_margin": ["fmp", "finnhub", "yfinance"],
+    "free_cash_flow": ["fmp", "yfinance"],
+    "debt_to_equity": ["fmp", "finnhub", "yfinance"],
+    "return_on_equity": ["fmp", "finnhub", "yfinance"],
+    "earnings_date": ["etrade", "fmp", "finnhub"],
+    "recent_news": ["fmp", "finnhub"]
+  },
+  "cache": {
+    "enabled": true,
+    "cache_dir": "projects/alphahunter/output/nightly/provider_cache",
+    "quote_ttl_minutes": 30,
+    "price_history_ttl_hours": 12,
+    "fundamentals_ttl_hours": 24,
+    "company_profile_ttl_hours": 168,
+    "earnings_ttl_hours": 24,
+    "news_ttl_hours": 6
+  },
+  "timeouts": {
+    "per_request_seconds": 15,
+    "per_ticker_seconds": 20
+  },
+  "retry": {
+    "enabled": true,
+    "max_retries": 1,
+    "backoff_seconds": 2
+  },
+  "provider_runtime": {
+    "connect_timeout_seconds": 5,
+    "read_timeout_seconds": 10,
+    "request_timeout_seconds": 15,
+    "max_retries": 1,
+    "retry_delay_seconds": 2,
+    "max_provider_runtime_seconds": 180,
+    "max_ticker_provider_seconds": 20,
+    "circuit_breaker_failure_count": 5,
+    "circuit_breaker_cooldown_seconds": 300
+  },
+  "fmp_budget": {
+    "enabled": true,
+    "max_live_calls_per_run": 25,
+    "max_live_calls_per_ticker": 2,
+    "prefer_cache": true,
+    "stop_when_budget_exhausted": true
+  },
+  "validation": {
+    "warn_on_market_cap_conflict_percentage": 10,
+    "warn_on_price_conflict_percentage": 3,
+    "warn_on_revenue_growth_missing": true,
+    "warn_on_fundamentals_missing": true,
+    "minimum_price_history_days": 120
+  },
+  "data_quality": {
+    "minimum_required_fields": [
+      "ticker",
+      "latest_price",
+      "price_history",
+      "average_dollar_volume_30d"
+    ]
+  }
+}

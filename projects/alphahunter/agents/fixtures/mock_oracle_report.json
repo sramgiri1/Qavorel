@@ -1,0 +1,122 @@
+{
+  "alpha_score": 71.57894736842105,
+  "audit_status": "passed",
+  "backtest_context": {
+    "caveat": "Backtest context is historical and assumption-dependent.",
+    "summary_path": "projects/alphahunter/output/backtests/latest_backtest_summary.json",
+    "validation_status": "passed"
+  },
+  "citations": [
+    {
+      "backtest_result_id": null,
+      "citation_id": "citation_analyst_TEST",
+      "citation_type": "evidence",
+      "evidence_id": "evidence_TEST_growth_revenue_growth_yoy",
+      "notes": [
+        "Deterministic Phase 7 citation."
+      ],
+      "quote_or_value": 71.57894736842105,
+      "score_id": "score_TEST_alpha_score_v1_1_0_0",
+      "signal_id": null,
+      "source_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+      "source_reference": null
+    },
+    {
+      "backtest_result_id": null,
+      "citation_id": "citation_investigator_TEST",
+      "citation_type": "evidence",
+      "evidence_id": "evidence_TEST_risk_penalty_component",
+      "notes": [
+        "Deterministic Phase 7 citation."
+      ],
+      "quote_or_value": null,
+      "score_id": "score_TEST_alpha_score_v1_1_0_0",
+      "signal_id": null,
+      "source_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+      "source_reference": null
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "claim_analyst_score_TEST",
+      "claim_text": "TEST has an evidence-backed setup with Alpha Score 71.57894736842105 and confidence 1.0.",
+      "claim_type": "score",
+      "confidence": 1.0,
+      "data_quality": {
+        "quality_status": "valid"
+      },
+      "evidence_ids": [
+        "evidence_TEST_growth_revenue_growth_yoy"
+      ],
+      "notes": [],
+      "source_paths": [
+        "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json"
+      ],
+      "support_status": "supported",
+      "supported": true
+    },
+    {
+      "claim_id": "claim_investigator_TEST",
+      "claim_text": "TEST has risk evidence that must be weighed against the positive setup.",
+      "claim_type": "risk",
+      "confidence": 1.0,
+      "data_quality": {
+        "quality_status": "valid"
+      },
+      "evidence_ids": [
+        "evidence_TEST_risk_penalty_component"
+      ],
+      "notes": [],
+      "source_paths": [
+        "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json"
+      ],
+      "support_status": "supported",
+      "supported": true
+    }
+  ],
+  "company_name": "Mock universe daily price TEST 2026-04-20",
+  "confidence": 1.0,
+  "disclaimer": "This report is for research purposes only and is not investment advice. It does not recommend buying, selling, or holding any security. Backtest results are hypothetical and do not guarantee future performance.",
+  "generated_at": "2026-05-30T19:00:00Z",
+  "human_review_status": "required",
+  "key_risks": [
+    "Risk penalty was 0.0%, reducing the Alpha Score after positive component normalization.",
+    "price above 50dma was false, contributing to the Technical Momentum Score.",
+    "price above 200dma was false, contributing to the Technical Momentum Score.",
+    "percent return 1m was 0.0%, contributing to the Technical Momentum Score.",
+    "percent return 3m was 0.0%, contributing to the Technical Momentum Score.",
+    "percent return 6m was 0.0%, contributing to the Technical Momentum Score."
+  ],
+  "key_signals": [
+    "revenue growth yoy was 32.3%, contributing to the Growth Score.",
+    "revenue growth acceleration 3q was 19.8%, contributing to the Acceleration Score.",
+    "Industry Tailwind Score contributed 7.00 of 10.00 points using deterministic sector and industry rules.",
+    "gross margin was 65.0%, contributing to the Profitability Score.",
+    "The latest price was 0.0% from the 52-week high, contributing to the Technical Momentum Score."
+  ],
+  "missing_data": [],
+  "negative_case": [
+    "Risk penalty was 0.0%, reducing the Alpha Score after positive component normalization.",
+    "price above 50dma was false, contributing to the Technical Momentum Score.",
+    "price above 200dma was false, contributing to the Technical Momentum Score.",
+    "percent return 1m was 0.0%, contributing to the Technical Momentum Score.",
+    "percent return 3m was 0.0%, contributing to the Technical Momentum Score.",
+    "percent return 6m was 0.0%, contributing to the Technical Momentum Score."
+  ],
+  "positive_case": [
+    "revenue growth yoy was 32.3%, contributing to the Growth Score.",
+    "revenue growth acceleration 3q was 19.8%, contributing to the Acceleration Score.",
+    "Industry Tailwind Score contributed 7.00 of 10.00 points using deterministic sector and industry rules.",
+    "gross margin was 65.0%, contributing to the Profitability Score.",
+    "The latest price was 0.0% from the 52-week high, contributing to the Technical Momentum Score.",
+    "relative volume 30d was 100.0%, contributing to the Volume Behavior Score."
+  ],
+  "report_version": "1.0.0",
+  "safety_check": {
+    "errors": [],
+    "hits": [],
+    "passed": true
+  },
+  "setup_summary": "TEST has an evidence-backed setup with Alpha Score 71.57894736842105 and confidence 1.0.",
+  "ticker": "TEST"
+}

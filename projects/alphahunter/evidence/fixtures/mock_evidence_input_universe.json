@@ -1,0 +1,198 @@
+[
+  {
+    "active": true,
+    "average_daily_dollar_volume": 29903433.333333332,
+    "average_daily_volume": 1196333.3333333333,
+    "company_id": "company_TEST",
+    "company_name": "Test Systems Inc.",
+    "confidence": 0.91,
+    "country": "US",
+    "currency": "USD",
+    "data_quality": {
+      "completeness_score": 0.96,
+      "consistency_score": 0.95,
+      "freshness_score": 0.94,
+      "last_validated_at": "2026-05-30T10:45:04Z",
+      "missing_fields": [],
+      "provider_conflicts": [],
+      "quality_status": "valid",
+      "stale": false,
+      "validation_errors": [],
+      "warnings": []
+    },
+    "exchange": "XNYS",
+    "exclusion_reasons": [],
+    "generated_at": "2026-05-30T10:45:04Z",
+    "included": true,
+    "industry": "Data Infrastructure",
+    "market_cap": 1250000000.0,
+    "market_cap_bucket": "small_cap",
+    "price_history_days": 67,
+    "primary_listing": true,
+    "sector": "Technology",
+    "security_id": "security_TEST_common",
+    "security_type": "common_stock",
+    "share_price": 25.0,
+    "source_references": [
+      {
+        "notes": [
+          "Mock fixture data for provider contract testing."
+        ],
+        "reliability_score": 0.92,
+        "retrieved_at": "2026-05-30T14:00:00Z",
+        "schema_version": "1.0.0",
+        "source_id": "mock_company_profile_TEST",
+        "source_provider": "mock",
+        "source_type": "manual_upload",
+        "title": "Mock TEST Company Profile"
+      },
+      {
+        "notes": [
+          "Mock fixture data for provider contract testing."
+        ],
+        "reliability_score": 0.91,
+        "retrieved_at": "2026-05-30T14:01:00Z",
+        "schema_version": "1.0.0",
+        "source_id": "mock_security_TEST",
+        "source_provider": "mock",
+        "source_type": "exchange_data",
+        "title": "Mock TEST Security Master"
+      },
+      {
+        "notes": [
+          "Mock fixture data for provider contract testing."
+        ],
+        "reliability_score": 0.93,
+        "retrieved_at": "2026-05-30T14:02:00Z",
+        "schema_version": "1.0.0",
+        "source_id": "mock_daily_price_TEST_2026_05_28",
+        "source_provider": "mock",
+        "source_type": "exchange_data",
+        "title": "Mock TEST Daily Price 2026-05-28"
+      },
+      {
+        "notes": [
+          "Mock fixture data for provider contract testing."
+        ],
+        "reliability_score": 0.93,
+        "retrieved_at": "2026-05-30T14:02:00Z",
+        "schema_version": "1.0.0",
+        "source_id": "mock_daily_price_TEST_2026_05_29",
+        "source_provider": "mock",
+        "source_type": "exchange_data",
+        "title": "Mock TEST Daily Price 2026-05-29"
+      },
+      {
+        "notes": [
+          "Mock fixture data for provider contract testing."
+        ],
+        "reliability_score": 0.93,
+        "retrieved_at": "2026-05-30T14:02:00Z",
+        "schema_version": "1.0.0",
+        "source_id": "mock_universe_price_TEST_TEST_1",
+        "source_provider": "mock",
+        "source_type": "exchange_data",
+        "title": "Mock universe daily price TEST 2026-03-02"
+      }
+    ],
+    "ticker": "TEST"
+  },
+  {
+    "active": true,
+    "average_daily_dollar_volume": 6400000.0,
+    "average_daily_volume": 800000.0,
+    "company_id": "company_MOCKA",
+    "company_name": "Mock Analytics Inc.",
+    "confidence": 0.91,
+    "country": "US",
+    "currency": "USD",
+    "data_quality": {
+      "completeness_score": 0.96,
+      "consistency_score": 0.95,
+      "freshness_score": 0.94,
+      "last_validated_at": "2026-05-30T10:45:04Z",
+      "missing_fields": [],
+      "provider_conflicts": [],
+      "quality_status": "valid",
+      "stale": false,
+      "validation_errors": [],
+      "warnings": []
+    },
+    "exchange": "XNAS",
+    "exclusion_reasons": [],
+    "generated_at": "2026-05-30T10:45:04Z",
+    "included": true,
+    "industry": "Analytics Software",
+    "market_cap": 500000000.0,
+    "market_cap_bucket": "micro_cap",
+    "price_history_days": 65,
+    "primary_listing": true,
+    "sector": "Technology",
+    "security_id": "security_MOCKA_common",
+    "security_type": "common_stock",
+    "share_price": 8.0,
+    "source_references": [
+      {
+        "notes": [
+          "Mock fixture data for provider contract testing."
+        ],
+        "reliability_score": 0.9,
+        "retrieved_at": "2026-05-30T14:00:00Z",
+        "schema_version": "1.0.0",
+        "source_id": "mock_universe_company_MOCKA",
+        "source_provider": "mock",
+        "source_type": "manual_upload",
+        "title": "Mock Universe MOCKA Company Profile"
+      },
+      {
+        "notes": [
+          "Mock fixture data for provider contract testing."
+        ],
+        "reliability_score": 0.91,
+        "retrieved_at": "2026-05-30T14:01:00Z",
+        "schema_version": "1.0.0",
+        "source_id": "mock_universe_security_MOCKA",
+        "source_provider": "mock",
+        "source_type": "exchange_data",
+        "title": "Mock Universe MOCKA Security Master"
+      },
+      {
+        "notes": [
+          "Mock fixture data for provider contract testing."
+        ],
+        "reliability_score": 0.91,
+        "retrieved_at": "2026-05-30T14:02:00Z",
+        "schema_version": "1.0.0",
+        "source_id": "mock_universe_price_MOCKA_MOCKA_1",
+        "source_provider": "mock",
+        "source_type": "exchange_data",
+        "title": "Mock universe daily price MOCKA 2026-03-02"
+      },
+      {
+        "notes": [
+          "Mock fixture data for provider contract testing."
+        ],
+        "reliability_score": 0.91,
+        "retrieved_at": "2026-05-30T14:02:00Z",
+        "schema_version": "1.0.0",
+        "source_id": "mock_universe_price_MOCKA_MOCKA_2",
+        "source_provider": "mock",
+        "source_type": "exchange_data",
+        "title": "Mock universe daily price MOCKA 2026-03-03"
+      },
+      {
+        "notes": [
+          "Mock fixture data for provider contract testing."
+        ],
+        "reliability_score": 0.91,
+        "retrieved_at": "2026-05-30T14:02:00Z",
+        "schema_version": "1.0.0",
+        "source_id": "mock_universe_price_MOCKA_MOCKA_3",
+        "source_provider": "mock",
+        "source_type": "exchange_data",
+        "title": "Mock universe daily price MOCKA 2026-03-04"
+      }
+    ],
+    "ticker": "MOCKA"
+  }
+]

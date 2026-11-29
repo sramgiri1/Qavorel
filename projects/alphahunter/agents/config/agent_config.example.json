@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "agent_run_name": "alphahunter_research_agents_v1",
+  "agent_version": "1.0.0",
+  "mode": "deterministic",
+  "score_file": "projects/alphahunter/output/scores/latest_scores.json",
+  "top_score_file": "projects/alphahunter/output/scores/top_50.json",
+  "signal_file": "projects/alphahunter/output/signals/latest_signals.json",
+  "evidence_index_file": "projects/alphahunter/output/evidence/latest_evidence_index.json",
+  "evidence_package_dir": "projects/alphahunter/output/evidence/packages",
+  "backtest_summary_file": "projects/alphahunter/output/backtests/latest_backtest_summary.json",
+  "backtest_result_file": "projects/alphahunter/output/backtests/latest_backtest_result.json",
+  "candidate_selection": {
+    "top_n": 10,
+    "min_alpha_score": 70,
+    "min_confidence": 0.65,
+    "require_evidence_package": true,
+    "require_backtest_context": true
+  },
+  "human_review": {
+    "required_for_all_oracle_reports": true,
+    "required_for_score_above": 85,
+    "required_for_confidence_below": 0.65,
+    "required_for_audit_warnings": true
+  },
+  "safety": {
+    "block_recommendation_language": true,
+    "require_claim_citations": true,
+    "require_disclaimer": true
+  },
+  "output": {
+    "write_json": true,
+    "write_markdown": true,
+    "write_audit": true,
+    "write_review_queue": true
+  }
+}

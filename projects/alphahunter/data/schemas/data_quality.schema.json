@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "data_quality.schema.json",
+  "title": "AlphaHunter Data Quality",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "quality_status": {
+      "type": "string",
+      "enum": [
+        "valid",
+        "partial",
+        "stale",
+        "conflicting",
+        "invalid",
+        "unknown"
+      ]
+    },
+    "completeness_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "freshness_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "consistency_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "validation_errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "stale_reason": {
+      "type": "string"
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provider_conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "providers",
+          "description"
+        ]
+      }
+    },
+    "last_validated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "quality_status",
+    "completeness_score",
+    "freshness_score",
+    "consistency_score",
+    "validation_errors",
+    "warnings",
+    "stale",
+    "missing_fields",
+    "provider_conflicts",
+    "last_validated_at"
+  ]
+}

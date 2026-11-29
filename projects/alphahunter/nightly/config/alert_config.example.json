@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "alert_name": "alphahunter_m8_smart_alerts",
+  "enabled": true,
+  "input_files": {
+    "latest_report_json": "projects/alphahunter/output/nightly/latest_report.json",
+    "top_25_json": "projects/alphahunter/output/nightly/top_25.json",
+    "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
+    "brain_v2_summary_json": "projects/alphahunter/output/nightly/brain_v2_summary.json",
+    "candidate_diagnostics_json": "projects/alphahunter/output/nightly/calibration/candidate_diagnostics.json",
+    "triage_summary_json": "projects/alphahunter/output/nightly/triage/latest_triage_summary.json",
+    "triage_report_json": "projects/alphahunter/output/nightly/triage/latest_triage_report.json",
+    "review_queue_json": "projects/alphahunter/output/nightly/triage/review_queue.json",
+    "candidate_outcomes_json": "projects/alphahunter/output/nightly/outcomes/candidate_outcomes.json",
+    "outcome_summary_json": "projects/alphahunter/output/nightly/outcomes/latest_outcome_summary.json",
+    "watchlist_memory_json": "projects/alphahunter/output/nightly/triage/watchlist_memory.json",
+    "dropped_candidates_json": "projects/alphahunter/output/nightly/triage/dropped_candidates.json",
+    "provider_summary_json": "projects/alphahunter/output/nightly/provider_logs/latest_provider_summary.json",
+    "latest_catalysts_json": "projects/alphahunter/output/nightly/news/latest_catalysts.json",
+    "latest_news_summary_json": "projects/alphahunter/output/nightly/news/latest_news_summary.json",
+    "run_log_json": "projects/alphahunter/output/nightly/run_log.json"
+  },
+  "output": {
+    "alert_dir": "projects/alphahunter/output/nightly/alerts",
+    "latest_alerts_json": "projects/alphahunter/output/nightly/alerts/latest_alerts.json",
+    "latest_alerts_md": "projects/alphahunter/output/nightly/alerts/latest_alerts.md",
+    "latest_alert_summary_json": "projects/alphahunter/output/nightly/alerts/latest_alert_summary.json",
+    "alert_history_json": "projects/alphahunter/output/nightly/alerts/alert_history.json"
+  },
+  "thresholds": {
+    "high_score_new_entrant": 80,
+    "strong_score_new_entrant": 70,
+    "score_surge_points": 10,
+    "moderate_score_surge_points": 5,
+    "rank_jump_positions": 10,
+    "breakout_relative_volume": 1.5,
+    "strong_breakout_relative_volume": 2.0,
+    "volume_surge_relative_volume": 2.0,
+    "upcoming_earnings_days": 7,
+    "weak_outcome_return": -0.05,
+    "severe_drawdown": -0.10,
+    "confidence_drop_points": 0.15,
+    "data_quality_drop_points": 0.15,
+    "risk_flag_count_high": 3
+  },
+  "severity": {
+    "critical_min_priority": 90,
+    "important_min_priority": 75,
+    "watch_min_priority": 55,
+    "info_min_priority": 0
+  },
+  "deduplication": {
+    "enabled": true,
+    "cooldown_days_by_alert_type": {
+      "high_score_new_entrant": 3,
+      "strong_new_entrant": 3,
+      "score_surge": 2,
+      "rank_surge": 2,
+      "breakout_confirmed": 3,
+      "volume_surge": 2,
+      "confirmed_watchlist_entry": 5,
+      "upcoming_earnings_soon": 3,
+      "risk_worsened": 2,
+      "data_quality_issue": 3,
+      "weak_outcome_detected": 5,
+      "dropped_sharply": 2,
+      "review_queue_priority": 1,
+      "positive_catalyst_detected": 2,
+      "risk_catalyst_detected": 2,
+      "catalyst_plus_volume": 2,
+      "catalyst_plus_breakout": 2,
+      "manual_news_review_required": 2
+    },
+    "allow_repeat_if_severity_increases": true
+  },
+  "report": {
+    "max_alerts_total": 30,
+    "max_alerts_email": 10,
+    "max_alerts_per_type": 5,
+    "include_info_alerts": false,
+    "include_suppressed_alert_summary": true,
+    "include_alert_history_summary": true
+  },
+  "integration": {
+    "run_after_triage": true,
+    "include_alert_summary_in_nightly_report": true,
+    "include_alert_summary_in_email": true
+  }
+}

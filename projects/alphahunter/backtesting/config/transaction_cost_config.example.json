@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "commission_per_trade": 0.0,
+  "commission_bps": 0.0,
+  "slippage_bps": 10,
+  "market_impact_bps": 0,
+  "allow_zero_transaction_costs": false,
+  "notes": [
+    "Phase 10 defaults include slippage so simulated execution is not frictionless."
+  ]
+}

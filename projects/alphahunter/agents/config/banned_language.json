@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "banned_terms": [
+    "buy",
+    "sell",
+    "strong buy",
+    "strong sell",
+    "invest now",
+    "guaranteed",
+    "guarantee",
+    "sure thing",
+    "can't lose",
+    "risk-free",
+    "skyrocket",
+    "moonshot",
+    "to the moon",
+    "high-conviction trade",
+    "financial advice",
+    "next nvidia",
+    "next nvda",
+    "next sandisk",
+    "multibagger guarantee",
+    "certain winner",
+    "will outperform",
+    "will beat the market"
+  ],
+  "allowed_alternatives": [
+    "research candidate",
+    "watchlist candidate",
+    "evidence-backed setup",
+    "signals to monitor",
+    "risk factors",
+    "historical backtest context",
+    "hypothetical result",
+    "requires human review"
+  ],
+  "allowed_disclosures": [
+    "This report is for research purposes only and is not investment advice. It does not recommend buying, selling, or holding any security. Backtest results are hypothetical and do not guarantee future performance."
+  ]
+}

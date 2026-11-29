@@ -1,0 +1,12 @@
+{
+  "quality_status": "valid",
+  "completeness_score": 0.98,
+  "freshness_score": 0.95,
+  "consistency_score": 0.97,
+  "validation_errors": [],
+  "warnings": [],
+  "stale": false,
+  "missing_fields": [],
+  "provider_conflicts": [],
+  "last_validated_at": "2026-05-30T14:05:00Z"
+}

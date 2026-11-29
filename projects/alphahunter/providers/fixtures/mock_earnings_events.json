@@ -1,0 +1,42 @@
+[
+  {
+    "id": "earnings_event_TEST_2026_Q1",
+    "symbol": "TEST",
+    "fiscalYear": 2026,
+    "fiscalQuarter": 1,
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "eventDate": "2026-05-10",
+    "eventTime": "21:00:00Z",
+    "currency": "USD",
+    "revenue_actual": 82000000,
+    "revenue_estimate": 79000000,
+    "eps_actual": 0.14,
+    "eps_estimate": 0.12,
+    "revenue_surprise_percentage": 0.038,
+    "eps_surprise_percentage": 0.1667,
+    "guidanceStatus": "maintained",
+    "transcriptAvailable": true,
+    "pressReleaseUrl": "https://example.com/mock-provider/test-q1-2026-earnings",
+    "units": {
+      "eps_actual": "USD/share",
+      "eps_estimate": "USD/share",
+      "revenue_surprise_percentage": "ratio",
+      "eps_surprise_percentage": "ratio"
+    },
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:12:00Z",
+    "source": {
+      "source_id": "mock_q1_2026_earnings_TEST",
+      "source_type": "press_release",
+      "document_id": "mock-earnings-TEST-2026-Q1",
+      "retrieved_at": "2026-05-30T14:12:00Z",
+      "published_at": "2026-05-10T21:00:00Z",
+      "title": "Mock TEST Q1 2026 Earnings Release",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  }
+]

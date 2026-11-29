@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "ticker_overrides": {
+    "BWA": "Auto Components / Mobility",
+    "SMCI": "AI Infrastructure / Datacenter Hardware",
+    "FSLR": "Solar / Clean Energy"
+  }
+}

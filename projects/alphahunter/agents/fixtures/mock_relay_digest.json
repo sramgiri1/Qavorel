@@ -1,0 +1,50 @@
+{
+  "backtest_caveats": [
+    "Backtest context is historical and assumption-dependent."
+  ],
+  "candidate_count": 1,
+  "digest_type": "daily",
+  "disclaimer": "Research digest for review workflow only. It is not a trade instruction.",
+  "generated_at": "2026-05-30T19:00:00Z",
+  "missing_data_summary": [],
+  "report_paths": [
+    "/Users/sucheth/Documents/New project/projects/alphahunter/output/research/reports/TEST_research_report.json"
+  ],
+  "review_queue_summary": {
+    "items": 1,
+    "required": 1
+  },
+  "risk_summary": [
+    "Risk penalty was 0.0%, reducing the Alpha Score after positive component normalization.",
+    "price above 50dma was false, contributing to the Technical Momentum Score."
+  ],
+  "top_candidates": [
+    {
+      "alpha_score": 71.57894736842105,
+      "backtest_context": {
+        "summary_path": "projects/alphahunter/output/backtests/latest_backtest_summary.json",
+        "validation_status": "passed"
+      },
+      "company_id": "company_TEST",
+      "company_name": "TEST research candidate",
+      "confidence": 1.0,
+      "evidence_package_id": "evidence_package_TEST_1_0_0",
+      "evidence_package_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+      "human_review_required": true,
+      "main_negative_signals": [
+        "Risk penalty was 0.0%, reducing the Alpha Score after positive component normalization.",
+        "price above 50dma was false, contributing to the Technical Momentum Score.",
+        "price above 200dma was false, contributing to the Technical Momentum Score."
+      ],
+      "main_positive_signals": [
+        "revenue growth yoy was 32.3%, contributing to the Growth Score.",
+        "revenue growth acceleration 3q was 19.8%, contributing to the Acceleration Score.",
+        "Industry Tailwind Score contributed 7.00 of 10.00 points using deterministic sector and industry rules."
+      ],
+      "missing_data_summary": [],
+      "risk_penalty": 0.0,
+      "selection_reason": "TEST met the configured score, confidence, evidence, and backtest-context filters.",
+      "ticker": "TEST"
+    }
+  ]
+}

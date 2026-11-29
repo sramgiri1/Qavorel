@@ -1,0 +1,291 @@
+ticker,name_optional,source,notes
+NVDA,NVIDIA,expanded_seed,semiconductors
+MSFT,Microsoft,expanded_seed,cloud infrastructure
+AAPL,Apple,expanded_seed,large liquid technology
+GOOGL,Alphabet,expanded_seed,cloud and digital infrastructure
+AMZN,Amazon,expanded_seed,cloud and commerce infrastructure
+META,Meta Platforms,expanded_seed,AI infrastructure
+AVGO,Broadcom,expanded_seed,semiconductors
+TSM,Taiwan Semiconductor,expanded_seed,semiconductors
+ASML,ASML Holding,expanded_seed,semiconductor equipment
+AMD,Advanced Micro Devices,expanded_seed,semiconductors
+ARM,Arm Holdings,expanded_seed,semiconductors
+QCOM,Qualcomm,expanded_seed,semiconductors
+MU,Micron Technology,expanded_seed,semiconductors
+MRVL,Marvell Technology,expanded_seed,semiconductors
+LRCX,Lam Research,expanded_seed,semiconductor equipment
+KLAC,KLA,expanded_seed,semiconductor equipment
+AMAT,Applied Materials,expanded_seed,semiconductor equipment
+TER,Teradyne,expanded_seed,semiconductor equipment
+ONTO,Onto Innovation,expanded_seed,semiconductor equipment
+ACLS,Axcelis Technologies,expanded_seed,semiconductor equipment
+AEHR,Aehr Test Systems,expanded_seed,semiconductor equipment
+COHR,Coherent,expanded_seed,semiconductors
+MPWR,Monolithic Power Systems,expanded_seed,semiconductors
+MTSI,MACOM Technology,expanded_seed,semiconductors
+ALAB,Astera Labs,expanded_seed,datacenter semiconductors
+LSCC,Lattice Semiconductor,expanded_seed,semiconductors
+DIOD,Diodes,expanded_seed,semiconductors
+POWI,Power Integrations,expanded_seed,power semiconductors
+SLAB,Silicon Labs,expanded_seed,semiconductors
+RMBS,Rambus,expanded_seed,semiconductor IP
+FORM,FormFactor,expanded_seed,semiconductor equipment
+ICHR,Ichor Holdings,expanded_seed,semiconductor equipment
+VECO,Veeco Instruments,expanded_seed,semiconductor equipment
+MKSI,MKS Instruments,expanded_seed,semiconductor equipment
+ENTG,Entegris,expanded_seed,semiconductor materials
+UCTT,Ultra Clean Holdings,expanded_seed,semiconductor equipment
+NVMI,Nova,expanded_seed,semiconductor metrology
+CAMT,Camtek,expanded_seed,semiconductor inspection
+ANET,Arista Networks,expanded_seed,datacenter networking
+SMCI,Super Micro Computer,expanded_seed,datacenter infrastructure
+DELL,Dell Technologies,expanded_seed,datacenter infrastructure
+HPE,Hewlett Packard Enterprise,expanded_seed,datacenter infrastructure
+NTAP,NetApp,expanded_seed,data storage
+PSTG,Pure Storage,expanded_seed,data storage
+VRT,Vertiv,expanded_seed,datacenter power
+CLS,Celestica,expanded_seed,datacenter hardware
+JBL,Jabil,expanded_seed,electronics manufacturing
+SANM,Sanmina,expanded_seed,electronics manufacturing
+FLEX,Flex,expanded_seed,electronics manufacturing
+CIEN,Ciena,expanded_seed,networking
+JNPR,Juniper Networks,expanded_seed,networking
+CSCO,Cisco Systems,expanded_seed,networking
+UI,Ubiquiti,expanded_seed,networking
+CALX,Calix,expanded_seed,networking
+EXTR,Extreme Networks,expanded_seed,networking
+ETN,Eaton,expanded_seed,power infrastructure
+PWR,Quanta Services,expanded_seed,grid infrastructure
+GEV,GE Vernova,expanded_seed,power infrastructure
+HUBB,Hubbell,expanded_seed,electrical infrastructure
+GNRC,Generac,expanded_seed,power infrastructure
+BE,Bloom Energy,expanded_seed,energy infrastructure
+FLNC,Fluence Energy,expanded_seed,energy storage
+ENPH,Enphase Energy,expanded_seed,energy technology
+SEDG,SolarEdge Technologies,expanded_seed,energy technology
+FSLR,First Solar,expanded_seed,energy technology
+NXT,Nextracker,expanded_seed,energy infrastructure
+ARRY,Array Technologies,expanded_seed,energy infrastructure
+RUN,Sunrun,expanded_seed,energy services
+STEM,Stem,expanded_seed,energy software
+CEG,Constellation Energy,expanded_seed,power generation
+TLN,Talen Energy,expanded_seed,power generation
+VST,Vistra,expanded_seed,power generation
+NRG,NRG Energy,expanded_seed,power generation
+NEE,NextEra Energy,expanded_seed,energy infrastructure
+PLTR,Palantir,expanded_seed,AI software
+SNOW,Snowflake,expanded_seed,data platform
+DDOG,Datadog,expanded_seed,cloud monitoring
+NET,Cloudflare,expanded_seed,cloud infrastructure
+CRWD,CrowdStrike,expanded_seed,cybersecurity
+ZS,Zscaler,expanded_seed,cybersecurity
+PANW,Palo Alto Networks,expanded_seed,cybersecurity
+FTNT,Fortinet,expanded_seed,cybersecurity
+OKTA,Okta,expanded_seed,identity security
+S,SentinelOne,expanded_seed,cybersecurity
+TENB,Tenable,expanded_seed,cybersecurity
+CYBR,CyberArk,expanded_seed,cybersecurity
+CHKP,Check Point Software,expanded_seed,cybersecurity
+VRNS,Varonis Systems,expanded_seed,cybersecurity
+QLYS,Qualys,expanded_seed,cybersecurity
+RPD,Rapid7,expanded_seed,cybersecurity
+GEN,Gen Digital,expanded_seed,cybersecurity
+MDB,MongoDB,expanded_seed,database software
+ESTC,Elastic,expanded_seed,search infrastructure
+GTLB,GitLab,expanded_seed,developer tools
+PATH,UiPath,expanded_seed,automation software
+AI,C3.ai,expanded_seed,AI software
+SOUN,SoundHound AI,expanded_seed,AI software
+BBAI,BigBear.ai,expanded_seed,AI software
+IONQ,IonQ,expanded_seed,advanced computing
+RGTI,Rigetti Computing,expanded_seed,advanced computing
+QBTS,D-Wave Quantum,expanded_seed,advanced computing
+APP,AppLovin,expanded_seed,software platform
+TTD,The Trade Desk,expanded_seed,advertising technology
+DUOL,Duolingo,expanded_seed,consumer software
+DOCN,DigitalOcean,expanded_seed,cloud infrastructure
+WIX,Wix.com,expanded_seed,software platform
+FROG,JFrog,expanded_seed,developer tools
+PCOR,Procore Technologies,expanded_seed,construction software
+BILL,BILL Holdings,expanded_seed,financial software
+FOUR,Shift4 Payments,expanded_seed,payments
+PAYO,Payoneer,expanded_seed,payments
+IOT,Samsara,expanded_seed,industrial IoT
+NCNO,nCino,expanded_seed,financial software
+ASAN,Asana,expanded_seed,collaboration software
+MNDY,monday.com,expanded_seed,work management software
+HUBS,HubSpot,expanded_seed,software
+TEAM,Atlassian,expanded_seed,collaboration software
+NOW,ServiceNow,expanded_seed,enterprise software
+ADBE,Adobe,expanded_seed,software
+CRM,Salesforce,expanded_seed,enterprise software
+ORCL,Oracle,expanded_seed,cloud software
+INTU,Intuit,expanded_seed,financial software
+WDAY,Workday,expanded_seed,enterprise software
+SHOP,Shopify,expanded_seed,commerce software
+MELI,MercadoLibre,expanded_seed,commerce platform
+SE,Sea Limited,expanded_seed,commerce and gaming platform
+CPNG,Coupang,expanded_seed,commerce platform
+GLBE,Global-e Online,expanded_seed,commerce software
+TOST,Toast,expanded_seed,restaurant software
+SQ,Block,expanded_seed,financial technology
+PYPL,PayPal,expanded_seed,payments
+HOOD,Robinhood Markets,expanded_seed,financial technology
+COIN,Coinbase,expanded_seed,financial technology
+SOFI,SoFi Technologies,expanded_seed,financial technology
+AFRM,Affirm,expanded_seed,financial technology
+UPST,Upstart,expanded_seed,financial technology
+NU,Nu Holdings,expanded_seed,financial technology
+AXON,Axon Enterprise,expanded_seed,defense technology
+RKLB,Rocket Lab,expanded_seed,space technology
+ACHR,Archer Aviation,expanded_seed,aerospace technology
+JOBY,Joby Aviation,expanded_seed,aerospace technology
+KTOS,Kratos Defense,expanded_seed,defense technology
+AVAV,AeroVironment,expanded_seed,defense technology
+PL,Planet Labs,expanded_seed,space data
+LUNR,Intuitive Machines,expanded_seed,space technology
+IRDM,Iridium Communications,expanded_seed,satellite communications
+TRMB,Trimble,expanded_seed,industrial technology
+SYM,Symbotic,expanded_seed,warehouse automation
+ROK,Rockwell Automation,expanded_seed,industrial automation
+EMR,Emerson Electric,expanded_seed,industrial automation
+CGNX,Cognex,expanded_seed,machine vision
+ZBRA,Zebra Technologies,expanded_seed,industrial automation
+STRL,Sterling Infrastructure,expanded_seed,infrastructure
+FIX,Comfort Systems USA,expanded_seed,infrastructure
+FARO,FARO Technologies,expanded_seed,industrial technology
+AME,Ametek,expanded_seed,industrial technology
+ROP,Roper Technologies,expanded_seed,industrial software
+IT,Garner,expanded_seed,technology services
+KEYS,Keysight Technologies,expanded_seed,test equipment
+TDY,Teledyne Technologies,expanded_seed,industrial technology
+IEX,IDEX,expanded_seed,industrial technology
+XYL,Xylem,expanded_seed,water technology
+HWM,Howmet Aerospace,expanded_seed,aerospace manufacturing
+HEI,HEICO,expanded_seed,aerospace technology
+TDG,TransDigm Group,expanded_seed,aerospace components
+TXT,Textron,expanded_seed,aerospace
+HII,Huntington Ingalls Industries,expanded_seed,defense
+LHX,L3Harris Technologies,expanded_seed,defense technology
+NOC,Northrop Grumman,expanded_seed,defense technology
+RTX,RTX,expanded_seed,defense technology
+LMT,Lockheed Martin,expanded_seed,defense technology
+HIMS,Hims & Hers Health,expanded_seed,healthcare technology
+TEM,Tempus AI,expanded_seed,healthcare AI
+RXRX,Recursion Pharmaceuticals,expanded_seed,healthcare AI
+SDGR,Schrodinger,expanded_seed,drug discovery software
+EXAI,Exscientia,expanded_seed,healthcare AI
+TWST,Twist Bioscience,expanded_seed,synthetic biology
+PACB,Pacific Biosciences,expanded_seed,genomics
+TMDX,TransMedics,expanded_seed,medical technology
+INSP,Inspire Medical Systems,expanded_seed,medical technology
+NTRA,Natera,expanded_seed,diagnostics
+GH,Guardant Health,expanded_seed,diagnostics
+DXCM,DexCom,expanded_seed,medical technology
+ISRG,Intuitive Surgical,expanded_seed,robotic surgery
+SYK,Stryker,expanded_seed,medical technology
+PODD,Insulet,expanded_seed,medical technology
+ALGN,Align Technology,expanded_seed,medical technology
+MASI,Masimo,expanded_seed,medical technology
+GMED,Globus Medical,expanded_seed,medical technology
+NVCR,NovoCure,expanded_seed,medical technology
+VEEV,Veeva Systems,expanded_seed,healthcare software
+HQY,HealthEquity,expanded_seed,healthcare software
+DOCS,Doximity,expanded_seed,healthcare software
+OSCR,Oscar Health,expanded_seed,healthcare technology
+CLOV,Clover Health,expanded_seed,healthcare technology
+LMND,Lemonade,expanded_seed,insurance technology
+ROOT,Root,expanded_seed,insurance technology
+RBLX,Roblox,expanded_seed,consumer software
+U,Unity Software,expanded_seed,software platform
+TTWO,Take-Two Interactive,expanded_seed,gaming software
+EA,Electronic Arts,expanded_seed,gaming software
+SPOT,Spotify,expanded_seed,digital media
+ROKU,Roku,expanded_seed,digital media platform
+FUBO,FuboTV,expanded_seed,digital media platform
+CELH,Celsius Holdings,expanded_seed,consumer growth
+ELF,e.l.f. Beauty,expanded_seed,consumer growth
+CAVA,Cava Group,expanded_seed,consumer growth
+WING,Wingstop,expanded_seed,consumer growth
+SHAK,Shake Shack,expanded_seed,consumer growth
+ONON,On Holding,expanded_seed,consumer growth
+LULU,Lululemon,expanded_seed,consumer growth
+DECK,Deckers Outdoor,expanded_seed,consumer growth
+ABNB,Airbnb,expanded_seed,consumer platform
+DASH,DoorDash,expanded_seed,consumer platform
+UBER,Uber Technologies,expanded_seed,mobility platform
+LYFT,Lyft,expanded_seed,mobility platform
+BKNG,Booking Holdings,expanded_seed,travel platform
+EXPE,Expedia Group,expanded_seed,travel platform
+MAR,Marriott International,expanded_seed,travel infrastructure
+HLT,Hilton Worldwide,expanded_seed,travel infrastructure
+NKE,Nike,expanded_seed,consumer brand
+TPR,Tapestry,expanded_seed,consumer brand
+ULTA,Ulta Beauty,expanded_seed,consumer retail
+WMT,Walmart,expanded_seed,large liquid retailer
+COST,Costco Wholesale,expanded_seed,large liquid retailer
+TGT,Target,expanded_seed,retail
+HD,Home Depot,expanded_seed,retail infrastructure
+LOW,Lowe's,expanded_seed,retail infrastructure
+CAT,Caterpillar,expanded_seed,industrial equipment
+DE,Deere,expanded_seed,industrial equipment
+URI,United Rentals,expanded_seed,industrial services
+GWW,W.W. Grainger,expanded_seed,industrial distribution
+FAST,Fastenal,expanded_seed,industrial distribution
+PAYC,Paycom,expanded_seed,software
+PAYX,Paychex,expanded_seed,software services
+ADP,Automatic Data Processing,expanded_seed,software services
+FIS,Fidelity National Information Services,expanded_seed,financial technology
+FI,Fiserv,expanded_seed,financial technology
+GPN,Global Payments,expanded_seed,financial technology
+MA,Mastercard,expanded_seed,payments
+V,Visa,expanded_seed,payments
+AXP,American Express,expanded_seed,payments
+BLK,BlackRock,expanded_seed,financial technology
+SCHW,Charles Schwab,expanded_seed,financial technology
+MS,Morgan Stanley,expanded_seed,financial services
+GS,Goldman Sachs,expanded_seed,financial services
+JPM,JPMorgan Chase,expanded_seed,financial services
+BAC,Bank of America,expanded_seed,financial services
+KKR,KKR,expanded_seed,financial services
+BX,Blackstone,expanded_seed,financial services
+APO,Apollo Global Management,expanded_seed,financial services
+ARES,Ares Management,expanded_seed,financial services
+OWL,Blue Owl Capital,expanded_seed,financial services
+TPL,Texas Pacific Land,expanded_seed,energy infrastructure
+FANG,Diamondback Energy,expanded_seed,energy
+EOG,EOG Resources,expanded_seed,energy
+DVN,Devon Energy,expanded_seed,energy
+OXY,Occidental Petroleum,expanded_seed,energy
+HES,Hess,expanded_seed,energy
+LNG,Cheniere Energy,expanded_seed,energy infrastructure
+WMB,Williams Companies,expanded_seed,energy infrastructure
+KMI,Kinder Morgan,expanded_seed,energy infrastructure
+OKE,ONEOK,expanded_seed,energy infrastructure
+TRGP,Targa Resources,expanded_seed,energy infrastructure
+ET,Energy Transfer,expanded_seed,energy infrastructure
+EPD,Enterprise Products Partners,expanded_seed,energy infrastructure
+MPLX,MPLX,expanded_seed,energy infrastructure
+WES,Western Midstream Partners,expanded_seed,energy infrastructure
+AM,Antero Midstream,expanded_seed,energy infrastructure
+XOM,Exxon Mobil,expanded_seed,energy
+CVX,Chevron,expanded_seed,energy
+COP,ConocoPhillips,expanded_seed,energy
+SLB,Schlumberger,expanded_seed,energy technology
+HAL,Halliburton,expanded_seed,energy services
+BKR,Baker Hughes,expanded_seed,energy technology
+NEM,Newmont,expanded_seed,materials
+FCX,Freeport-McMoRan,expanded_seed,materials
+SCCO,Southern Copper,expanded_seed,materials
+MP,MP Materials,expanded_seed,critical materials
+ALB,Albemarle,expanded_seed,critical materials
+LAC,Lithium Americas,expanded_seed,critical materials
+RIVN,Rivian Automotive,expanded_seed,electric vehicles
+LCID,Lucid Group,expanded_seed,electric vehicles
+TSLA,Tesla,expanded_seed,electric vehicles
+GM,General Motors,expanded_seed,automotive technology
+F,Ford Motor,expanded_seed,automotive technology
+MBLY,Mobileye,expanded_seed,automotive technology
+APTV,Aptiv,expanded_seed,automotive technology
+BWA,BorgWarner,expanded_seed,automotive technology
+ALV,Autoliv,expanded_seed,automotive technology

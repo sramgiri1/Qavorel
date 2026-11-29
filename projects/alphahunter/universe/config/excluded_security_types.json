@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "excluded_security_types": [
+    "preferred_stock",
+    "etf",
+    "etn",
+    "warrant",
+    "unit",
+    "closed_end_fund",
+    "other"
+  ],
+  "notes": [
+    "Funds, hybrid instruments, and derivative-like securities are excluded from the default AlphaHunter scan universe."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "backtest_name": "alpha_score_v1_mock_backtest",
+  "expected_validation_status": "passed",
+  "expected_strategy_count": 7,
+  "expected_strategies": [
+    "top_alpha_score",
+    "top_growth_score",
+    "top_acceleration_score",
+    "top_momentum_score",
+    "low_risk_alpha",
+    "score_threshold",
+    "component_leader"
+  ],
+  "expected_output_files": [
+    "latest_backtest_result.json",
+    "latest_backtest_summary.json",
+    "latest_backtest_report.md",
+    "latest_backtest_errors.json",
+    "latest_equity_curves.json",
+    "latest_trades.json",
+    "latest_holdings_by_rebalance.json"
+  ],
+  "fixture_note": "Expected high-level result contract for the deterministic fixture-mode backtest smoke test."
+}

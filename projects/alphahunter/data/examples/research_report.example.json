@@ -1,0 +1,158 @@
+{
+  "id": "research_report_TEST_watchlist_2026_05_30",
+  "schema_version": "1.0.0",
+  "created_at": "2026-05-30T14:21:00Z",
+  "updated_at": "2026-05-30T14:21:00Z",
+  "company_id": "company_TEST",
+  "ticker": "TEST",
+  "report_type": "watchlist_report",
+  "generated_at": "2026-05-30T14:21:00Z",
+  "report_version": "research-report-v1",
+  "title": "TEST Watchlist Research Fixture",
+  "summary": {
+    "text": "TEST is a synthetic watchlist fixture with one supported growth signal and known missing valuation data.",
+    "evidence_ids": [
+      "evidence_TEST_growth_001",
+      "evidence_TEST_missing_valuation_001"
+    ],
+    "source_references": [
+      {
+        "schema_version": "1.0.0",
+        "source_id": "src_alpha_evidence_TEST_2026_05_30",
+        "source_provider": "alphahunter_internal",
+        "source_type": "calculated",
+        "retrieved_at": "2026-05-30T14:20:00Z",
+        "reliability_score": 0.78,
+        "notes": []
+      }
+    ]
+  },
+  "bull_case": [
+    {
+      "text": "The fixture contains a positive derived revenue growth signal.",
+      "evidence_ids": [
+        "evidence_TEST_growth_001"
+      ],
+      "source_references": [
+        {
+          "schema_version": "1.0.0",
+          "source_id": "src_alpha_signal_TEST_growth_q1_2026",
+          "source_provider": "alphahunter_internal",
+          "source_type": "calculated",
+          "retrieved_at": "2026-05-30T14:18:00Z",
+          "reliability_score": 0.86,
+          "notes": []
+        }
+      ]
+    }
+  ],
+  "bear_case": [
+    {
+      "text": "The fixture is incomplete because valuation data is missing.",
+      "evidence_ids": [
+        "evidence_TEST_missing_valuation_001"
+      ],
+      "source_references": [
+        {
+          "schema_version": "1.0.0",
+          "source_id": "src_alpha_score_TEST_2026_05_30",
+          "source_provider": "alphahunter_internal",
+          "source_type": "calculated",
+          "retrieved_at": "2026-05-30T14:19:00Z",
+          "reliability_score": 0.84,
+          "notes": []
+        }
+      ]
+    }
+  ],
+  "key_signals": [
+    {
+      "text": "Quarterly revenue growth signal is present in the fixture.",
+      "evidence_ids": [
+        "evidence_TEST_growth_001"
+      ],
+      "source_references": [
+        {
+          "schema_version": "1.0.0",
+          "source_id": "src_alpha_signal_TEST_growth_q1_2026",
+          "source_provider": "alphahunter_internal",
+          "source_type": "calculated",
+          "retrieved_at": "2026-05-30T14:18:00Z",
+          "reliability_score": 0.86,
+          "notes": []
+        }
+      ]
+    }
+  ],
+  "key_risks": [
+    {
+      "text": "Score is partial and must not be used as a standalone ranking.",
+      "evidence_ids": [
+        "evidence_TEST_missing_valuation_001"
+      ],
+      "source_references": [
+        {
+          "schema_version": "1.0.0",
+          "source_id": "src_alpha_evidence_TEST_2026_05_30",
+          "source_provider": "alphahunter_internal",
+          "source_type": "calculated",
+          "retrieved_at": "2026-05-30T14:20:00Z",
+          "reliability_score": 0.78,
+          "notes": []
+        }
+      ]
+    }
+  ],
+  "score_reference": {
+    "score_id": "score_TEST_alpha_score_2026_05_30",
+    "score_version": "alpha-score-v1",
+    "total_score": 68,
+    "max_score": 100,
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_alpha_score_TEST_2026_05_30",
+      "source_provider": "alphahunter_internal",
+      "source_type": "calculated",
+      "retrieved_at": "2026-05-30T14:19:00Z",
+      "reliability_score": 0.84,
+      "notes": []
+    }
+  },
+  "evidence_package_id": "evidence_package_TEST_2026_05_30",
+  "confidence": 0.76,
+  "human_review_status": "required",
+  "disclaimer": "This report is for research support only. It is not investment advice, not a recommendation to buy, sell, or hold securities, and not a promise of returns.",
+  "data_quality": {
+    "quality_status": "partial",
+    "completeness_score": 0.78,
+    "freshness_score": 0.92,
+    "consistency_score": 0.88,
+    "validation_errors": [],
+    "warnings": [
+      "Human review required before any external use."
+    ],
+    "stale": false,
+    "missing_fields": [
+      "valuation_component"
+    ],
+    "provider_conflicts": [],
+    "last_validated_at": "2026-05-30T14:21:00Z"
+  },
+  "source_provider": "alphahunter_internal",
+  "source_reference": {
+    "schema_version": "1.0.0",
+    "source_id": "src_alpha_report_TEST_2026_05_30",
+    "source_provider": "alphahunter_internal",
+    "source_type": "calculated",
+    "retrieved_at": "2026-05-30T14:21:00Z",
+    "title": "AlphaHunter Research Report Fixture",
+    "reliability_score": 0.76,
+    "notes": [
+      "Synthetic report fixture."
+    ]
+  },
+  "fetched_at": "2026-05-30T14:21:00Z",
+  "notes": [
+    "Research report conclusions cite evidence IDs and source references."
+  ]
+}

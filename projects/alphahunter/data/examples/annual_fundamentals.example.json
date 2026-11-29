@@ -1,0 +1,316 @@
+{
+  "id": "annual_fundamentals_TEST_2025",
+  "schema_version": "1.0.0",
+  "created_at": "2026-05-30T14:11:00Z",
+  "updated_at": "2026-05-30T14:11:00Z",
+  "company_id": "company_TEST",
+  "ticker": "TEST",
+  "fiscal_year": 2025,
+  "period_start": "2025-01-01",
+  "period_end": "2025-12-31",
+  "report_date": "2026-03-15",
+  "currency": "USD",
+  "revenue": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 295000000,
+    "normalized_value": 295000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "gross_profit": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 185000000,
+    "normalized_value": 185000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "operating_income": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 31000000,
+    "normalized_value": 31000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "net_income": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 24000000,
+    "normalized_value": 24000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "eps_basic": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 0.49,
+    "normalized_value": 0.49,
+    "unit": "USD/share",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "eps_diluted": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 0.47,
+    "normalized_value": 0.47,
+    "unit": "USD/share",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "free_cash_flow": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 22000000,
+    "normalized_value": 22000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "operating_cash_flow": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 30000000,
+    "normalized_value": 30000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "capital_expenditures": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": -8000000,
+    "normalized_value": -8000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "gross_margin": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 0.6271,
+    "normalized_value": 0.6271,
+    "unit": "ratio",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "operating_margin": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 0.1051,
+    "normalized_value": 0.1051,
+    "unit": "ratio",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "net_margin": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 0.0814,
+    "normalized_value": 0.0814,
+    "unit": "ratio",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "cash_and_equivalents": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 132000000,
+    "normalized_value": 132000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "total_debt": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 42000000,
+    "normalized_value": 42000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "shareholders_equity": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "fiscal_year": 2025,
+    "currency": "USD",
+    "reported_value": 198000000,
+    "normalized_value": 198000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_2025_annual_filing",
+      "source_provider": "mock_provider",
+      "source_type": "sec_filing",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "reliability_score": 0.95,
+      "notes": []
+    }
+  },
+  "source_provider": "mock_provider",
+  "source_reference": {
+    "schema_version": "1.0.0",
+    "source_id": "src_mock_test_2025_annual_filing",
+    "source_provider": "mock_provider",
+    "source_type": "sec_filing",
+    "source_url": "https://example.com/mock-provider/test-2025-annual-filing",
+    "document_id": "mock-10k-TEST-2025",
+    "retrieved_at": "2026-05-30T14:09:00Z",
+    "published_at": "2026-03-15T12:00:00Z",
+    "title": "Mock TEST Form 10-K",
+    "reliability_score": 0.95,
+    "notes": [
+      "Synthetic annual filing fixture."
+    ]
+  },
+  "fetched_at": "2026-05-30T14:09:00Z",
+  "confidence": 0.95,
+  "data_quality": {
+    "quality_status": "valid",
+    "completeness_score": 1,
+    "freshness_score": 0.9,
+    "consistency_score": 0.96,
+    "validation_errors": [],
+    "warnings": [],
+    "stale": false,
+    "missing_fields": [],
+    "provider_conflicts": [],
+    "last_validated_at": "2026-05-30T14:11:00Z"
+  },
+  "notes": [
+    "Synthetic annual fundamentals fixture."
+  ]
+}

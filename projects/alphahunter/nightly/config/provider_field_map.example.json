@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "provider": "fmp",
+  "field_map": {
+    "company_name": "profile.companyName",
+    "sector": "profile.sector",
+    "industry": "profile.industry",
+    "description": "profile.description",
+    "exchange": "profile.exchangeShortName",
+    "market_cap": "profile.mktCap or quote.marketCap",
+    "latest_price": "quote.price",
+    "price_history": "historical-price-full.historical",
+    "revenue_growth": "calculated from income_statement revenue",
+    "earnings_growth": "calculated from income_statement EPS",
+    "gross_margin": "key_metrics.grossProfitMarginTTM or gross_profit / revenue",
+    "operating_margin": "key_metrics.operatingProfitMarginTTM or operating_income / revenue",
+    "profit_margin": "key_metrics.netProfitMarginTTM or net_income / revenue",
+    "free_cash_flow": "cash_flow_statement.freeCashFlow or operating_cash_flow - capital_expenditures",
+    "debt_to_equity": "key_metrics.debtToEquityTTM or total_debt / shareholders_equity",
+    "return_on_equity": "key_metrics.roeTTM or net_income / shareholders_equity",
+    "earnings_date": "historical/earning_calendar.date",
+    "recent_news": "stock_news"
+  }
+}

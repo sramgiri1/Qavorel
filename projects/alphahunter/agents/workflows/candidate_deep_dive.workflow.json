@@ -1,0 +1,15 @@
+{
+  "workflow_name": "candidate_deep_dive",
+  "schema_version": "1.0.0",
+  "steps": [
+    "load one ticker",
+    "load evidence package",
+    "load score",
+    "load signals",
+    "run Analyst",
+    "run Investigator",
+    "run Auditor",
+    "run Oracle",
+    "create review item"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "backtest_name": "alpha_score_v1_mock_backtest",
+  "backtest_version": "1.0.0",
+  "mode": "fixture",
+  "start_date": "2023-01-01",
+  "end_date": "2025-12-31",
+  "initial_capital": 100000,
+  "base_currency": "USD",
+  "rebalance_frequency": "monthly",
+  "rebalance_day": "last_trading_day",
+  "holding_count": 10,
+  "position_weighting": "equal_weight",
+  "max_position_weight": 0.1,
+  "min_position_weight": 0.0,
+  "allow_fractional_shares": true,
+  "cash_drag_enabled": true,
+  "benchmark_symbol": "MOCK_SPY",
+  "universe_snapshots_file": "projects/alphahunter/backtesting/fixtures/mock_historical_universe_snapshots.json",
+  "signal_snapshots_file": "projects/alphahunter/backtesting/fixtures/mock_historical_signal_snapshots.json",
+  "score_snapshots_file": "projects/alphahunter/backtesting/fixtures/mock_historical_score_snapshots.json",
+  "price_history_file": "projects/alphahunter/backtesting/fixtures/mock_historical_price_history.json",
+  "benchmark_price_file": "projects/alphahunter/backtesting/fixtures/mock_benchmark_price_history.json",
+  "transaction_costs": {
+    "commission_per_trade": 0.0,
+    "commission_bps": 0.0,
+    "slippage_bps": 10,
+    "market_impact_bps": 0
+  },
+  "bias_controls": {
+    "require_point_in_time_data": true,
+    "require_available_at_before_rebalance": true,
+    "warn_on_survivorship_bias": true,
+    "warn_on_missing_delisted_symbols": true,
+    "forbid_future_prices_for_selection": true
+  },
+  "strategies": [
+    "top_alpha_score",
+    "top_growth_score",
+    "top_acceleration_score",
+    "top_momentum_score",
+    "low_risk_alpha",
+    "score_threshold",
+    "component_leader"
+  ],
+  "output": {
+    "write_json": true,
+    "write_markdown": true,
+    "write_audit": true,
+    "write_trades": true,
+    "write_equity_curve": true
+  }
+}

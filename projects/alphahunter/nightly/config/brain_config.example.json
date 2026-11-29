@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "brain_name": "alphahunter_brain_v2",
+  "enabled": true,
+  "top_n": 25,
+  "ranking_mode": "hybrid",
+  "weights": {
+    "base_score": 35,
+    "sector_relative_score": 15,
+    "momentum_confirmation": 15,
+    "volume_confirmation": 10,
+    "tailwind_score": 10,
+    "catalyst_score": 10,
+    "score_change_score": 5
+  },
+  "risk": {
+    "max_total_penalty": 25,
+    "penalize_low_confidence": true,
+    "penalize_missing_fundamentals": true,
+    "penalize_far_below_52w_high": true,
+    "penalize_extreme_recent_runup": true
+  },
+  "history": {
+    "enabled": true,
+    "history_dir": "projects/alphahunter/output/nightly/history",
+    "state_dir": "projects/alphahunter/output/nightly/state",
+    "compare_to_previous_run": true,
+    "score_gainer_threshold": 8,
+    "new_entrant_enabled": true
+  },
+  "sector_relative": {
+    "enabled": true,
+    "minimum_sector_peer_count": 3,
+    "fallback_to_overall_percentile": true
+  },
+  "breakouts": {
+    "near_52w_high_threshold": 0.05,
+    "breakout_volume_threshold": 1.5,
+    "strong_breakout_volume_threshold": 2.0
+  },
+  "earnings": {
+    "enabled": true,
+    "upcoming_earnings_window_days": 14,
+    "post_earnings_window_days": 7
+  },
+  "catalysts": {
+    "enabled": true,
+    "recent_news_window_days": 7,
+    "analyst_event_window_days": 14,
+    "use_provider_news_if_available": true,
+    "use_provider_analyst_events_if_available": true
+  },
+  "report": {
+    "include_top_25_overall": true,
+    "include_new_entrants": true,
+    "include_score_gainers": true,
+    "include_breakouts": true,
+    "include_volume_surges": true,
+    "include_upcoming_earnings": true,
+    "include_high_risk_watchlist": true
+  }
+}

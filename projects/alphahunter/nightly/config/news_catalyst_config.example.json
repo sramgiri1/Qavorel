@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "enabled": true,
+  "run_before_final_selection": true,
+  "run_before_sandbox_selection": true,
+  "provider_order": ["fmp", "finnhub", "alpha_vantage", "local_cache"],
+  "treat_restricted_provider_as_failure": true,
+  "fallback_on_restricted_provider": true,
+  "require_fresh_provider_or_cache_for_sandbox": true,
+  "allow_stale_cache_for_analysis_only": true,
+  "news_lookback_hours": 72,
+  "freshness_max_hours": 24,
+  "news_cache_fresh_hours": 24,
+  "news_cache_stale_hours": 168,
+  "max_news_calls": 50,
+  "max_news_calls_per_ticker": 1,
+  "max_headlines_per_ticker": 10,
+  "require_news_for_sandbox": true,
+  "allow_sandbox_with_news_unavailable": false,
+  "allow_sandbox_with_severe_negative_news": false,
+  "require_news_for_ready_now_email": false,
+  "block_sandbox_if_news_unavailable": true,
+  "block_sandbox_if_news_stale": true,
+  "block_sandbox_on_severe_negative": true,
+  "downgrade_on_mixed_or_uncertain": true,
+  "email_include_top_headlines": true,
+  "email_max_headlines_per_ticker": 2,
+  "classifier": {
+    "mode": "rules",
+    "llm_enabled": false
+  },
+  "severity_rules": {
+    "severe_negative_blocks_sandbox": true,
+    "negative_requires_manual_review": true,
+    "dilution_blocks_sandbox": true,
+    "going_concern_blocks_sandbox": true,
+    "fraud_investigation_blocks_sandbox": true,
+    "earnings_miss_guidance_cut_blocks_sandbox": true
+  }
+}

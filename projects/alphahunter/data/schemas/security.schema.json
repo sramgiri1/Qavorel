@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "security.schema.json",
+  "title": "AlphaHunter Security",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "company_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9.\\-]{0,15}$"
+    },
+    "exchange": {
+      "type": "string",
+      "minLength": 1
+    },
+    "security_type": {
+      "type": "string",
+      "enum": [
+        "common_stock",
+        "preferred_stock",
+        "etf",
+        "etn",
+        "warrant",
+        "unit",
+        "adr",
+        "closed_end_fund",
+        "other"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "primary_listing": {
+      "type": "boolean"
+    },
+    "isin": {
+      "type": "string"
+    },
+    "cusip": {
+      "type": "string"
+    },
+    "figi": {
+      "type": "string"
+    },
+    "share_class": {
+      "type": "string"
+    },
+    "active": {
+      "type": "boolean"
+    },
+    "market_cap": {
+      "$ref": "#/$defs/metric"
+    },
+    "shares_outstanding": {
+      "$ref": "#/$defs/metric"
+    },
+    "free_float": {
+      "$ref": "#/$defs/metric"
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_reference": {
+      "$ref": "source_reference.schema.json"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_quality": {
+      "$ref": "data_quality.schema.json"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "created_at",
+    "updated_at",
+    "company_id",
+    "ticker",
+    "exchange",
+    "security_type",
+    "currency",
+    "primary_listing",
+    "active",
+    "source_provider",
+    "source_reference",
+    "fetched_at",
+    "confidence",
+    "data_quality",
+    "notes"
+  ],
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "as_of_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "reported_value": {
+          "type": "number"
+        },
+        "normalized_value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        }
+      },
+      "required": [
+        "as_of_date",
+        "currency",
+        "reported_value",
+        "unit",
+        "source_reference"
+      ]
+    }
+  }
+}

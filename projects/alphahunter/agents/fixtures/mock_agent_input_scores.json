@@ -1,0 +1,1898 @@
+[
+  {
+    "company_id": "company_TEST",
+    "component_scores": [
+      {
+        "component_name": "growth",
+        "evidence_references": [
+          "revenue_growth_yoy",
+          "revenue_growth_qoq",
+          "eps_diluted_growth_yoy",
+          "free_cash_flow_growth_yoy",
+          "gross_profit_growth_yoy",
+          "net_income_growth_yoy"
+        ],
+        "formula": "threshold points: revenue_yoy 0-8, revenue_qoq 0-3, eps_yoy 0-3, fcf_yoy 0-2, gross_profit_yoy 0-2, net_income_yoy 0-2",
+        "input_signals": [
+          "revenue_growth_yoy",
+          "revenue_growth_qoq",
+          "eps_diluted_growth_yoy",
+          "free_cash_flow_growth_yoy",
+          "gross_profit_growth_yoy",
+          "net_income_growth_yoy"
+        ],
+        "max_score": 20.0,
+        "score": 17.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 1.0,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_growth_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.21052631578947367
+      },
+      {
+        "component_name": "acceleration",
+        "evidence_references": [
+          "revenue_growth_acceleration_3q",
+          "revenue_growth_acceleration_consistency",
+          "eps_growth_acceleration_3q",
+          "gross_margin_acceleration_3q",
+          "operating_margin_acceleration_3q",
+          "free_cash_flow_margin_acceleration_3q",
+          "revenue_growth_trend_slope"
+        ],
+        "formula": "threshold points: revenue acceleration 0-6, consistency 0-4, eps acceleration 0-3, three margin acceleration signals 0-2 each, trend slope 0-1",
+        "input_signals": [
+          "revenue_growth_acceleration_3q",
+          "revenue_growth_acceleration_consistency",
+          "eps_growth_acceleration_3q",
+          "gross_margin_acceleration_3q",
+          "operating_margin_acceleration_3q",
+          "free_cash_flow_margin_acceleration_3q",
+          "revenue_growth_trend_slope"
+        ],
+        "max_score": 20.0,
+        "score": 20.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 1.0,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_acceleration_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.21052631578947367
+      },
+      {
+        "component_name": "profitability",
+        "evidence_references": [
+          "gross_margin",
+          "operating_margin",
+          "net_margin",
+          "free_cash_flow_margin",
+          "operating_cash_flow_margin",
+          "return_on_equity"
+        ],
+        "formula": "threshold points: gross margin 0-2, operating margin 0-2, net margin 0-1, FCF margin 0-2, OCF margin 0-1, ROE 0-2",
+        "input_signals": [
+          "gross_margin",
+          "operating_margin",
+          "net_margin",
+          "free_cash_flow_margin",
+          "operating_cash_flow_margin",
+          "return_on_equity"
+        ],
+        "max_score": 10.0,
+        "score": 8.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 1.0,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_profitability_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.10526315789473684
+      },
+      {
+        "component_name": "technical_momentum",
+        "evidence_references": [
+          "price_above_50dma",
+          "price_above_200dma",
+          "distance_from_52_week_high",
+          "percent_return_1m",
+          "percent_return_3m",
+          "percent_return_6m",
+          "percent_return_12m"
+        ],
+        "formula": "threshold points: price above 50DMA 0/3, price above 200DMA 0/3, distance from high 0-3, returns 0-6",
+        "input_signals": [
+          "price_above_50dma",
+          "price_above_200dma",
+          "distance_from_52_week_high",
+          "percent_return_1m",
+          "percent_return_3m",
+          "percent_return_6m",
+          "percent_return_12m"
+        ],
+        "max_score": 15.0,
+        "score": 5.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 1.0,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_technical_momentum_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.15789473684210525
+      },
+      {
+        "component_name": "volume_accumulation",
+        "evidence_references": [
+          "relative_volume_30d",
+          "relative_volume_90d",
+          "dollar_volume_change_30d_vs_90d",
+          "volume_trend_slope_30d",
+          "average_dollar_volume_30d"
+        ],
+        "formula": "threshold points: relative volume 30D 0-4, relative volume 90D 0-2, dollar volume change 0-2, volume slope 0-1, average dollar volume 0-1",
+        "input_signals": [
+          "relative_volume_30d",
+          "relative_volume_90d",
+          "dollar_volume_change_30d_vs_90d",
+          "volume_trend_slope_30d",
+          "average_dollar_volume_30d"
+        ],
+        "max_score": 10.0,
+        "score": 4.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 1.0,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_volume_accumulation_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.10526315789473684
+      },
+      {
+        "component_name": "valuation_reasonableness",
+        "evidence_references": [
+          "revenue_growth_adjusted_price_to_sales",
+          "price_to_sales_ttm",
+          "price_to_free_cash_flow_ttm",
+          "earnings_yield_ttm",
+          "enterprise_value_to_sales"
+        ],
+        "formula": "threshold points: growth-adjusted P/S 0-4, P/S 0-2, P/FCF 0-2, earnings yield 0-1, EV/Sales 0-1",
+        "input_signals": [
+          "price_to_sales_ttm",
+          "price_to_free_cash_flow_ttm",
+          "earnings_yield_ttm",
+          "revenue_growth_adjusted_price_to_sales",
+          "enterprise_value_to_sales"
+        ],
+        "max_score": 10.0,
+        "score": 7.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 1.0,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_valuation_reasonableness_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.10526315789473684
+      },
+      {
+        "component_name": "industry_tailwind",
+        "evidence_references": [
+          "universe.sector_industry"
+        ],
+        "formula": "deterministic keyword match over universe sector and industry fields",
+        "input_signals": [],
+        "max_score": 10.0,
+        "score": 7.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 1.0,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_industry_tailwind_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.10526315789473684
+      },
+      {
+        "component_name": "risk_penalty",
+        "evidence_references": [
+          "negative_revenue_growth_flag",
+          "negative_free_cash_flow_flag",
+          "negative_fcf_margin_flag",
+          "high_debt_to_equity_flag",
+          "declining_gross_margin_yoy_flag",
+          "declining_operating_margin_yoy_flag",
+          "share_dilution_flag",
+          "insufficient_price_history_flag",
+          "missing_fundamentals_flag",
+          "stale_data_flag"
+        ],
+        "formula": "sum configured risk flag penalties and clamp to [-25, 0]",
+        "input_signals": [
+          "negative_revenue_growth_flag",
+          "negative_free_cash_flow_flag",
+          "negative_fcf_margin_flag",
+          "high_debt_to_equity_flag",
+          "declining_gross_margin_yoy_flag",
+          "declining_operating_margin_yoy_flag",
+          "share_dilution_flag",
+          "insufficient_price_history_flag",
+          "missing_fundamentals_flag",
+          "stale_data_flag",
+          "debt_to_equity",
+          "cash_to_debt"
+        ],
+        "max_score": 0.0,
+        "score": 0.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 1.0,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_risk_penalty_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.0
+      }
+    ],
+    "confidence": 1.0,
+    "created_at": "2026-05-30T16:00:00Z",
+    "data_quality": {
+      "completeness_score": 1.0,
+      "consistency_score": 1.0,
+      "freshness_score": 1.0,
+      "last_validated_at": "2026-05-30T16:00:00Z",
+      "missing_fields": [],
+      "provider_conflicts": [],
+      "quality_status": "valid",
+      "stale": false,
+      "validation_errors": [],
+      "warnings": []
+    },
+    "evidence_package_id": null,
+    "fetched_at": "2026-05-30T16:00:00Z",
+    "formulas_used": [
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: revenue_yoy 0-8, revenue_qoq 0-3, eps_yoy 0-3, fcf_yoy 0-2, gross_profit_yoy 0-2, net_income_yoy 0-2",
+        "formula_name": "growth_alpha_score_v1.0.0",
+        "input_fields": [
+          "revenue_growth_yoy",
+          "revenue_growth_qoq",
+          "eps_diluted_growth_yoy",
+          "free_cash_flow_growth_yoy",
+          "gross_profit_growth_yoy",
+          "net_income_growth_yoy"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: revenue acceleration 0-6, consistency 0-4, eps acceleration 0-3, three margin acceleration signals 0-2 each, trend slope 0-1",
+        "formula_name": "acceleration_alpha_score_v1.0.0",
+        "input_fields": [
+          "revenue_growth_acceleration_3q",
+          "revenue_growth_acceleration_consistency",
+          "eps_growth_acceleration_3q",
+          "gross_margin_acceleration_3q",
+          "operating_margin_acceleration_3q",
+          "free_cash_flow_margin_acceleration_3q",
+          "revenue_growth_trend_slope"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: gross margin 0-2, operating margin 0-2, net margin 0-1, FCF margin 0-2, OCF margin 0-1, ROE 0-2",
+        "formula_name": "profitability_alpha_score_v1.0.0",
+        "input_fields": [
+          "gross_margin",
+          "operating_margin",
+          "net_margin",
+          "free_cash_flow_margin",
+          "operating_cash_flow_margin",
+          "return_on_equity"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: price above 50DMA 0/3, price above 200DMA 0/3, distance from high 0-3, returns 0-6",
+        "formula_name": "technical_momentum_alpha_score_v1.0.0",
+        "input_fields": [
+          "price_above_50dma",
+          "price_above_200dma",
+          "distance_from_52_week_high",
+          "percent_return_1m",
+          "percent_return_3m",
+          "percent_return_6m",
+          "percent_return_12m"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: relative volume 30D 0-4, relative volume 90D 0-2, dollar volume change 0-2, volume slope 0-1, average dollar volume 0-1",
+        "formula_name": "volume_accumulation_alpha_score_v1.0.0",
+        "input_fields": [
+          "relative_volume_30d",
+          "relative_volume_90d",
+          "dollar_volume_change_30d_vs_90d",
+          "volume_trend_slope_30d",
+          "average_dollar_volume_30d"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: growth-adjusted P/S 0-4, P/S 0-2, P/FCF 0-2, earnings yield 0-1, EV/Sales 0-1",
+        "formula_name": "valuation_reasonableness_alpha_score_v1.0.0",
+        "input_fields": [
+          "price_to_sales_ttm",
+          "price_to_free_cash_flow_ttm",
+          "earnings_yield_ttm",
+          "revenue_growth_adjusted_price_to_sales",
+          "enterprise_value_to_sales"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "deterministic keyword match over universe sector and industry fields",
+        "formula_name": "industry_tailwind_alpha_score_v1.0.0",
+        "input_fields": []
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "sum configured risk flag penalties and clamp to [-25, 0]",
+        "formula_name": "risk_penalty_alpha_score_v1.0.0",
+        "input_fields": [
+          "negative_revenue_growth_flag",
+          "negative_free_cash_flow_flag",
+          "negative_fcf_margin_flag",
+          "high_debt_to_equity_flag",
+          "declining_gross_margin_yoy_flag",
+          "declining_operating_margin_yoy_flag",
+          "share_dilution_flag",
+          "insufficient_price_history_flag",
+          "missing_fundamentals_flag",
+          "stale_data_flag",
+          "debt_to_equity",
+          "cash_to_debt"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "clamp((sum_positive_components / 95 * 100) + risk_penalty, 0, 100)",
+        "formula_name": "alpha_score_v1_normalization",
+        "input_fields": [
+          "component_scores",
+          "risk_penalty"
+        ]
+      }
+    ],
+    "generated_at": "2026-05-30T16:00:00Z",
+    "id": "score_TEST_alpha_score_v1_1_0_0",
+    "max_score": 100,
+    "missing_data_notes": [],
+    "notes": [
+      "positive_score_raw=68.0",
+      "positive_score_normalized=71.57894736842105",
+      "risk_penalty=0.0",
+      "confidence_band=high",
+      "Alpha Score v1 is research prioritization, not investment advice."
+    ],
+    "raw_signal_values": [
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_average_dollar_volume_30d_core_signals_v1_0_0",
+        "signal_name": "average_dollar_volume_30d",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_average_dollar_volume_30d_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "USD",
+        "value": 36000000.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_cash_to_debt_core_signals_v1_0_0",
+        "signal_name": "cash_to_debt",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_cash_to_debt_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 4.027777777777778
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_debt_to_equity_core_signals_v1_0_0",
+        "signal_name": "debt_to_equity",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_debt_to_equity_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.17142857142857143
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_declining_gross_margin_yoy_flag_core_signals_v1_0_0",
+        "signal_name": "declining_gross_margin_yoy_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_declining_gross_margin_yoy_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_declining_operating_margin_yoy_flag_core_signals_v1_0_0",
+        "signal_name": "declining_operating_margin_yoy_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_declining_operating_margin_yoy_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_distance_from_52_week_high_core_signals_v1_0_0",
+        "signal_name": "distance_from_52_week_high",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_distance_from_52_week_high_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_dollar_volume_change_30d_vs_90d_core_signals_v1_0_0",
+        "signal_name": "dollar_volume_change_30d_vs_90d",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_dollar_volume_change_30d_vs_90d_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_earnings_yield_ttm_core_signals_v1_0_0",
+        "signal_name": "earnings_yield_ttm",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_earnings_yield_ttm_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.016266666666666665
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_enterprise_value_to_sales_core_signals_v1_0_0",
+        "signal_name": "enterprise_value_to_sales",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_enterprise_value_to_sales_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 4.621262458471761
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_eps_diluted_growth_yoy_core_signals_v1_0_0",
+        "signal_name": "eps_diluted_growth_yoy",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_eps_diluted_growth_yoy_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.7500000000000001
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_eps_growth_acceleration_3q_core_signals_v1_0_0",
+        "signal_name": "eps_growth_acceleration_3q",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_eps_growth_acceleration_3q_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.3750000000000001
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_free_cash_flow_growth_yoy_core_signals_v1_0_0",
+        "signal_name": "free_cash_flow_growth_yoy",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_free_cash_flow_growth_yoy_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.967741935483871
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_free_cash_flow_margin_core_signals_v1_0_0",
+        "signal_name": "free_cash_flow_margin",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_free_cash_flow_margin_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.07439024390243902
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_free_cash_flow_margin_acceleration_3q_core_signals_v1_0_0",
+        "signal_name": "free_cash_flow_margin_acceleration_3q",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_free_cash_flow_margin_acceleration_3q_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.006334688346883471
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_gross_margin_core_signals_v1_0_0",
+        "signal_name": "gross_margin",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_gross_margin_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.65
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_gross_margin_acceleration_3q_core_signals_v1_0_0",
+        "signal_name": "gross_margin_acceleration_3q",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_gross_margin_acceleration_3q_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.03060000000000007
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_gross_profit_growth_yoy_core_signals_v1_0_0",
+        "signal_name": "gross_profit_growth_yoy",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_gross_profit_growth_yoy_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.4327956989247312
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_high_debt_to_equity_flag_core_signals_v1_0_0",
+        "signal_name": "high_debt_to_equity_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_high_debt_to_equity_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_insufficient_price_history_flag_core_signals_v1_0_0",
+        "signal_name": "insufficient_price_history_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_insufficient_price_history_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_missing_fundamentals_flag_core_signals_v1_0_0",
+        "signal_name": "missing_fundamentals_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_missing_fundamentals_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_negative_fcf_margin_flag_core_signals_v1_0_0",
+        "signal_name": "negative_fcf_margin_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_negative_fcf_margin_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_negative_free_cash_flow_flag_core_signals_v1_0_0",
+        "signal_name": "negative_free_cash_flow_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_negative_free_cash_flow_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_negative_revenue_growth_flag_core_signals_v1_0_0",
+        "signal_name": "negative_revenue_growth_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_negative_revenue_growth_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_net_income_growth_yoy_core_signals_v1_0_0",
+        "signal_name": "net_income_growth_yoy",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_net_income_growth_yoy_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.8461538461538461
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_net_margin_core_signals_v1_0_0",
+        "signal_name": "net_margin",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_net_margin_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.08780487804878048
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_operating_cash_flow_margin_core_signals_v1_0_0",
+        "signal_name": "operating_cash_flow_margin",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_operating_cash_flow_margin_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.0951219512195122
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_operating_margin_core_signals_v1_0_0",
+        "signal_name": "operating_margin",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_operating_margin_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.11707317073170732
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_operating_margin_acceleration_3q_core_signals_v1_0_0",
+        "signal_name": "operating_margin_acceleration_3q",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_operating_margin_acceleration_3q_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.011499999999999996
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_percent_return_12m_core_signals_v1_0_0",
+        "signal_name": "percent_return_12m",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_percent_return_12m_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_percent_return_1m_core_signals_v1_0_0",
+        "signal_name": "percent_return_1m",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_percent_return_1m_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_percent_return_3m_core_signals_v1_0_0",
+        "signal_name": "percent_return_3m",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_percent_return_3m_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_percent_return_6m_core_signals_v1_0_0",
+        "signal_name": "percent_return_6m",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_percent_return_6m_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_price_above_200dma_core_signals_v1_0_0",
+        "signal_name": "price_above_200dma",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_price_above_200dma_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_price_above_50dma_core_signals_v1_0_0",
+        "signal_name": "price_above_50dma",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_price_above_50dma_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_price_to_free_cash_flow_ttm_core_signals_v1_0_0",
+        "signal_name": "price_to_free_cash_flow_ttm",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_price_to_free_cash_flow_ttm_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 71.77033492822966
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_price_to_sales_ttm_core_signals_v1_0_0",
+        "signal_name": "price_to_sales_ttm",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_price_to_sales_ttm_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 4.983388704318937
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_relative_volume_30d_core_signals_v1_0_0",
+        "signal_name": "relative_volume_30d",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_relative_volume_30d_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 1.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_relative_volume_90d_core_signals_v1_0_0",
+        "signal_name": "relative_volume_90d",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_relative_volume_90d_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 1.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_return_on_equity_core_signals_v1_0_0",
+        "signal_name": "return_on_equity",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_return_on_equity_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.03428571428571429
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_revenue_growth_acceleration_3q_core_signals_v1_0_0",
+        "signal_name": "revenue_growth_acceleration_3q",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_revenue_growth_acceleration_3q_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.1975806451612903
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_revenue_growth_acceleration_consistency_core_signals_v1_0_0",
+        "signal_name": "revenue_growth_acceleration_consistency",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_revenue_growth_acceleration_consistency_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 1.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_revenue_growth_adjusted_price_to_sales_core_signals_v1_0_0",
+        "signal_name": "revenue_growth_adjusted_price_to_sales",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_revenue_growth_adjusted_price_to_sales_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.15448504983388706
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_revenue_growth_qoq_core_signals_v1_0_0",
+        "signal_name": "revenue_growth_qoq",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_revenue_growth_qoq_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.05128205128205128
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_revenue_growth_trend_slope_core_signals_v1_0_0",
+        "signal_name": "revenue_growth_trend_slope",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_revenue_growth_trend_slope_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "slope",
+        "value": 0.09879032258064516
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_revenue_growth_yoy_core_signals_v1_0_0",
+        "signal_name": "revenue_growth_yoy",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_revenue_growth_yoy_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "ratio",
+        "value": 0.3225806451612903
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_share_dilution_flag_core_signals_v1_0_0",
+        "signal_name": "share_dilution_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_share_dilution_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_stale_data_flag_core_signals_v1_0_0",
+        "signal_name": "stale_data_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_stale_data_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_TEST_volume_trend_slope_30d_core_signals_v1_0_0",
+        "signal_name": "volume_trend_slope_30d",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_TEST_volume_trend_slope_30d_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "slope",
+        "value": 0.0
+      }
+    ],
+    "schema_version": "1.0.0",
+    "score_name": "alpha_score_v1",
+    "score_version": "1.0.0",
+    "source_provider": "alphahunter_scoring",
+    "source_reference": {
+      "notes": [
+        "Formula-based Alpha Score v1 calculation."
+      ],
+      "reliability_score": 1.0,
+      "retrieved_at": "2026-05-30T16:00:00Z",
+      "schema_version": "1.0.0",
+      "source_id": "score_TEST_alpha_score_v1_1_0_0",
+      "source_provider": "alphahunter_scoring",
+      "source_type": "calculated",
+      "title": "AlphaHunter Alpha Score v1 Calculation"
+    },
+    "ticker": "TEST",
+    "total_score": 71.57894736842105,
+    "updated_at": "2026-05-30T16:00:00Z"
+  },
+  {
+    "company_id": "company_MOCKA",
+    "component_scores": [
+      {
+        "component_name": "growth",
+        "evidence_references": [
+          "revenue_growth_yoy",
+          "revenue_growth_qoq",
+          "eps_diluted_growth_yoy",
+          "free_cash_flow_growth_yoy",
+          "gross_profit_growth_yoy",
+          "net_income_growth_yoy"
+        ],
+        "formula": "threshold points: revenue_yoy 0-8, revenue_qoq 0-3, eps_yoy 0-3, fcf_yoy 0-2, gross_profit_yoy 0-2, net_income_yoy 0-2",
+        "input_signals": [
+          "revenue_growth_yoy",
+          "revenue_growth_qoq",
+          "eps_diluted_growth_yoy",
+          "free_cash_flow_growth_yoy",
+          "gross_profit_growth_yoy",
+          "net_income_growth_yoy"
+        ],
+        "max_score": 20.0,
+        "score": 0.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_growth_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.21052631578947367
+      },
+      {
+        "component_name": "acceleration",
+        "evidence_references": [
+          "revenue_growth_acceleration_3q",
+          "revenue_growth_acceleration_consistency",
+          "eps_growth_acceleration_3q",
+          "gross_margin_acceleration_3q",
+          "operating_margin_acceleration_3q",
+          "free_cash_flow_margin_acceleration_3q",
+          "revenue_growth_trend_slope"
+        ],
+        "formula": "threshold points: revenue acceleration 0-6, consistency 0-4, eps acceleration 0-3, three margin acceleration signals 0-2 each, trend slope 0-1",
+        "input_signals": [
+          "revenue_growth_acceleration_3q",
+          "revenue_growth_acceleration_consistency",
+          "eps_growth_acceleration_3q",
+          "gross_margin_acceleration_3q",
+          "operating_margin_acceleration_3q",
+          "free_cash_flow_margin_acceleration_3q",
+          "revenue_growth_trend_slope"
+        ],
+        "max_score": 20.0,
+        "score": 0.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 0.91,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_acceleration_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.21052631578947367
+      },
+      {
+        "component_name": "profitability",
+        "evidence_references": [
+          "gross_margin",
+          "operating_margin",
+          "net_margin",
+          "free_cash_flow_margin",
+          "operating_cash_flow_margin",
+          "return_on_equity"
+        ],
+        "formula": "threshold points: gross margin 0-2, operating margin 0-2, net margin 0-1, FCF margin 0-2, OCF margin 0-1, ROE 0-2",
+        "input_signals": [
+          "gross_margin",
+          "operating_margin",
+          "net_margin",
+          "free_cash_flow_margin",
+          "operating_cash_flow_margin",
+          "return_on_equity"
+        ],
+        "max_score": 10.0,
+        "score": 0.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 0.97,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_profitability_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.10526315789473684
+      },
+      {
+        "component_name": "technical_momentum",
+        "evidence_references": [
+          "price_above_50dma",
+          "price_above_200dma",
+          "distance_from_52_week_high",
+          "percent_return_1m",
+          "percent_return_3m",
+          "percent_return_6m",
+          "percent_return_12m"
+        ],
+        "formula": "threshold points: price above 50DMA 0/3, price above 200DMA 0/3, distance from high 0-3, returns 0-6",
+        "input_signals": [
+          "price_above_50dma",
+          "price_above_200dma",
+          "distance_from_52_week_high",
+          "percent_return_1m",
+          "percent_return_3m",
+          "percent_return_6m",
+          "percent_return_12m"
+        ],
+        "max_score": 15.0,
+        "score": 0.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 0.79,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_technical_momentum_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.15789473684210525
+      },
+      {
+        "component_name": "volume_accumulation",
+        "evidence_references": [
+          "relative_volume_30d",
+          "relative_volume_90d",
+          "dollar_volume_change_30d_vs_90d",
+          "volume_trend_slope_30d",
+          "average_dollar_volume_30d"
+        ],
+        "formula": "threshold points: relative volume 30D 0-4, relative volume 90D 0-2, dollar volume change 0-2, volume slope 0-1, average dollar volume 0-1",
+        "input_signals": [
+          "relative_volume_30d",
+          "relative_volume_90d",
+          "dollar_volume_change_30d_vs_90d",
+          "volume_trend_slope_30d",
+          "average_dollar_volume_30d"
+        ],
+        "max_score": 10.0,
+        "score": 0.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 0.94,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_volume_accumulation_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.10526315789473684
+      },
+      {
+        "component_name": "valuation_reasonableness",
+        "evidence_references": [
+          "revenue_growth_adjusted_price_to_sales",
+          "price_to_sales_ttm",
+          "price_to_free_cash_flow_ttm",
+          "earnings_yield_ttm",
+          "enterprise_value_to_sales"
+        ],
+        "formula": "threshold points: growth-adjusted P/S 0-4, P/S 0-2, P/FCF 0-2, earnings yield 0-1, EV/Sales 0-1",
+        "input_signals": [
+          "price_to_sales_ttm",
+          "price_to_free_cash_flow_ttm",
+          "earnings_yield_ttm",
+          "revenue_growth_adjusted_price_to_sales",
+          "enterprise_value_to_sales"
+        ],
+        "max_score": 10.0,
+        "score": 0.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 0.79,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_valuation_reasonableness_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.10526315789473684
+      },
+      {
+        "component_name": "industry_tailwind",
+        "evidence_references": [
+          "universe.sector_industry"
+        ],
+        "formula": "deterministic keyword match over universe sector and industry fields",
+        "input_signals": [],
+        "max_score": 10.0,
+        "score": 4.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 1.0,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_industry_tailwind_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.10526315789473684
+      },
+      {
+        "component_name": "risk_penalty",
+        "evidence_references": [
+          "negative_revenue_growth_flag",
+          "negative_free_cash_flow_flag",
+          "negative_fcf_margin_flag",
+          "high_debt_to_equity_flag",
+          "declining_gross_margin_yoy_flag",
+          "declining_operating_margin_yoy_flag",
+          "share_dilution_flag",
+          "insufficient_price_history_flag",
+          "missing_fundamentals_flag",
+          "stale_data_flag"
+        ],
+        "formula": "sum configured risk flag penalties and clamp to [-25, 0]",
+        "input_signals": [
+          "negative_revenue_growth_flag",
+          "negative_free_cash_flow_flag",
+          "negative_fcf_margin_flag",
+          "high_debt_to_equity_flag",
+          "declining_gross_margin_yoy_flag",
+          "declining_operating_margin_yoy_flag",
+          "share_dilution_flag",
+          "insufficient_price_history_flag",
+          "missing_fundamentals_flag",
+          "stale_data_flag",
+          "debt_to_equity",
+          "cash_to_debt"
+        ],
+        "max_score": 0.0,
+        "score": -8.0,
+        "source_reference": {
+          "notes": [
+            "Formula-based Alpha Score v1 calculation."
+          ],
+          "reliability_score": 0.67,
+          "retrieved_at": "2026-05-30T16:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "src_risk_penalty_alpha_score_v1.0.0",
+          "source_provider": "alphahunter_scoring",
+          "source_type": "calculated",
+          "title": "AlphaHunter Alpha Score v1 Calculation"
+        },
+        "weight": 0.0
+      }
+    ],
+    "confidence": 0.0,
+    "created_at": "2026-05-30T16:00:00Z",
+    "data_quality": {
+      "completeness_score": 0.0,
+      "consistency_score": 0.6499999999999999,
+      "freshness_score": 1.0,
+      "last_validated_at": "2026-05-30T16:00:00Z",
+      "missing_fields": [
+        "127_price_records",
+        "200_price_records",
+        "22_price_records",
+        "252_price_records",
+        "253_price_records",
+        "30_price_records",
+        "50_price_records",
+        "64_price_records",
+        "90_price_records",
+        "cash_and_equivalents",
+        "current_and_prior_year_diluted_share_count",
+        "free_cash_flow",
+        "gross_margin",
+        "market_cap",
+        "operating_margin",
+        "prior_year_gross_margin",
+        "prior_year_operating_margin",
+        "quarterly_fundamentals",
+        "revenue",
+        "revenue_growth_yoy",
+        "shareholders_equity",
+        "three_quarters_of_eps_diluted_yoy_growth",
+        "three_quarters_of_fundamentals",
+        "three_quarters_of_revenue_yoy_growth",
+        "total_debt",
+        "trailing_12_month_free_cash_flow",
+        "trailing_12_month_net_income",
+        "trailing_12_month_revenue"
+      ],
+      "provider_conflicts": [],
+      "quality_status": "partial",
+      "stale": false,
+      "validation_errors": [],
+      "warnings": []
+    },
+    "evidence_package_id": null,
+    "fetched_at": "2026-05-30T16:00:00Z",
+    "formulas_used": [
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: revenue_yoy 0-8, revenue_qoq 0-3, eps_yoy 0-3, fcf_yoy 0-2, gross_profit_yoy 0-2, net_income_yoy 0-2",
+        "formula_name": "growth_alpha_score_v1.0.0",
+        "input_fields": [
+          "revenue_growth_yoy",
+          "revenue_growth_qoq",
+          "eps_diluted_growth_yoy",
+          "free_cash_flow_growth_yoy",
+          "gross_profit_growth_yoy",
+          "net_income_growth_yoy"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: revenue acceleration 0-6, consistency 0-4, eps acceleration 0-3, three margin acceleration signals 0-2 each, trend slope 0-1",
+        "formula_name": "acceleration_alpha_score_v1.0.0",
+        "input_fields": [
+          "revenue_growth_acceleration_3q",
+          "revenue_growth_acceleration_consistency",
+          "eps_growth_acceleration_3q",
+          "gross_margin_acceleration_3q",
+          "operating_margin_acceleration_3q",
+          "free_cash_flow_margin_acceleration_3q",
+          "revenue_growth_trend_slope"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: gross margin 0-2, operating margin 0-2, net margin 0-1, FCF margin 0-2, OCF margin 0-1, ROE 0-2",
+        "formula_name": "profitability_alpha_score_v1.0.0",
+        "input_fields": [
+          "gross_margin",
+          "operating_margin",
+          "net_margin",
+          "free_cash_flow_margin",
+          "operating_cash_flow_margin",
+          "return_on_equity"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: price above 50DMA 0/3, price above 200DMA 0/3, distance from high 0-3, returns 0-6",
+        "formula_name": "technical_momentum_alpha_score_v1.0.0",
+        "input_fields": [
+          "price_above_50dma",
+          "price_above_200dma",
+          "distance_from_52_week_high",
+          "percent_return_1m",
+          "percent_return_3m",
+          "percent_return_6m",
+          "percent_return_12m"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: relative volume 30D 0-4, relative volume 90D 0-2, dollar volume change 0-2, volume slope 0-1, average dollar volume 0-1",
+        "formula_name": "volume_accumulation_alpha_score_v1.0.0",
+        "input_fields": [
+          "relative_volume_30d",
+          "relative_volume_90d",
+          "dollar_volume_change_30d_vs_90d",
+          "volume_trend_slope_30d",
+          "average_dollar_volume_30d"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "threshold points: growth-adjusted P/S 0-4, P/S 0-2, P/FCF 0-2, earnings yield 0-1, EV/Sales 0-1",
+        "formula_name": "valuation_reasonableness_alpha_score_v1.0.0",
+        "input_fields": [
+          "price_to_sales_ttm",
+          "price_to_free_cash_flow_ttm",
+          "earnings_yield_ttm",
+          "revenue_growth_adjusted_price_to_sales",
+          "enterprise_value_to_sales"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "deterministic keyword match over universe sector and industry fields",
+        "formula_name": "industry_tailwind_alpha_score_v1.0.0",
+        "input_fields": []
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "sum configured risk flag penalties and clamp to [-25, 0]",
+        "formula_name": "risk_penalty_alpha_score_v1.0.0",
+        "input_fields": [
+          "negative_revenue_growth_flag",
+          "negative_free_cash_flow_flag",
+          "negative_fcf_margin_flag",
+          "high_debt_to_equity_flag",
+          "declining_gross_margin_yoy_flag",
+          "declining_operating_margin_yoy_flag",
+          "share_dilution_flag",
+          "insufficient_price_history_flag",
+          "missing_fundamentals_flag",
+          "stale_data_flag",
+          "debt_to_equity",
+          "cash_to_debt"
+        ]
+      },
+      {
+        "calculation_version": "alpha_score_v1.0.0",
+        "formula": "clamp((sum_positive_components / 95 * 100) + risk_penalty, 0, 100)",
+        "formula_name": "alpha_score_v1_normalization",
+        "input_fields": [
+          "component_scores",
+          "risk_penalty"
+        ]
+      }
+    ],
+    "generated_at": "2026-05-30T16:00:00Z",
+    "id": "score_MOCKA_alpha_score_v1_1_0_0",
+    "max_score": 100,
+    "missing_data_notes": [
+      "growth: missing quarterly_fundamentals",
+      "acceleration: missing three_quarters_of_eps_diluted_yoy_growth, three_quarters_of_fundamentals, three_quarters_of_revenue_yoy_growth",
+      "profitability: missing quarterly_fundamentals",
+      "technical_momentum: missing 127_price_records, 200_price_records, 22_price_records, 252_price_records, 253_price_records, 50_price_records, 64_price_records",
+      "volume_accumulation: missing 30_price_records, 90_price_records",
+      "valuation_reasonableness: missing cash_and_equivalents, market_cap, revenue_growth_yoy, total_debt, trailing_12_month_free_cash_flow, trailing_12_month_net_income, trailing_12_month_revenue",
+      "risk_penalty: missing current_and_prior_year_diluted_share_count, free_cash_flow, gross_margin, operating_margin, prior_year_gross_margin, prior_year_operating_margin, quarterly_fundamentals, revenue, revenue_growth_yoy, shareholders_equity, total_debt"
+    ],
+    "notes": [
+      "positive_score_raw=4.0",
+      "positive_score_normalized=4.2105263157894735",
+      "risk_penalty=-8.0",
+      "confidence_band=very_low",
+      "Alpha Score v1 is research prioritization, not investment advice."
+    ],
+    "raw_signal_values": [
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_MOCKA_insufficient_price_history_flag_core_signals_v1_0_0",
+        "signal_name": "insufficient_price_history_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_MOCKA_insufficient_price_history_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 1.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_MOCKA_missing_fundamentals_flag_core_signals_v1_0_0",
+        "signal_name": "missing_fundamentals_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_MOCKA_missing_fundamentals_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 1.0
+      },
+      {
+        "calculation_version": "core_signals_v1.0.0",
+        "signal_id": "signal_MOCKA_stale_data_flag_core_signals_v1_0_0",
+        "signal_name": "stale_data_flag",
+        "source_reference": {
+          "notes": [
+            "Calculated signal. Raw inputs are listed in source_inputs."
+          ],
+          "reliability_score": 0.9,
+          "retrieved_at": "2026-05-30T15:00:00Z",
+          "schema_version": "1.0.0",
+          "source_id": "signal_MOCKA_stale_data_flag_core_signals_v1_0_0",
+          "source_provider": "alphahunter_signals",
+          "source_type": "calculated",
+          "title": "AlphaHunter Core Signal Calculation"
+        },
+        "unit": "boolean",
+        "value": 0.0
+      }
+    ],
+    "schema_version": "1.0.0",
+    "score_name": "alpha_score_v1",
+    "score_version": "1.0.0",
+    "source_provider": "alphahunter_scoring",
+    "source_reference": {
+      "notes": [
+        "Formula-based Alpha Score v1 calculation."
+      ],
+      "reliability_score": 0.0,
+      "retrieved_at": "2026-05-30T16:00:00Z",
+      "schema_version": "1.0.0",
+      "source_id": "score_MOCKA_alpha_score_v1_1_0_0",
+      "source_provider": "alphahunter_scoring",
+      "source_type": "calculated",
+      "title": "AlphaHunter Alpha Score v1 Calculation"
+    },
+    "ticker": "MOCKA",
+    "total_score": 0,
+    "updated_at": "2026-05-30T16:00:00Z"
+  }
+]

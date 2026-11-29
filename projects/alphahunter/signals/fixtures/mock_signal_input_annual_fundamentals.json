@@ -1,0 +1,47 @@
+[
+  {
+    "id": "annual_fundamentals_TEST_2025",
+    "symbol": "TEST",
+    "fiscalYear": 2025,
+    "periodStart": "2025-01-01",
+    "periodEnd": "2025-12-31",
+    "reportDate": "2026-03-15",
+    "currency": "USD",
+    "revenue": 295000000,
+    "gross_profit": 185000000,
+    "operating_income": 31000000,
+    "net_income": 24000000,
+    "eps_basic": 0.49,
+    "eps_diluted": 0.47,
+    "free_cash_flow": 22000000,
+    "operating_cash_flow": 30000000,
+    "capital_expenditures": -8000000,
+    "gross_margin": 0.6271,
+    "operating_margin": 0.1051,
+    "net_margin": 0.0814,
+    "cash_and_equivalents": 132000000,
+    "total_debt": 42000000,
+    "shareholders_equity": 198000000,
+    "units": {
+      "eps_basic": "USD/share",
+      "eps_diluted": "USD/share",
+      "gross_margin": "ratio",
+      "operating_margin": "ratio",
+      "net_margin": "ratio"
+    },
+    "confidence": 0.95,
+    "fetched_at": "2026-05-30T14:09:00Z",
+    "source": {
+      "source_id": "mock_signal_annual_2025_TEST",
+      "source_type": "sec_filing",
+      "document_id": "mock-signal-10k-TEST-2025",
+      "retrieved_at": "2026-05-30T14:09:00Z",
+      "published_at": "2026-03-15T12:00:00Z",
+      "title": "Mock Signal TEST 2025 Form 10-K",
+      "reliability_score": 0.95,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  }
+]

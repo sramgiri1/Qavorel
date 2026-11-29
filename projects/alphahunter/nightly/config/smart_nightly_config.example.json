@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "profile_name": "sp500-nightly",
+  "enabled": true,
+  "universe": "sp500",
+  "provider_mode": "cache-first",
+  "max_runtime_minutes": 10,
+  "max_fmp_calls": 25,
+  "outputs": {
+    "html_reports_only": true,
+    "legacy_markdown_reports": false,
+    "attach_reports": true,
+    "attach_markdown_reports": false,
+    "attach_json_summary": false
+  },
+  "input_files": {
+    "core_watchlist_json": "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist.json"
+  },
+  "sp500": {
+    "refresh_constituents_by_default": false,
+    "use_cached_constituents": true,
+    "use_core_50_if_available": true,
+    "fallback_to_cached_sp500": true
+  },
+  "top_movers": {
+    "enabled": true,
+    "count": 5,
+    "universe": "sp500",
+    "lookback_days": 1,
+    "require_price_data": true,
+    "require_volume_data": true,
+    "rank_by": "composite_mover_score",
+    "include_plan_preview_if_available": true
+  },
+  "top_picks": {
+    "enabled": true,
+    "count": 5,
+    "universe": "sp500",
+    "preselect_pool_size": 25,
+    "auto_build_missing_research_plans": true,
+    "auto_build_missing_setup_quality": true,
+    "auto_build_missing_relative_strength": true,
+    "require_complete_research_setup": true,
+    "exclude_pending_research_plans": true,
+    "exclude_invalid_plan_geometry": true,
+    "exclude_data_blocked": true,
+    "exclude_avoid": true,
+    "allow_fewer_than_5": true,
+    "require_relative_strength": true,
+    "allow_unknown_relative_strength_when_benchmark_missing": true,
+    "relative_strength_unknown_penalty": 8,
+    "auto_compute_volume_confirmation_from_ohlcv": true
+  },
+  "emerging_leaders": {
+    "enabled_by_default": true,
+    "top_n": 5,
+    "run_in_nightly": true,
+    "run_in_sp500_nightly": true,
+    "run_in_market_nightly": true,
+    "universe": "market",
+    "also_show_sp500_membership": true,
+    "require_complete_plan": true,
+    "auto_repair_missing_plan_levels": true,
+    "allow_watch_stage": true
+  },
+  "email": {
+    "subject_template": "Qavorel S&P 500 Nightly Brief - {date}",
+    "include_top_movers": true,
+    "include_top_picks": true,
+    "include_emerging_leaders": true,
+    "include_pending_watchlist_compact": true,
+    "max_pending_watchlist_names": 5,
+    "hide_local_paths_as_cta": true,
+    "html_attachments_only": true
+  },
+  "brand_assets": {
+    "email_max_inline_image_kb": 300,
+    "report_max_embedded_logo_kb": 500,
+    "prefer_cid_for_email": true,
+    "prefer_data_uri_for_attached_html": true
+  }
+}

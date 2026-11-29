@@ -1,0 +1,53 @@
+[
+  {
+    "id": "quarterly_fundamentals_TEST_2026_Q1",
+    "symbol": "TEST",
+    "fiscalYear": 2026,
+    "fiscalQuarter": 1,
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-03-31",
+    "reportDate": "2026-05-10",
+    "currency": "USD",
+    "revenue": 82000000,
+    "gross_profit": 53300000,
+    "operating_income": 9600000,
+    "net_income": 7200000,
+    "eps_basic": 0.15,
+    "eps_diluted": 0.14,
+    "free_cash_flow": 6100000,
+    "operating_cash_flow": 7800000,
+    "capital_expenditures": -1700000,
+    "gross_margin": 0.65,
+    "operating_margin": 0.1171,
+    "net_margin": 0.0878,
+    "cash_and_equivalents": 145000000,
+    "total_debt": 36000000,
+    "shareholders_equity": 210000000,
+    "shares_outstanding_basic": 49000000,
+    "shares_outstanding_diluted": 51000000,
+    "restated": false,
+    "units": {
+      "eps_basic": "USD/share",
+      "eps_diluted": "USD/share",
+      "gross_margin": "ratio",
+      "operating_margin": "ratio",
+      "net_margin": "ratio",
+      "shares_outstanding_basic": "shares",
+      "shares_outstanding_diluted": "shares"
+    },
+    "confidence": 0.94,
+    "fetched_at": "2026-05-30T14:08:00Z",
+    "source": {
+      "source_id": "mock_q1_2026_filing_TEST",
+      "source_type": "sec_filing",
+      "document_id": "mock-10q-TEST-2026-Q1",
+      "retrieved_at": "2026-05-30T14:08:00Z",
+      "published_at": "2026-05-10T12:00:00Z",
+      "title": "Mock TEST Form 10-Q",
+      "reliability_score": 0.94,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  }
+]

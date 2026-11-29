@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "research_plan_system_name": "alphahunter_m19f_research_plan_cards",
+  "enabled": true,
+  "mode": "local_outputs_only",
+  "provider_calls_allowed": false,
+  "input_files": {
+    "directional_signals_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signals.json",
+    "directional_signal_summary_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signal_summary.json",
+    "technical_signals_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_signals.json",
+    "technical_indicators_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_indicators.json",
+    "technical_summary_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_summary.json",
+    "technical_directional_alignment_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_directional_alignment.json",
+    "sector_watchlists_json": "projects/alphahunter/output/nightly/sector_watchlists/latest_sector_watchlists.json",
+    "freshness_json": "projects/alphahunter/output/nightly/freshness/latest_freshness.json",
+    "news_catalysts_json": "projects/alphahunter/output/nightly/news/latest_catalysts.json",
+    "outcomes_json": "projects/alphahunter/output/nightly/outcomes/candidate_outcomes.json",
+    "provider_cache_dir": "projects/alphahunter/output/nightly/provider_cache"
+  },
+  "output": {
+    "research_plans_json": "projects/alphahunter/output/nightly/research_plans/latest_research_plans.json",
+    "research_plans_md": "projects/alphahunter/output/nightly/research_plans/latest_research_plans.md",
+    "research_plan_summary_json": "projects/alphahunter/output/nightly/research_plans/latest_research_plan_summary.json",
+    "research_plan_validation_json": "projects/alphahunter/output/nightly/research_plans/research_plan_validation.json",
+    "research_plan_validation_md": "projects/alphahunter/output/nightly/research_plans/research_plan_validation.md",
+    "research_plan_quality_json": "projects/alphahunter/output/nightly/research_plans/research_plan_quality.json",
+    "research_plan_quality_md": "projects/alphahunter/output/nightly/research_plans/research_plan_quality.md",
+    "research_setup_quality_json": "projects/alphahunter/output/nightly/research_plans/research_setup_quality.json",
+    "research_setup_quality_md": "projects/alphahunter/output/nightly/research_plans/research_setup_quality.md"
+  },
+  "price_levels": {
+    "minimum_price_history_days": 120,
+    "preferred_price_history_days": 252,
+    "require_fresh_price": true,
+    "max_price_age_hours": 24,
+    "use_adjusted_close": true,
+    "fallback_to_close": true,
+    "atr_window": 14,
+    "support_windows": [20, 50],
+    "resistance_windows": [20, 50, 252],
+    "round_price_decimals": 2
+  },
+  "entry_rules": {
+    "default_entry_style": "balanced",
+    "allow_pullback_entry": true,
+    "allow_breakout_entry": true,
+    "allow_retest_entry": true,
+    "avoid_chasing_overextended": true,
+    "breakout_buffer_atr": 0.10,
+    "entry_zone_width_atr": 0.50,
+    "pullback_zone_atr": 1.00,
+    "retest_zone_width_atr": 0.25
+  },
+  "target_rules": {
+    "target_1_r_multiple": 1.0,
+    "target_2_r_multiple": 2.0,
+    "stretch_target_r_multiple": 3.0,
+    "prefer_resistance_targets": true,
+    "use_donchian_high": true,
+    "use_bollinger_high": true,
+    "use_52_week_high_if_available": true,
+    "minimum_reward_risk_target_1": 0.75,
+    "minimum_reward_risk_target_2": 1.50
+  },
+  "invalidation_rules": {
+    "default_atr_multiple": 1.5,
+    "overextended_atr_multiple": 2.0,
+    "support_buffer_atr": 0.25,
+    "use_sma_50_support": true,
+    "use_recent_swing_low": true,
+    "use_donchian_low": true,
+    "overextended_requires_wider_invalidation": true,
+    "wide_risk_range_threshold_atr": 3.0
+  },
+  "plan_generation": {
+    "generate_for_signals": ["STRONG_BUY", "BUY", "WATCH", "SELL_REVIEW", "NEEDS_REVIEW"],
+    "skip_signals": ["DATA_BLOCKED"],
+    "risk_only_for_signals": ["AVOID"],
+    "max_email_cards": 5,
+    "max_quick_reference_rows_email": 8,
+    "interactive_show_all_cards": true
+  },
+  "display": {
+    "include_quick_reference": true,
+    "include_risk_reward": true,
+    "include_time_horizon": true,
+    "include_research_invalidation": true,
+    "include_methodology": true,
+    "show_no_provider_calls_note": true
+  },
+  "integration": {
+    "include_in_email_digest": true,
+    "include_in_interactive_report": true,
+    "include_in_nightly_report": true,
+    "do_not_change_directional_signals": true,
+    "do_not_change_technical_signals": true
+  }
+}

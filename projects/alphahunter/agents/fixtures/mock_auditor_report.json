@@ -1,0 +1,122 @@
+{
+  "citation_validation": {
+    "citation_coverage_score": 1.0,
+    "deduped_citations": [
+      {
+        "backtest_result_id": null,
+        "citation_id": "citation_analyst_TEST",
+        "citation_type": "evidence",
+        "evidence_id": "evidence_TEST_growth_revenue_growth_yoy",
+        "notes": [
+          "Deterministic Phase 7 citation."
+        ],
+        "quote_or_value": 71.57894736842105,
+        "score_id": "score_TEST_alpha_score_v1_1_0_0",
+        "signal_id": null,
+        "source_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+        "source_reference": null
+      },
+      {
+        "backtest_result_id": null,
+        "citation_id": "citation_investigator_TEST",
+        "citation_type": "evidence",
+        "evidence_id": "evidence_TEST_risk_penalty_component",
+        "notes": [
+          "Deterministic Phase 7 citation."
+        ],
+        "quote_or_value": null,
+        "score_id": "score_TEST_alpha_score_v1_1_0_0",
+        "signal_id": null,
+        "source_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+        "source_reference": null
+      }
+    ],
+    "errors": [],
+    "passed": true
+  },
+  "citations": [
+    {
+      "backtest_result_id": null,
+      "citation_id": "citation_analyst_TEST",
+      "citation_type": "evidence",
+      "evidence_id": "evidence_TEST_growth_revenue_growth_yoy",
+      "notes": [
+        "Deterministic Phase 7 citation."
+      ],
+      "quote_or_value": 71.57894736842105,
+      "score_id": "score_TEST_alpha_score_v1_1_0_0",
+      "signal_id": null,
+      "source_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+      "source_reference": null
+    },
+    {
+      "backtest_result_id": null,
+      "citation_id": "citation_investigator_TEST",
+      "citation_type": "evidence",
+      "evidence_id": "evidence_TEST_risk_penalty_component",
+      "notes": [
+        "Deterministic Phase 7 citation."
+      ],
+      "quote_or_value": null,
+      "score_id": "score_TEST_alpha_score_v1_1_0_0",
+      "signal_id": null,
+      "source_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+      "source_reference": null
+    }
+  ],
+  "claim_validation": {
+    "errors": [],
+    "passed": true,
+    "supported_claims": 2,
+    "unsupported_claims": 0
+  },
+  "claims": [
+    {
+      "claim_id": "claim_analyst_score_TEST",
+      "claim_text": "TEST has an evidence-backed setup with Alpha Score 71.57894736842105 and confidence 1.0.",
+      "claim_type": "score",
+      "confidence": 1.0,
+      "data_quality": {
+        "quality_status": "valid"
+      },
+      "evidence_ids": [
+        "evidence_TEST_growth_revenue_growth_yoy"
+      ],
+      "notes": [],
+      "source_paths": [
+        "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json"
+      ],
+      "support_status": "supported",
+      "supported": true
+    },
+    {
+      "claim_id": "claim_investigator_TEST",
+      "claim_text": "TEST has risk evidence that must be weighed against the positive setup.",
+      "claim_type": "risk",
+      "confidence": 1.0,
+      "data_quality": {
+        "quality_status": "valid"
+      },
+      "evidence_ids": [
+        "evidence_TEST_risk_penalty_component"
+      ],
+      "notes": [],
+      "source_paths": [
+        "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json"
+      ],
+      "support_status": "supported",
+      "supported": true
+    }
+  ],
+  "errors": [],
+  "generated_at": "2026-05-30T19:00:00Z",
+  "human_review_recommendation": "required",
+  "safety_validation": {
+    "errors": [],
+    "hits": [],
+    "passed": true
+  },
+  "status": "passed",
+  "ticker": "TEST",
+  "warnings": []
+}

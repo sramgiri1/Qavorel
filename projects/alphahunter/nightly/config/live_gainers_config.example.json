@@ -1,0 +1,16 @@
+{
+  "live_gainers": {
+    "enabled": true,
+    "run_before_email": true,
+    "provider_mode": "same_as_run",
+    "max_live_gainer_provider_calls": 25,
+    "include_market_gainers": true,
+    "include_sp500_gainers": true,
+    "include_manual_seed_tickers": true,
+    "min_price": 3,
+    "min_dollar_volume": 10000000,
+    "top_market_gainers_count": 25,
+    "top_sp500_gainers_count": 25,
+    "use_as_candidate_seed": true
+  }
+}

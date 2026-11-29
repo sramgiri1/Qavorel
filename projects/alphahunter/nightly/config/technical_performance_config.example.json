@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "technical_performance_system_name": "alphahunter_m19_technical_signal_outcome_tracking",
+  "enabled": true,
+  "mode": "local_outputs_only",
+  "provider_calls_allowed": false,
+  "input_files": {
+    "technical_summary_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_summary.json",
+    "technical_signals_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_signals.json",
+    "technical_indicators_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_indicators.json",
+    "technical_directional_alignment_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_directional_alignment.json",
+    "directional_signals_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signals.json",
+    "directional_signal_summary_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signal_summary.json",
+    "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
+    "candidate_outcomes_json": "projects/alphahunter/output/nightly/outcomes/candidate_outcomes.json",
+    "outcome_summary_json": "projects/alphahunter/output/nightly/outcomes/latest_outcome_summary.json",
+    "freshness_json": "projects/alphahunter/output/nightly/freshness/latest_freshness.json",
+    "sector_watchlists_json": "projects/alphahunter/output/nightly/sector_watchlists/latest_sector_watchlists.json",
+    "provider_cache_dir": "projects/alphahunter/output/nightly/provider_cache"
+  },
+  "output": {
+    "technical_event_store_json": "projects/alphahunter/output/nightly/technical_performance/technical_signal_events.json",
+    "technical_outcome_windows_json": "projects/alphahunter/output/nightly/technical_performance/technical_outcome_windows.json",
+    "latest_technical_performance_json": "projects/alphahunter/output/nightly/technical_performance/latest_technical_performance.json",
+    "latest_technical_performance_md": "projects/alphahunter/output/nightly/technical_performance/latest_technical_performance.md",
+    "latest_technical_performance_summary_json": "projects/alphahunter/output/nightly/technical_performance/latest_technical_performance_summary.json",
+    "technical_alignment_performance_json": "projects/alphahunter/output/nightly/technical_performance/technical_alignment_performance.json",
+    "technical_indicator_effectiveness_json": "projects/alphahunter/output/nightly/technical_performance/technical_indicator_effectiveness.json",
+    "technical_calibration_suggestions_json": "projects/alphahunter/output/nightly/technical_performance/technical_calibration_suggestions.json",
+    "technical_calibration_suggestions_md": "projects/alphahunter/output/nightly/technical_performance/technical_calibration_suggestions.md"
+  },
+  "windows": {
+    "one_day": 1,
+    "one_week": 5,
+    "one_month": 21,
+    "three_months": 63
+  },
+  "tracking": {
+    "track_top_25_only": true,
+    "track_directional_signal_candidates": true,
+    "track_sector_watchlist_candidates": true,
+    "track_technical_labels": true,
+    "track_indicator_flags": true,
+    "track_alignment_categories": true,
+    "deduplicate_same_ticker_same_day": true
+  },
+  "cohorts": {
+    "technical_labels": [
+      "Strong Technical Confirmation",
+      "Strong Technical Confirmation - Clean",
+      "Strong Technical Confirmation - With Risk",
+      "Positive Technical Confirmation",
+      "Positive Technical Confirmation - Clean",
+      "Positive Technical Confirmation - With Risk",
+      "Mixed Technical Setup",
+      "Weak Technical Setup",
+      "Overextended Risk",
+      "Deterioration Risk",
+      "Insufficient Technical Data"
+    ],
+    "directional_signals": [
+      "STRONG_BUY",
+      "BUY",
+      "WATCH",
+      "HOLD",
+      "SELL_REVIEW",
+      "SELL",
+      "AVOID",
+      "NEEDS_REVIEW",
+      "DATA_BLOCKED"
+    ],
+    "alignment_categories": [
+      "aligned_positive",
+      "aligned_negative",
+      "directional_positive_technical_risk",
+      "directional_negative_technical_positive",
+      "watch_with_strong_technicals",
+      "needs_review_with_strong_technicals",
+      "sell_review_with_positive_technicals",
+      "buy_with_overextended_risk",
+      "insufficient_alignment_data"
+    ]
+  },
+  "metrics": {
+    "minimum_completed_windows_for_summary": 5,
+    "minimum_completed_windows_for_suggestion": 10,
+    "show_limited_sample_warning": true,
+    "track_max_gain": true,
+    "track_max_drawdown": true,
+    "track_hit_rate": true,
+    "track_excess_vs_benchmark": false
+  },
+  "integration": {
+    "include_in_nightly_report": true,
+    "include_in_email_digest": true,
+    "include_in_interactive_report": true,
+    "do_not_change_directional_signals": true
+  }
+}

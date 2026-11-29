@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "technical_system_name": "alphahunter_m18_ta_integration",
+  "enabled": true,
+  "mode": "shadow",
+  "provider_calls_allowed": false,
+  "required_package": "ta",
+  "required_package_version": "0.11.0",
+  "input_files": {
+    "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
+    "top_25_json": "projects/alphahunter/output/nightly/top_25.json",
+    "latest_report_json": "projects/alphahunter/output/nightly/latest_report.json",
+    "directional_signals_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signals.json",
+    "provider_cache_dir": "projects/alphahunter/output/nightly/provider_cache",
+    "provider_field_sources_json": "projects/alphahunter/output/nightly/provider_logs/provider_field_sources.json",
+    "freshness_json": "projects/alphahunter/output/nightly/freshness/latest_freshness.json"
+  },
+  "output": {
+    "technical_indicators_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_indicators.json",
+    "technical_signals_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_signals.json",
+    "technical_summary_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_summary.json",
+    "technical_report_md": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_report.md",
+    "technical_directional_alignment_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_directional_alignment.json",
+    "technical_directional_alignment_md": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_directional_alignment.md",
+    "technical_history_dir": "projects/alphahunter/output/nightly/technical_indicators/history"
+  },
+  "price_history": {
+    "minimum_days_required": 120,
+    "preferred_days": 252,
+    "use_adjusted_close": true,
+    "fallback_to_close": true,
+    "require_volume": true,
+    "max_staleness_hours": 24
+  },
+  "indicators": {
+    "trend": {
+      "enabled": true,
+      "sma_windows": [20, 50, 200],
+      "ema_windows": [12, 26],
+      "macd": true,
+      "adx": true,
+      "aroon": true,
+      "psar": true
+    },
+    "momentum": {
+      "enabled": true,
+      "rsi": true,
+      "stoch_rsi": true,
+      "roc": true,
+      "ppo": true,
+      "williams_r": true
+    },
+    "volume": {
+      "enabled": true,
+      "obv": true,
+      "mfi": true,
+      "cmf": true,
+      "vpt": true,
+      "vwap": true
+    },
+    "volatility": {
+      "enabled": true,
+      "atr": true,
+      "bollinger": true,
+      "donchian": true,
+      "ulcer_index": true
+    }
+  },
+  "signal_mapping": {
+    "rsi_overextended": 80,
+    "rsi_healthy_min": 50,
+    "rsi_healthy_max": 70,
+    "rsi_weak_max": 40,
+    "adx_trend_threshold": 20,
+    "adx_strong_threshold": 25,
+    "macd_positive_required": false,
+    "volume_confirmation_required": false,
+    "cmf_positive_threshold": 0,
+    "mfi_overbought": 80,
+    "mfi_healthy_min": 40,
+    "mfi_healthy_max": 70,
+    "overextension_penalty_enabled": true
+  },
+  "composite_weights": {
+    "trend": 35,
+    "momentum": 25,
+    "volume_confirmation": 25,
+    "volatility_risk": 15
+  },
+  "integration": {
+    "feed_email_digest": true,
+    "feed_interactive_report": true,
+    "feed_nightly_report": true,
+    "feed_directional_calibration": false,
+    "feed_alerts": false,
+    "feed_brain_v2": false
+  }
+}

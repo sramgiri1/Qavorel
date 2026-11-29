@@ -1,0 +1,1 @@
+Use only the provided AlphaHunter context. Write a positive-case memo using cited evidence, score components, signals, and backtest context. Include risks and missing data. Do not create unsupported facts, future guarantees, or trade instructions. Follow the ANALYST output contract exactly.

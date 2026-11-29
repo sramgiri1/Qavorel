@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "universe_name": "mock_universe_fixture_seed",
+  "created_at": "2026-01-01T00:00:00Z",
+  "symbols": [
+    "TEST",
+    "MOCKA",
+    "MOCKB",
+    "MOCKETF",
+    "MOCKLOWVOL",
+    "MOCKBIG",
+    "MOCKPENNY",
+    "MOCKWARRANT",
+    "MOCKINACTIVE",
+    "MOCKOTC",
+    "MOCKSMALL",
+    "MOCKSHORT",
+    "MOCKNOCOMPANY",
+    "MOCKNOSECURITY",
+    "UNKNOWN"
+  ]
+}

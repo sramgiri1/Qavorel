@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "earnings_transcript.schema.json",
+  "title": "AlphaHunter Earnings Transcript",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "company_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9.\\-]{0,15}$"
+    },
+    "fiscal_year": {
+      "type": "integer",
+      "minimum": 1900
+    },
+    "fiscal_quarter": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "event_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "transcript_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "transcript_sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/transcript_section"
+      }
+    },
+    "speakers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/speaker"
+      }
+    },
+    "prepared_remarks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/transcript_citation"
+      }
+    },
+    "question_and_answer": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/transcript_citation"
+      }
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_reference": {
+      "$ref": "source_reference.schema.json"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_quality": {
+      "$ref": "data_quality.schema.json"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "created_at",
+    "updated_at",
+    "company_id",
+    "ticker",
+    "fiscal_year",
+    "fiscal_quarter",
+    "event_date",
+    "transcript_text",
+    "transcript_sections",
+    "speakers",
+    "prepared_remarks",
+    "question_and_answer",
+    "source_provider",
+    "source_reference",
+    "fetched_at",
+    "confidence",
+    "data_quality",
+    "notes"
+  ],
+  "$defs": {
+    "speaker": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "speaker_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "organization": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "speaker_id",
+        "name"
+      ]
+    },
+    "transcript_section": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "section_id": {
+          "type": "string"
+        },
+        "section_type": {
+          "type": "string",
+          "enum": [
+            "prepared_remarks",
+            "question_and_answer",
+            "operator_intro",
+            "other"
+          ]
+        },
+        "start_paragraph_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_paragraph_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "start_line_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_line_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string"
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        }
+      },
+      "required": [
+        "section_id",
+        "section_type",
+        "start_paragraph_index",
+        "end_paragraph_index",
+        "start_line_index",
+        "end_line_index",
+        "text",
+        "source_reference"
+      ]
+    },
+    "transcript_citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "citation_id": {
+          "type": "string"
+        },
+        "section_id": {
+          "type": "string"
+        },
+        "paragraph_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "line_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "line_end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "speaker_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        }
+      },
+      "required": [
+        "citation_id",
+        "section_id",
+        "paragraph_index",
+        "line_start",
+        "line_end",
+        "text",
+        "source_reference"
+      ]
+    }
+  }
+}

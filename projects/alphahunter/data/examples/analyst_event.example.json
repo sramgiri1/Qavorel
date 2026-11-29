@@ -1,0 +1,81 @@
+{
+  "id": "analyst_event_TEST_2026_05_16",
+  "schema_version": "1.0.0",
+  "created_at": "2026-05-30T14:15:00Z",
+  "updated_at": "2026-05-30T14:15:00Z",
+  "company_id": "company_TEST",
+  "ticker": "TEST",
+  "event_date": "2026-05-16",
+  "firm": "Example Research LLC",
+  "analyst_name": "Morgan Example",
+  "action_type": "price_target_increase",
+  "previous_rating": "neutral",
+  "new_rating": "neutral",
+  "previous_price_target": {
+    "as_of_date": "2026-05-16",
+    "currency": "USD",
+    "reported_value": 24,
+    "normalized_value": 24,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_analyst_2026_05_16",
+      "source_provider": "mock_provider",
+      "source_type": "analyst_report",
+      "retrieved_at": "2026-05-30T14:15:00Z",
+      "reliability_score": 0.78,
+      "notes": []
+    }
+  },
+  "new_price_target": {
+    "as_of_date": "2026-05-16",
+    "currency": "USD",
+    "reported_value": 27,
+    "normalized_value": 27,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_analyst_2026_05_16",
+      "source_provider": "mock_provider",
+      "source_type": "analyst_report",
+      "retrieved_at": "2026-05-30T14:15:00Z",
+      "reliability_score": 0.78,
+      "notes": []
+    }
+  },
+  "currency": "USD",
+  "source_provider": "mock_provider",
+  "source_reference": {
+    "schema_version": "1.0.0",
+    "source_id": "src_mock_test_analyst_2026_05_16",
+    "source_provider": "mock_provider",
+    "source_type": "analyst_report",
+    "source_url": "https://example.com/research/test-analyst-note",
+    "document_id": "mock-analyst-TEST-2026-05-16",
+    "retrieved_at": "2026-05-30T14:15:00Z",
+    "published_at": "2026-05-16T11:00:00Z",
+    "title": "Mock TEST Analyst Note",
+    "author": "Morgan Example",
+    "reliability_score": 0.78,
+    "notes": [
+      "Synthetic analyst event fixture."
+    ]
+  },
+  "fetched_at": "2026-05-30T14:15:00Z",
+  "confidence": 0.78,
+  "data_quality": {
+    "quality_status": "valid",
+    "completeness_score": 0.92,
+    "freshness_score": 0.9,
+    "consistency_score": 0.88,
+    "validation_errors": [],
+    "warnings": [],
+    "stale": false,
+    "missing_fields": [],
+    "provider_conflicts": [],
+    "last_validated_at": "2026-05-30T14:15:00Z"
+  },
+  "notes": [
+    "Analyst activity is evidence, not a recommendation by AlphaHunter."
+  ]
+}

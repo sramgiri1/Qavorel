@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "triage_name": "alphahunter_m7_watchlist_triage",
+  "enabled": true,
+  "input_files": {
+    "latest_report_json": "projects/alphahunter/output/nightly/latest_report.json",
+    "top_25_json": "projects/alphahunter/output/nightly/top_25.json",
+    "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
+    "brain_v2_summary_json": "projects/alphahunter/output/nightly/brain_v2_summary.json",
+    "candidate_diagnostics_json": "projects/alphahunter/output/nightly/calibration/candidate_diagnostics.json",
+    "watchlist_state_json": "projects/alphahunter/output/nightly/state/watchlist_state.json",
+    "outcome_summary_json": "projects/alphahunter/output/nightly/outcomes/latest_outcome_summary.json",
+    "candidate_outcomes_json": "projects/alphahunter/output/nightly/outcomes/candidate_outcomes.json",
+    "risk_diagnostics_json": "projects/alphahunter/output/nightly/calibration/risk_diagnostics.json",
+    "sector_diagnostics_json": "projects/alphahunter/output/nightly/calibration/sector_diagnostics.json",
+    "provider_summary_json": "projects/alphahunter/output/nightly/provider_logs/latest_provider_summary.json",
+    "latest_catalysts_json": "projects/alphahunter/output/nightly/news/latest_catalysts.json",
+    "latest_news_summary_json": "projects/alphahunter/output/nightly/news/latest_news_summary.json",
+    "run_log_json": "projects/alphahunter/output/nightly/run_log.json"
+  },
+  "output": {
+    "triage_dir": "projects/alphahunter/output/nightly/triage",
+    "latest_triage_report_json": "projects/alphahunter/output/nightly/triage/latest_triage_report.json",
+    "latest_triage_report_md": "projects/alphahunter/output/nightly/triage/latest_triage_report.md",
+    "latest_triage_summary_json": "projects/alphahunter/output/nightly/triage/latest_triage_summary.json",
+    "review_queue_json": "projects/alphahunter/output/nightly/triage/review_queue.json",
+    "watchlist_memory_json": "projects/alphahunter/output/nightly/triage/watchlist_memory.json",
+    "dropped_candidates_json": "projects/alphahunter/output/nightly/triage/dropped_candidates.json"
+  },
+  "thresholds": {
+    "new_entrant_min_score": 65,
+    "rising_score_change_min": 5,
+    "rising_rank_improvement_min": 5,
+    "confirmed_min_appearances": 3,
+    "confirmed_min_score": 70,
+    "confirmed_min_confidence": 0.65,
+    "high_risk_max_risk_flags": 3,
+    "high_risk_min_score": 70,
+    "low_confidence_threshold": 0.65,
+    "low_data_quality_threshold": 0.65,
+    "weak_outcome_return_threshold": -0.05,
+    "weak_outcome_drawdown_threshold": -0.10,
+    "cooling_score_decline_threshold": -5,
+    "cooling_rank_decline_threshold": 8,
+    "upcoming_earnings_days": 14
+  },
+  "priority": {
+    "new_entrant": 90,
+    "rising_candidate": 85,
+    "breakout_watch": 80,
+    "confirmed_watchlist": 75,
+    "catalyst_watch": 78,
+    "volume_surge_watch": 70,
+    "upcoming_earnings_watch": 65,
+    "needs_review": 60,
+    "high_risk": 55,
+    "weak_outcome": 50,
+    "dropped_from_top_25": 45,
+    "data_issue": 40,
+    "cooling_off": 35
+  },
+  "report": {
+    "max_items_per_bucket": 10,
+    "include_empty_buckets": false,
+    "include_review_queue": true,
+    "include_bucket_reasoning": true,
+    "include_risk_flags": true,
+    "include_outcome_context": true,
+    "include_data_quality_context": true
+  },
+  "integration": {
+    "run_after_outcomes": true,
+    "include_triage_summary_in_nightly_report": true,
+    "include_triage_summary_in_email": true
+  }
+}

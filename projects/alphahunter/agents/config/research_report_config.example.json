@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "report_version": "1.0.0",
+  "include_backtest_context": true,
+  "include_missing_data": true,
+  "include_risk_section": true,
+  "include_citations": true,
+  "disclaimer": "This report is for research purposes only and is not investment advice. It does not recommend buying, selling, or holding any security. Backtest results are hypothetical and do not guarantee future performance."
+}

@@ -1,0 +1,17 @@
+{
+  "workflow_name": "daily_research",
+  "schema_version": "1.0.0",
+  "steps": [
+    "load latest scores",
+    "load evidence packages",
+    "load backtest summary",
+    "run Scout",
+    "run Analyst for candidates",
+    "run Investigator for candidates",
+    "run Auditor for candidates",
+    "run Oracle for candidates with valid audits",
+    "create review queue",
+    "run Relay",
+    "write audit"
+  ]
+}

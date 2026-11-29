@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qavorel Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/styles/ag-grid.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/styles/ag-theme-quartz.css">
+<link rel="stylesheet" href="{{ css_href }}">
+</head>
+<body>
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-logo-img" src="{{ brand_logo_src }}" alt="Qavorel">
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-section">Overview</div>
+      <div class="nav-item" data-screen="home"><span class="ico" data-ico="home"></span> Home</div>
+      <div class="nav-item" data-screen="analyze"><span class="ico" data-ico="search"></span> Analyze</div>
+      <div class="nav-item" data-screen="research"><span class="ico" data-ico="flask"></span> Research</div>
+
+      <div class="nav-section">Execution</div>
+      <div class="nav-item" data-screen="execution"><span class="ico" data-ico="bolt"></span> Execution Fill</div>
+      <div class="nav-item" data-screen="sandbox"><span class="ico" data-ico="box"></span> Sandbox Trading</div>
+      <div class="nav-item" data-screen="live"><span class="ico" data-ico="lock"></span> Live Trading <span class="nav-badge lock">Locked</span></div>
+
+      <div class="nav-section">Monitor</div>
+      <div class="nav-item" data-screen="portfolio"><span class="ico" data-ico="briefcase"></span> Portfolio</div>
+      <div class="nav-item" data-screen="earnings"><span class="ico" data-ico="calendar"></span> Earnings</div>
+      <div class="nav-item" data-screen="sentiment"><span class="ico" data-ico="pulse"></span> Sentiment</div>
+      <div class="nav-item" data-screen="providers"><span class="ico" data-ico="server"></span> Provider Health <span class="nav-badge warn">!</span></div>
+
+      <div class="nav-section">Records</div>
+      <div class="nav-item" data-screen="reports"><span class="ico" data-ico="doc"></span> Reports</div>
+      <div class="nav-item" data-screen="actionlog"><span class="ico" data-ico="list"></span> Action Log</div>
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="topTitle">Home</h1>
+        <div class="crumb" id="topCrumb">Operations overview</div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <span class="topbar-clock" id="clock">—</span>
+    </header>
+    <main class="workspace" id="workspace">
+      <!-- screens injected by JS -->
+    </main>
+  </div>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <!-- Sandbox Place -->
+  <div class="modal" data-modal="sandboxPlace" style="display:none;">
+    <div class="modal-head"><div class="m-title"><span class="ico" data-ico="box"></span> Confirm Sandbox Batch</div></div>
+    <div class="modal-body">
+      <p>You are about to place a <strong>sandbox</strong> batch. No production endpoint is used and no live orders are placed. Type the confirmation phrase to enable placement.</p>
+      <div class="confirm-phrase">PLACE SANDBOX 10 ORDERS</div>
+      <input class="input mono" id="confirmSandboxPlace" placeholder="Type confirmation phrase…" autocomplete="off">
+      <div class="match-msg no" id="msgSandboxPlace">Confirmation required.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn btn-primary disabled" id="doSandboxPlace" disabled>Place Sandbox Batch</button>
+    </div>
+  </div>
+
+  <!-- Sandbox Sell -->
+  <div class="modal" data-modal="sandboxSell" style="display:none;">
+    <div class="modal-head"><div class="m-title"><span class="ico" data-ico="box"></span> Confirm Sandbox Sell</div></div>
+    <div class="modal-body">
+      <p>Sandbox sell preview confirmed. Type the confirmation phrase to enable the sell order. Sandbox only — no production endpoint.</p>
+      <div class="confirm-phrase">SELL SANDBOX GOOGL,V</div>
+      <input class="input mono" id="confirmSandboxSell" placeholder="Type confirmation phrase…" autocomplete="off">
+      <div class="match-msg no" id="msgSandboxSell">Confirmation required.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn btn-danger disabled" id="doSandboxSell" disabled>Place Sandbox Sell</button>
+    </div>
+  </div>
+
+  <!-- Production Preview -->
+  <div class="modal" data-modal="prodPreview" style="display:none;">
+    <div class="modal-head"><div class="m-title"><span class="ico" data-ico="eye"></span> Confirm Production Preview</div></div>
+    <div class="modal-body">
+      <p>Production <strong>preview only</strong>. This generates a preview ticket — it never places an order and never unlocks live trading. Type the confirmation phrase to run the preview.</p>
+      <div class="confirm-phrase">PREVIEW PRODUCTION 1 ORDER</div>
+      <input class="input mono" id="confirmProdPreview" placeholder="Type confirmation phrase…" autocomplete="off">
+      <div class="match-msg no" id="msgProdPreview">Confirmation required.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn btn-dark disabled" id="doProdPreview" disabled>Run Production Preview</button>
+    </div>
+  </div>
+
+  <!-- Live Locked -->
+  <div class="modal" data-modal="liveLocked" style="display:none;">
+    <div class="modal-body" style="text-align:center; padding-top:24px;">
+      <span class="ico lock-modal-ico" data-ico="lock-lg"></span>
+      <div class="m-title" style="justify-content:center; margin-bottom:8px;">Live trading is locked</div>
+      <p>Live trading is locked in this build. Production place endpoints are disabled and live profiles (<strong>live-canary-1</strong>, <strong>live-5</strong>) cannot place orders.</p>
+    </div>
+    <div class="modal-foot" style="justify-content:center;">
+      <button class="btn btn-primary" data-close>Understood</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="ico t-ico" data-ico="check"></span><span id="toastMsg"></span></div>
+
+<script id="qavorel-dashboard-data" type="application/json">{{ dashboard_data_json }}</script>
+<script src="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/dist/ag-grid-community.min.js"></script>
+<script src="{{ js_src }}"></script>
+</body>
+</html>

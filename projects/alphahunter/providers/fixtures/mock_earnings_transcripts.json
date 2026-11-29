@@ -1,0 +1,80 @@
+[
+  {
+    "id": "earnings_transcript_TEST_2026_Q1",
+    "symbol": "TEST",
+    "fiscalYear": 2026,
+    "fiscalQuarter": 1,
+    "eventDate": "2026-05-10",
+    "transcriptText": "Operator: Welcome to the TEST Q1 call.\nCEO: Revenue grew in the quarter due to new platform demand.\nCFO: We maintained full-year guidance.\nAnalyst: Can you discuss customer expansion?\nCEO: Expansion was broad-based across existing test customers.",
+    "transcriptSections": [
+      {
+        "sectionId": "section_prepared_remarks",
+        "sectionType": "prepared_remarks",
+        "startParagraphIndex": 0,
+        "endParagraphIndex": 2,
+        "startLineIndex": 0,
+        "endLineIndex": 2,
+        "text": "Prepared remarks from management."
+      },
+      {
+        "sectionId": "section_q_and_a",
+        "sectionType": "question_and_answer",
+        "startParagraphIndex": 3,
+        "endParagraphIndex": 4,
+        "startLineIndex": 3,
+        "endLineIndex": 4,
+        "text": "Question and answer section."
+      }
+    ],
+    "speakers": [
+      {
+        "speaker_id": "speaker_ceo",
+        "name": "Jordan Lee",
+        "title": "Chief Executive Officer",
+        "organization": "Test Systems Inc."
+      },
+      {
+        "speaker_id": "speaker_cfo",
+        "name": "Riley Chen",
+        "title": "Chief Financial Officer",
+        "organization": "Test Systems Inc."
+      }
+    ],
+    "preparedRemarks": [
+      {
+        "citationId": "transcript_cite_001",
+        "sectionId": "section_prepared_remarks",
+        "paragraphIndex": 1,
+        "lineStart": 1,
+        "lineEnd": 1,
+        "speakerId": "speaker_ceo",
+        "text": "Revenue grew in the quarter due to new platform demand."
+      }
+    ],
+    "questionAndAnswer": [
+      {
+        "citationId": "transcript_cite_002",
+        "sectionId": "section_q_and_a",
+        "paragraphIndex": 4,
+        "lineStart": 4,
+        "lineEnd": 4,
+        "speakerId": "speaker_ceo",
+        "text": "Expansion was broad-based across existing test customers."
+      }
+    ],
+    "confidence": 0.88,
+    "fetched_at": "2026-05-30T14:13:00Z",
+    "source": {
+      "source_id": "mock_q1_2026_transcript_TEST",
+      "source_type": "earnings_transcript",
+      "document_id": "mock-transcript-TEST-2026-Q1",
+      "retrieved_at": "2026-05-30T14:13:00Z",
+      "published_at": "2026-05-11T01:00:00Z",
+      "title": "Mock TEST Q1 2026 Earnings Transcript",
+      "reliability_score": 0.88,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  }
+]

@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "universe_record.schema.json",
+  "title": "AlphaHunter Universe Record",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "ticker": {
+      "type": "string"
+    },
+    "company_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "security_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "company_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exchange": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "country": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sector": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "industry": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "security_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "currency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "active": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "primary_listing": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "market_cap": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "share_price": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "average_daily_volume": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "average_daily_dollar_volume": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "price_history_days": {
+      "type": "integer"
+    },
+    "market_cap_bucket": {
+      "type": "string"
+    },
+    "included": {
+      "type": "boolean"
+    },
+    "exclusion_reasons": {
+      "type": "array"
+    },
+    "data_quality": {
+      "type": "object"
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "source_references": {
+      "type": "array"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "ticker",
+    "company_id",
+    "security_id",
+    "company_name",
+    "exchange",
+    "country",
+    "sector",
+    "industry",
+    "security_type",
+    "currency",
+    "active",
+    "primary_listing",
+    "market_cap",
+    "share_price",
+    "average_daily_volume",
+    "average_daily_dollar_volume",
+    "price_history_days",
+    "market_cap_bucket",
+    "included",
+    "exclusion_reasons",
+    "data_quality",
+    "confidence",
+    "source_references",
+    "generated_at"
+  ]
+}

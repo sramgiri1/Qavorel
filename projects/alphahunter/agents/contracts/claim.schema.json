@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claim.schema.json",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "claim_id",
+    "claim_text",
+    "claim_type",
+    "evidence_ids",
+    "source_paths",
+    "confidence",
+    "data_quality",
+    "supported",
+    "support_status",
+    "notes"
+  ],
+  "properties": {
+    "claim_id": {"type": "string"},
+    "claim_text": {"type": "string"},
+    "claim_type": {"type": "string"},
+    "evidence_ids": {"type": "array", "items": {"type": "string"}},
+    "source_paths": {"type": "array", "items": {"type": "string"}},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "data_quality": {"type": "object"},
+    "supported": {"type": "boolean"},
+    "support_status": {
+      "type": "string",
+      "enum": ["supported", "partially_supported", "unsupported", "missing_evidence", "contradicted", "not_applicable"]
+    },
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}

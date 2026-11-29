@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "ops_name": "alphahunter_m13_local_ops_monitoring",
+  "enabled": true,
+  "timezone": "America/New_York",
+  "expected_schedule": {
+    "enabled": true,
+    "expected_run_time": "08:30",
+    "market_open_time": "09:30",
+    "allowed_delay_minutes": 30,
+    "weekdays_only": true,
+    "skip_market_holidays": true
+  },
+  "paths": {
+    "repo_root": ".",
+    "nightly_output_dir": "projects/alphahunter/output/nightly",
+    "automation_output_dir": "projects/alphahunter/output/automation",
+    "digest_output_dir": "projects/alphahunter/output/automation/digests",
+    "provider_logs_dir": "projects/alphahunter/output/nightly/provider_logs",
+    "ops_output_dir": "projects/alphahunter/output/ops",
+    "lock_dir": "projects/alphahunter/output/ops/locks",
+    "ops_log_dir": "projects/alphahunter/output/ops/logs"
+  },
+  "required_outputs": {
+    "nightly": [
+      "projects/alphahunter/output/nightly/latest_report.md",
+      "projects/alphahunter/output/nightly/latest_report.json",
+      "projects/alphahunter/output/nightly/top_25.json",
+      "projects/alphahunter/output/nightly/run_log.json"
+    ],
+    "digest": [
+      "projects/alphahunter/output/automation/digests/latest_email_digest.html",
+      "projects/alphahunter/output/automation/digests/latest_email_digest.txt",
+      "projects/alphahunter/output/automation/digests/latest_email_digest.json"
+    ],
+    "automation": [
+      "projects/alphahunter/output/automation/latest_automation_log.json"
+    ]
+  },
+  "staleness": {
+    "max_report_age_hours": 24,
+    "max_provider_validation_age_hours": 24,
+    "max_digest_age_hours": 24,
+    "warn_if_report_from_previous_trading_day": true
+  },
+  "lock": {
+    "enabled": true,
+    "lock_file": "projects/alphahunter/output/ops/locks/alphahunter.lock",
+    "stale_lock_minutes": 90,
+    "prevent_overlapping_runs": true
+  },
+  "retry": {
+    "enabled": true,
+    "max_attempts": 2,
+    "retry_delay_seconds": 60,
+    "retry_on_scanner_failure": true,
+    "retry_on_email_failure": false,
+    "retry_on_provider_failure": false
+  },
+  "failure_notification": {
+    "enabled": true,
+    "send_failure_email": true,
+    "send_recovery_email": true,
+    "include_recent_logs": true,
+    "max_log_lines": 120
+  },
+  "log_rotation": {
+    "enabled": true,
+    "max_log_file_mb": 10,
+    "max_history_days": 45,
+    "compress_old_logs": false
+  },
+  "provider_health": {
+    "enabled": true,
+    "require_at_least_one_provider": true,
+    "prefer_fmp_if_key_present": true,
+    "warn_if_fmp_key_present_but_unused": true,
+    "warn_if_yfinance_only": false,
+    "max_ticker_failure_rate": 0.20,
+    "max_low_quality_rate": 0.35
+  },
+  "email_health": {
+    "enabled": true,
+    "require_email_sent_on_success": true,
+    "warn_if_digest_missing": true,
+    "warn_if_html_digest_missing": true
+  },
+  "output": {
+    "latest_health_json": "projects/alphahunter/output/ops/latest_health.json",
+    "latest_health_md": "projects/alphahunter/output/ops/latest_health.md",
+    "latest_ops_summary_json": "projects/alphahunter/output/ops/latest_ops_summary.json",
+    "history_dir": "projects/alphahunter/output/ops/history"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "calibration_name": "alphahunter_m5_quality_calibration",
+  "enabled": true,
+  "input_files": {
+    "latest_report_json": "projects/alphahunter/output/nightly/latest_report.json",
+    "top_25_json": "projects/alphahunter/output/nightly/top_25.json",
+    "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
+    "brain_v2_summary_json": "projects/alphahunter/output/nightly/brain_v2_summary.json",
+    "provider_summary_json": "projects/alphahunter/output/nightly/provider_logs/latest_provider_summary.json",
+    "watchlist_state_json": "projects/alphahunter/output/nightly/state/watchlist_state.json",
+    "run_log_json": "projects/alphahunter/output/nightly/run_log.json",
+    "universe_seed_csv": "projects/alphahunter/nightly/config/universe_seed.csv",
+    "brain_config_json": "projects/alphahunter/nightly/config/brain_config.example.json"
+  },
+  "thresholds": {
+    "minimum_confidence": 0.65,
+    "minimum_data_quality": 0.65,
+    "minimum_avg_dollar_volume": 5000000,
+    "maximum_1m_return_without_warning": 0.50,
+    "maximum_3m_return_without_warning": 1.20,
+    "maximum_distance_from_52w_high": -0.35,
+    "maximum_sector_concentration_top_25": 0.35,
+    "minimum_market_cap": 300000000,
+    "maximum_market_cap": 50000000000,
+    "maximum_missing_fundamental_ratio_top_25": 0.50,
+    "maximum_low_confidence_candidates_top_25": 5,
+    "maximum_provider_conflict_candidates_top_25": 5,
+    "maximum_low_liquidity_candidates_top_25": 3
+  },
+  "candidate_review": {
+    "enabled": true,
+    "flag_likely_false_positives": true,
+    "flag_high_risk_candidates": true,
+    "flag_low_confidence_candidates": true,
+    "flag_missing_fundamentals": true,
+    "flag_extreme_momentum": true,
+    "flag_far_below_52w_high": true
+  },
+  "weight_review": {
+    "enabled": true,
+    "suggest_adjustments_only": true,
+    "do_not_auto_apply": true
+  },
+  "universe_review": {
+    "enabled": true,
+    "suggest_removals": true,
+    "suggest_additions": false,
+    "do_not_auto_modify_universe_seed": true
+  },
+  "report_review": {
+    "enabled": true,
+    "require_top_25": true,
+    "require_reasons": true,
+    "require_risk_flags": true,
+    "require_missing_data_notes": true,
+    "require_provider_summary": true,
+    "require_disclaimer": true
+  },
+  "output": {
+    "write_json": true,
+    "write_markdown": true,
+    "write_candidate_diagnostics": true,
+    "write_universe_suggestions": true,
+    "write_weight_suggestions": true,
+    "write_sector_diagnostics": true,
+    "write_risk_diagnostics": true,
+    "write_report_diagnostics": true
+  }
+}

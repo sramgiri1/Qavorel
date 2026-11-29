@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "daily_price.schema.json",
+  "title": "AlphaHunter Daily Price",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "security_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9.\\-]{0,15}$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "open": {
+      "$ref": "#/$defs/market_metric"
+    },
+    "high": {
+      "$ref": "#/$defs/market_metric"
+    },
+    "low": {
+      "$ref": "#/$defs/market_metric"
+    },
+    "close": {
+      "$ref": "#/$defs/market_metric"
+    },
+    "adjusted_close": {
+      "$ref": "#/$defs/market_metric"
+    },
+    "volume": {
+      "$ref": "#/$defs/market_metric"
+    },
+    "dollar_volume": {
+      "$ref": "#/$defs/market_metric"
+    },
+    "split_adjusted": {
+      "type": "boolean"
+    },
+    "dividend_adjusted": {
+      "type": "boolean"
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_reference": {
+      "$ref": "source_reference.schema.json"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_quality": {
+      "$ref": "data_quality.schema.json"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "created_at",
+    "updated_at",
+    "security_id",
+    "ticker",
+    "date",
+    "open",
+    "high",
+    "low",
+    "close",
+    "adjusted_close",
+    "volume",
+    "dollar_volume",
+    "split_adjusted",
+    "dividend_adjusted",
+    "source_provider",
+    "source_reference",
+    "fetched_at",
+    "confidence",
+    "data_quality",
+    "notes"
+  ],
+  "$defs": {
+    "market_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "reported_value": {
+          "type": "number"
+        },
+        "normalized_value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        }
+      },
+      "required": [
+        "date",
+        "currency",
+        "reported_value",
+        "unit",
+        "source_reference"
+      ]
+    }
+  }
+}

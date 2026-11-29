@@ -1,0 +1,21 @@
+{
+  "score_total": "Alpha Score was {value} out of 100, with confidence {confidence}.",
+  "score_component": "{component_name} contributed {points} of {max_points} available component points.",
+  "score_normalization": "Positive component score was {positive_score_raw} out of 95 and normalized to {positive_score_normalized} before risk penalty.",
+  "growth": "{signal_label} was {value}, contributing to the Growth Score.",
+  "growth_points": "Revenue growth YoY was {value}, contributing {points} of {max_points} available Growth Score points.",
+  "acceleration": "{signal_label} was {value}, contributing to the Acceleration Score.",
+  "profitability": "{signal_label} was {value}, contributing to the Profitability Score.",
+  "technical": "{signal_label} was {value}, contributing to the Technical Momentum Score.",
+  "technical_distance": "The latest price was {value} from the 52-week high, contributing to the Technical Momentum Score.",
+  "volume": "{signal_label} was {value}, contributing to the Volume Behavior Score.",
+  "valuation": "{signal_label} was {value}, contributing to the Valuation Reasonableness Score.",
+  "tailwind": "Industry Tailwind Score contributed {points} of {max_points} points using deterministic sector and industry rules.",
+  "risk": "Risk penalty was applied because {risk_signal_name} was {risk_signal_value}.",
+  "risk_total": "Risk penalty was {risk_penalty}, reducing the Alpha Score after positive component normalization.",
+  "missing_data": "Confidence was reduced because {missing_field} was unavailable.",
+  "formula": "{signal_name} was calculated using formula: {formula}.",
+  "source_reference": "Source reference {source_id} supports the evidence package.",
+  "data_quality": "Data quality status was {quality_status}; missing fields count was {missing_count}."
+}
+

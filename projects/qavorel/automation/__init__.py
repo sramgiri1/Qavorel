@@ -1,0 +1,2 @@
+"""Qavorel automation command aliases."""
+

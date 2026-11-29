@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "news_event.schema.json",
+  "title": "AlphaHunter News Event",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "company_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9.\\-]{0,15}$"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "publisher": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "earnings",
+        "guidance",
+        "product",
+        "partnership",
+        "customer_win",
+        "regulation",
+        "litigation",
+        "management_change",
+        "financing",
+        "acquisition",
+        "analyst_action",
+        "insider_activity",
+        "macro",
+        "other"
+      ]
+    },
+    "sentiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "enum": [
+            "positive",
+            "neutral",
+            "negative",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "score": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        }
+      },
+      "required": [
+        "label",
+        "score",
+        "source_reference"
+      ]
+    },
+    "related_symbols": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_reference": {
+      "$ref": "source_reference.schema.json"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_quality": {
+      "$ref": "data_quality.schema.json"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "created_at",
+    "updated_at",
+    "company_id",
+    "ticker",
+    "published_at",
+    "title",
+    "summary",
+    "url",
+    "publisher",
+    "event_type",
+    "related_symbols",
+    "source_provider",
+    "source_reference",
+    "fetched_at",
+    "confidence",
+    "data_quality",
+    "notes"
+  ]
+}

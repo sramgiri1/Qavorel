@@ -1,0 +1,31 @@
+{
+  "symbol": "TEST",
+  "companyName": "Test Systems Inc.",
+  "legalName": "Test Systems Incorporated",
+  "cik": "0000123456",
+  "lei": "549300TESTSYSTEMS00",
+  "country": "US",
+  "exchange": "XNYS",
+  "sector": "Technology",
+  "industry": "Data Infrastructure",
+  "description": "Synthetic public company fixture used to test AlphaHunter provider contracts.",
+  "website": "https://example.com/test-systems",
+  "employees": 1200,
+  "fiscalYearEnd": "12-31",
+  "active": true,
+  "confidence": 0.94,
+  "fetched_at": "2026-05-30T14:00:00Z",
+  "source": {
+    "source_id": "mock_company_profile_TEST",
+    "source_type": "manual_upload",
+    "retrieved_at": "2026-05-30T14:00:00Z",
+    "title": "Mock TEST Company Profile",
+    "reliability_score": 0.92,
+    "notes": [
+      "Mock fixture data for provider contract testing."
+    ]
+  },
+  "notes": [
+    "Mock provider fixture. Not a real investment subject."
+  ]
+}

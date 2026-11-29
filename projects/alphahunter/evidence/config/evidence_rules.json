@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "positive_component_threshold": 0.5,
+  "negative_component_threshold": 0.1,
+  "risk_penalty_negative_threshold": -0.01,
+  "minimum_claim_confidence_with_source": 0.7,
+  "missing_source_confidence": 0.35,
+  "banned_terms": [
+    "buy",
+    "sell",
+    "invest now",
+    "guaranteed",
+    "sure thing",
+    "skyrocket",
+    "moonshot",
+    "high-conviction trade",
+    "financial advice",
+    "next nvidia",
+    "next sandisk"
+  ]
+}
+

@@ -1,0 +1,116 @@
+{
+  "id": "security_TEST_common",
+  "schema_version": "1.0.0",
+  "created_at": "2026-05-30T14:06:00Z",
+  "updated_at": "2026-05-30T14:06:00Z",
+  "company_id": "company_TEST",
+  "ticker": "TEST",
+  "exchange": "XNYS",
+  "security_type": "common_stock",
+  "currency": "USD",
+  "primary_listing": true,
+  "isin": "US000000TEST",
+  "cusip": "000TEST00",
+  "figi": "BBG000TEST01",
+  "share_class": "Class A",
+  "active": true,
+  "market_cap": {
+    "as_of_date": "2026-05-29",
+    "currency": "USD",
+    "reported_value": 1250000000,
+    "normalized_value": 1250000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_security_2026_05_30",
+      "source_provider": "mock_provider",
+      "source_type": "exchange_data",
+      "source_url": "https://example.com/mock-provider/test-security",
+      "document_id": "mock-security-TEST-2026-05-30",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "published_at": "2026-05-29T21:00:00Z",
+      "title": "Mock TEST Security Master",
+      "reliability_score": 0.91,
+      "notes": [
+        "Synthetic fixture source."
+      ]
+    }
+  },
+  "shares_outstanding": {
+    "as_of_date": "2026-05-29",
+    "currency": "USD",
+    "reported_value": 50000000,
+    "normalized_value": 50000000,
+    "unit": "shares",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_security_2026_05_30",
+      "source_provider": "mock_provider",
+      "source_type": "exchange_data",
+      "source_url": "https://example.com/mock-provider/test-security",
+      "document_id": "mock-security-TEST-2026-05-30",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "published_at": "2026-05-29T21:00:00Z",
+      "title": "Mock TEST Security Master",
+      "reliability_score": 0.91,
+      "notes": [
+        "Synthetic fixture source."
+      ]
+    }
+  },
+  "free_float": {
+    "as_of_date": "2026-05-29",
+    "currency": "USD",
+    "reported_value": 41000000,
+    "normalized_value": 41000000,
+    "unit": "shares",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_security_2026_05_30",
+      "source_provider": "mock_provider",
+      "source_type": "exchange_data",
+      "source_url": "https://example.com/mock-provider/test-security",
+      "document_id": "mock-security-TEST-2026-05-30",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "published_at": "2026-05-29T21:00:00Z",
+      "title": "Mock TEST Security Master",
+      "reliability_score": 0.91,
+      "notes": [
+        "Synthetic fixture source."
+      ]
+    }
+  },
+  "source_provider": "mock_provider",
+  "source_reference": {
+    "schema_version": "1.0.0",
+    "source_id": "src_mock_test_security_2026_05_30",
+    "source_provider": "mock_provider",
+    "source_type": "exchange_data",
+    "source_url": "https://example.com/mock-provider/test-security",
+    "document_id": "mock-security-TEST-2026-05-30",
+    "retrieved_at": "2026-05-30T14:01:00Z",
+    "published_at": "2026-05-29T21:00:00Z",
+    "title": "Mock TEST Security Master",
+    "reliability_score": 0.91,
+    "notes": [
+      "Synthetic fixture source."
+    ]
+  },
+  "fetched_at": "2026-05-30T14:01:00Z",
+  "confidence": 0.91,
+  "data_quality": {
+    "quality_status": "valid",
+    "completeness_score": 0.96,
+    "freshness_score": 0.94,
+    "consistency_score": 0.96,
+    "validation_errors": [],
+    "warnings": [],
+    "stale": false,
+    "missing_fields": [],
+    "provider_conflicts": [],
+    "last_validated_at": "2026-05-30T14:06:00Z"
+  },
+  "notes": [
+    "Fixture security; not live exchange data."
+  ]
+}

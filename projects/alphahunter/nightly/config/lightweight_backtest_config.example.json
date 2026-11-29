@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "backtest_name": "alphahunter_m11_lightweight_backtest",
+  "enabled": true,
+  "mode": "local_history",
+  "input_files": {
+    "scanner_history_dir": "projects/alphahunter/output/nightly/history",
+    "brain_history_dir": "projects/alphahunter/output/nightly/history",
+    "outcome_dir": "projects/alphahunter/output/nightly/outcomes",
+    "candidate_outcomes_json": "projects/alphahunter/output/nightly/outcomes/candidate_outcomes.json",
+    "selection_history_json": "projects/alphahunter/output/nightly/outcomes/selection_history.json",
+    "triage_review_queue_json": "projects/alphahunter/output/nightly/triage/review_queue.json",
+    "alert_history_json": "projects/alphahunter/output/nightly/alerts/alert_history.json",
+    "provider_config_file": "projects/alphahunter/nightly/config/provider_config.example.json",
+    "latest_report_json": "projects/alphahunter/output/nightly/latest_report.json",
+    "run_log_json": "projects/alphahunter/output/nightly/run_log.json"
+  },
+  "output": {
+    "backtest_dir": "projects/alphahunter/output/nightly/backtests",
+    "latest_backtest_json": "projects/alphahunter/output/nightly/backtests/latest_lightweight_backtest.json",
+    "latest_backtest_md": "projects/alphahunter/output/nightly/backtests/latest_lightweight_backtest.md",
+    "latest_backtest_summary_json": "projects/alphahunter/output/nightly/backtests/latest_lightweight_backtest_summary.json",
+    "strategy_results_json": "projects/alphahunter/output/nightly/backtests/strategy_results.json",
+    "filter_comparison_json": "projects/alphahunter/output/nightly/backtests/filter_comparison.json"
+  },
+  "windows": {
+    "one_week": 5,
+    "one_month": 21,
+    "three_months": 63
+  },
+  "benchmark": {
+    "enabled": true,
+    "symbol": "SPY",
+    "use_provider_router": true,
+    "fallback_to_yfinance": true
+  },
+  "strategy_settings": {
+    "top_n": [10, 25],
+    "min_confidence": 0.70,
+    "min_data_quality": 0.65,
+    "score_threshold": 75,
+    "exclude_high_risk": true,
+    "exclude_low_data_quality": true,
+    "exclude_missing_fundamentals": false,
+    "require_price_above_200dma": false
+  },
+  "sample_size": {
+    "minimum_completed_candidates": 10,
+    "minimum_completed_cohorts": 3,
+    "warn_below_minimum": true
+  },
+  "integration": {
+    "run_after_alerts": true,
+    "include_backtest_summary_in_nightly_report": true,
+    "include_backtest_summary_in_email": true
+  }
+}

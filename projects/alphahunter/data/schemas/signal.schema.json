@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "signal.schema.json",
+  "title": "AlphaHunter Signal",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "company_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9.\\-]{0,15}$"
+    },
+    "signal_name": {
+      "type": "string"
+    },
+    "signal_category": {
+      "type": "string",
+      "enum": [
+        "growth",
+        "acceleration",
+        "profitability",
+        "technical",
+        "volume",
+        "valuation",
+        "quality",
+        "earnings_intelligence",
+        "institutional_discovery",
+        "risk",
+        "industry_tailwind"
+      ]
+    },
+    "value": {
+      "$ref": "#/$defs/derived_value"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "formula": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source_input"
+      }
+    },
+    "calculation_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "calculation_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_quality": {
+      "$ref": "data_quality.schema.json"
+    },
+    "error_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "has_error": {
+          "type": "boolean"
+        },
+        "error_code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "has_error"
+      ]
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_reference": {
+      "$ref": "source_reference.schema.json"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "created_at",
+    "updated_at",
+    "company_id",
+    "ticker",
+    "signal_name",
+    "signal_category",
+    "value",
+    "unit",
+    "period_start",
+    "period_end",
+    "formula",
+    "input_fields",
+    "source_inputs",
+    "calculation_timestamp",
+    "calculation_version",
+    "confidence",
+    "data_quality",
+    "error_state",
+    "source_provider",
+    "source_reference",
+    "fetched_at",
+    "notes"
+  ],
+  "$defs": {
+    "derived_value": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reported_value": {
+          "type": [
+            "number",
+            "boolean",
+            "string",
+            "null"
+          ]
+        },
+        "normalized_value": {
+          "type": [
+            "number",
+            "boolean",
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "input_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "calculation_timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "calculation_version": {
+          "type": "string"
+        },
+        "source_inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source_input"
+          }
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "reported_value",
+        "normalized_value",
+        "unit",
+        "formula",
+        "input_fields",
+        "calculation_timestamp",
+        "calculation_version",
+        "source_inputs",
+        "confidence"
+      ]
+    },
+    "source_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entity_type": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        }
+      },
+      "required": [
+        "entity_type",
+        "entity_id",
+        "field",
+        "source_reference"
+      ]
+    }
+  }
+}

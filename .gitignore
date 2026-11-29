@@ -1,0 +1,36 @@
+# Credentials and local configuration
+.env
+.env.*
+*.env
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+*token*.json
+*oauth*.json
+*session*.json
+.secrets/
+secrets/
+
+# Generated reports, broker/account data, and caches
+**/output/
+**/cache/
+*.log
+*.pid
+*.sqlite*
+*.db
+*.bak*
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+.coverage
+htmlcov/

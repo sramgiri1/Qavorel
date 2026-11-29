@@ -1,0 +1,47 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from projects.alphahunter.nightly import run
+from projects.alphahunter.nightly.config import load_config
+from projects.alphahunter.nightly.tests.backtest_test_helpers import write_backtest_fixture
+from projects.alphahunter.nightly.tests.outcome_test_helpers import fake_scanner_result
+
+
+class BacktestIntegrationTests(unittest.TestCase):
+    def test_runner_works_with_backtest_enabled_disabled_backtest_only_and_failure(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            temp = Path(tempdir)
+            backtest_config_path = write_backtest_fixture(temp)
+            nightly_config = load_config()
+            nightly_config["use_calibration"] = False
+            nightly_config["use_outcome_tracking"] = False
+            nightly_config["use_watchlist_triage"] = False
+            nightly_config["use_smart_alerts"] = False
+            nightly_config["use_news_catalyst_lite"] = False
+            nightly_config["lightweight_backtest_config_file"] = str(backtest_config_path)
+            nightly_config_path = temp / "nightly.json"
+            nightly_config_path.write_text(json.dumps(nightly_config), encoding="utf-8")
+            fake = fake_scanner_result(temp)
+            with patch.object(run, "NightlyScanner", return_value=FakeScanner(fake)), patch.object(run, "run_lightweight_backtest", return_value={"summary": {"strategy_count": 1, "completed_candidate_windows": 1}, "output_paths": {}}):
+                self.assertEqual(0, run.main([str(nightly_config_path)]))
+            with patch.object(run, "NightlyScanner", return_value=FakeScanner(fake)), patch.object(run, "run_lightweight_backtest") as backtest:
+                self.assertEqual(0, run.main([str(nightly_config_path), "--disable-lightweight-backtest"]))
+                backtest.assert_not_called()
+            self.assertEqual(0, run.main([str(nightly_config_path), "--backtest-only"]))
+            with patch.object(run, "NightlyScanner", return_value=FakeScanner(fake)), patch.object(run, "run_lightweight_backtest", side_effect=RuntimeError("mock backtest failure")), patch.object(run, "write_backtest_error", return_value=temp / "backtest_error.json"):
+                self.assertEqual(0, run.main([str(nightly_config_path)]))
+
+
+class FakeScanner:
+    def __init__(self, result):
+        self.result = result
+
+    def run(self):
+        return self.result
+
+
+if __name__ == "__main__":
+    unittest.main()

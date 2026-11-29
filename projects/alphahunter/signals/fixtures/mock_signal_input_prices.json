@@ -1,0 +1,17 @@
+[
+  {
+    "symbol": "TEST",
+    "endDate": "2026-05-29",
+    "tradingDays": 260,
+    "currency": "USD",
+    "open": 30,
+    "high": 30,
+    "low": 30,
+    "close": 30,
+    "adjustedClose": 30,
+    "volume": 1200000,
+    "confidence": 0.93,
+    "source_id": "mock_signal_price_TEST",
+    "fetched_at": "2026-05-30T14:02:00Z"
+  }
+]

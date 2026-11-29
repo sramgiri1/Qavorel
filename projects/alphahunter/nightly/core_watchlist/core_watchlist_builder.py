@@ -1,0 +1,212 @@
+"""Build the Core 50 S&P 500 liquidity watchlist from local/cache data."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from ..config import resolve_path
+from .core_watchlist_types import CoreWatchlistRecord
+from .liquidity_scoring import score_liquidity
+from .quality_scoring import score_quality
+from .sector_balancer import balance_sectors
+from .sp500_constituents import load_sp500_constituents
+from .technical_volume_scoring import score_technical_volume
+from .track_record_scoring import score_track_record
+from .turnover_control import apply_turnover_control, write_turnover_outputs
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def build_core_watchlist(config: dict[str, Any], *, target_count: int | None = None) -> dict[str, Any]:
+    generated_at = utc_now()
+    constituents, source_meta = load_sp500_constituents(config)
+    technical = _load_json(config.get("input_files", {}).get("technical_signals_json"))
+    records: list[CoreWatchlistRecord] = []
+    warnings: list[str] = []
+    if source_meta.get("warning"):
+        warnings.append(source_meta["warning"])
+    for constituent in constituents:
+        provider_data, cache_path = _load_provider_cache(constituent.ticker, config)
+        price_history = provider_data.get("price_history", []) if isinstance(provider_data.get("price_history"), list) else []
+        liquidity = score_liquidity(price_history, config)
+        track = score_track_record(price_history, config)
+        quality = score_quality(provider_data, config)
+        technical_volume = score_technical_volume(constituent.ticker, technical, liquidity)
+        latest_price = _float(provider_data.get("latest_price")) or _latest_close(price_history)
+        market_cap = _float(provider_data.get("market_cap"))
+        data_reliability = _data_reliability(provider_data, price_history, liquidity, track, quality)
+        weights = config.get("scoring_weights", {}) if isinstance(config.get("scoring_weights"), dict) else {}
+        composite = (
+            liquidity.score * float(weights.get("liquidity", 30))
+            + track.score * float(weights.get("track_record", 25))
+            + quality.score * float(weights.get("quality", 20))
+            + technical_volume.score * float(weights.get("technical_volume_action", 15))
+            + data_reliability * float(weights.get("data_reliability", 10))
+        ) / max(1.0, sum(float(value) for value in weights.values()) if weights else 100.0)
+        record_warnings = []
+        if not cache_path:
+            record_warnings.append("missing local provider cache")
+        if len(price_history) < int(config.get("eligibility", {}).get("minimum_price_history_days", 756)):
+            record_warnings.append("local price history below configured minimum")
+        record_warnings.extend(liquidity.warnings + track.warnings + quality.warnings + technical_volume.warnings)
+        records.append(
+            CoreWatchlistRecord(
+                ticker=constituent.ticker,
+                company_name=provider_data.get("company_name") or constituent.company_name,
+                sector=_normalize_sector(provider_data.get("sector") or constituent.sector),
+                industry=provider_data.get("industry") or constituent.industry,
+                sp500_member=True,
+                sp500_source=constituent.source,
+                market_cap=market_cap,
+                latest_price=latest_price,
+                median_dollar_volume_63d=liquidity.median_dollar_volume_63d,
+                median_dollar_volume_252d=liquidity.median_dollar_volume_252d,
+                average_volume_63d=liquidity.average_volume_63d,
+                liquidity_score=liquidity.score,
+                track_record_score=track.score,
+                quality_score=quality.score,
+                technical_volume_score=technical_volume.score,
+                data_reliability_score=data_reliability,
+                core_watchlist_score=round(max(0.0, min(100.0, composite)), 2),
+                warnings=sorted(set(record_warnings)),
+                source_paths={"provider_cache": cache_path} if cache_path else {},
+            )
+        )
+    records.sort(key=lambda row: row.core_watchlist_score, reverse=True)
+    for rank, record in enumerate(records, start=1):
+        record.overall_rank = rank
+    _assign_sector_ranks(records)
+    config = {**config, "target_count": target_count or config.get("target_count", 50)}
+    balanced = balance_sectors(records, config)
+    selected_tickers, turnover = apply_turnover_control(records, balanced.selected_tickers, config)
+    selected_set = set(selected_tickers)
+    for record in records:
+        record.selected = record.ticker in selected_set
+    selected = [record for record in records if record.selected]
+    turnover_paths = write_turnover_outputs(turnover, config)
+    summary = _summary(config, generated_at, records, selected, balanced, turnover, warnings)
+    payload = {
+        "generated_at": generated_at,
+        "watchlist_name": config.get("watchlist_name", "Core 50 S&P 500 Liquidity Watchlist"),
+        "constituent_source": source_meta,
+        "records": [record.to_dict() for record in records],
+        "selected": [record.to_dict() for record in selected],
+        "sector_balance": balanced.to_dict(),
+        "turnover": turnover,
+        "summary": summary,
+        "provider_calls_made": 0,
+        "fmp_calls_made": 0,
+        "local_only_mode": True,
+    }
+    payload["_turnover_paths"] = turnover_paths
+    return payload
+
+
+def _summary(config: dict[str, Any], generated_at: str, records: list[CoreWatchlistRecord], selected: list[CoreWatchlistRecord], balanced: Any, turnover: dict[str, Any], warnings: list[str]) -> dict[str, Any]:
+    sectors = {record.sector for record in selected}
+    return {
+        "generated_at": generated_at,
+        "core_watchlist_system_name": config.get("core_watchlist_system_name", "alphahunter_m19g_core_50_sp500_liquidity_watchlist"),
+        "enabled": True,
+        "mode": config.get("mode", "cache_first"),
+        "provider_calls_made": 0,
+        "fmp_calls_made": 0,
+        "local_only_mode": True,
+        "candidates_considered": len(records),
+        "selected_count": len(selected),
+        "target_count": config.get("target_count", 50),
+        "sector_coverage_count": len(sectors),
+        "sector_counts": {sector: sum(1 for record in selected if record.sector == sector) for sector in sorted(sectors)},
+        "top_core_score": selected[0].core_watchlist_score if selected else None,
+        "top_liquidity": [record.ticker for record in sorted(selected, key=lambda row: row.liquidity_score, reverse=True)[:5]],
+        "top_track_record": [record.ticker for record in sorted(selected, key=lambda row: row.track_record_score, reverse=True)[:5]],
+        "heavy_volume_action": [record.ticker for record in sorted(selected, key=lambda row: row.technical_volume_score, reverse=True)[:5]],
+        "additions": turnover.get("additions", []),
+        "removals": turnover.get("removals", []),
+        "review_for_removal": turnover.get("review_for_removal", []),
+        "rejected_due_to_sector_cap": balanced.rejected_due_to_sector_cap,
+        "warning_count": len(warnings) + sum(len(record.warnings) for record in records),
+        "warnings": warnings,
+        "errors": [],
+    }
+
+
+def _load_provider_cache(ticker: str, config: dict[str, Any]) -> tuple[dict[str, Any], str]:
+    cache_dir = resolve_path(config.get("input_files", {}).get("provider_cache_dir", "projects/alphahunter/output/nightly/provider_cache"))
+    paths = sorted(cache_dir.glob(f"*_{ticker}_*.json"), key=lambda path: path.stat().st_mtime if path.exists() else 0, reverse=True)
+    for path in paths:
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        data = payload.get("data", payload) if isinstance(payload, dict) else {}
+        if isinstance(data, dict):
+            return data, str(path)
+    return {}, ""
+
+
+def _load_json(path_value: str | None) -> dict[str, Any]:
+    if not path_value:
+        return {}
+    path = resolve_path(path_value)
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _data_reliability(provider_data: dict[str, Any], price_history: list[dict[str, Any]], liquidity: Any, track: Any, quality: Any) -> float:
+    score = 30.0 if provider_data else 0.0
+    score += min(35.0, len(price_history) / 252 * 20.0)
+    score += 15.0 if not liquidity.warnings else 7.0
+    score += 10.0 if not track.warnings else 4.0
+    score += 10.0 if not quality.warnings else 4.0
+    return round(max(0.0, min(100.0, score)), 2)
+
+
+def _assign_sector_ranks(records: list[CoreWatchlistRecord]) -> None:
+    sectors = sorted({record.sector for record in records})
+    for sector in sectors:
+        sector_rows = [record for record in records if record.sector == sector]
+        for rank, record in enumerate(sorted(sector_rows, key=lambda row: row.core_watchlist_score, reverse=True), start=1):
+            record.sector_rank = rank
+
+
+def _normalize_sector(sector: Any) -> str:
+    text = str(sector or "Unknown")
+    mapping = {
+        "Technology": "Information Technology",
+        "Financial Services": "Financials",
+        "Consumer Cyclical": "Consumer Discretionary",
+        "Consumer Defensive": "Consumer Staples",
+        "Healthcare": "Health Care",
+        "Communication Services": "Communication Services",
+        "Industrials": "Industrials",
+        "Energy": "Energy",
+        "Utilities": "Utilities",
+        "Real Estate": "Real Estate",
+        "Basic Materials": "Materials",
+    }
+    return mapping.get(text, text)
+
+
+def _latest_close(price_history: list[dict[str, Any]]) -> float | None:
+    if not price_history:
+        return None
+    row = sorted(price_history, key=lambda item: str(item.get("date", "")))[-1]
+    return _float(row.get("adjusted_close") if row.get("adjusted_close") is not None else row.get("close"))
+
+
+def _float(value: Any) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None

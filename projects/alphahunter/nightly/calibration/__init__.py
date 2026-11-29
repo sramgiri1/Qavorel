@@ -1,0 +1,2 @@
+"""AlphaHunter nightly calibration diagnostics."""
+

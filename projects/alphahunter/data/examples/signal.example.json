@@ -1,0 +1,100 @@
+{
+  "id": "signal_TEST_revenue_growth_q1_2026",
+  "schema_version": "1.0.0",
+  "created_at": "2026-05-30T14:18:00Z",
+  "updated_at": "2026-05-30T14:18:00Z",
+  "company_id": "company_TEST",
+  "ticker": "TEST",
+  "signal_name": "quarterly_revenue_growth",
+  "signal_category": "growth",
+  "value": {
+    "reported_value": 0.22,
+    "normalized_value": 0.22,
+    "unit": "ratio",
+    "formula": "(current_quarter_revenue - prior_year_quarter_revenue) / prior_year_quarter_revenue",
+    "input_fields": [
+      "quarterly_fundamentals.revenue",
+      "quarterly_fundamentals.prior_year_revenue"
+    ],
+    "calculation_timestamp": "2026-05-30T14:18:00Z",
+    "calculation_version": "growth-signal-v1",
+    "source_inputs": [
+      {
+        "entity_type": "quarterly_fundamentals",
+        "entity_id": "quarterly_fundamentals_TEST_2026_Q1",
+        "field": "revenue",
+        "source_reference": {
+          "schema_version": "1.0.0",
+          "source_id": "src_mock_test_q1_2026_filing",
+          "source_provider": "mock_provider",
+          "source_type": "sec_filing",
+          "retrieved_at": "2026-05-30T14:08:00Z",
+          "reliability_score": 0.94,
+          "notes": []
+        }
+      }
+    ],
+    "confidence": 0.86
+  },
+  "unit": "ratio",
+  "period_start": "2026-01-01",
+  "period_end": "2026-03-31",
+  "formula": "(current_quarter_revenue - prior_year_quarter_revenue) / prior_year_quarter_revenue",
+  "input_fields": [
+    "quarterly_fundamentals.revenue",
+    "quarterly_fundamentals.prior_year_revenue"
+  ],
+  "source_inputs": [
+    {
+      "entity_type": "quarterly_fundamentals",
+      "entity_id": "quarterly_fundamentals_TEST_2026_Q1",
+      "field": "revenue",
+      "source_reference": {
+        "schema_version": "1.0.0",
+        "source_id": "src_mock_test_q1_2026_filing",
+        "source_provider": "mock_provider",
+        "source_type": "sec_filing",
+        "retrieved_at": "2026-05-30T14:08:00Z",
+        "reliability_score": 0.94,
+        "notes": []
+      }
+    }
+  ],
+  "calculation_timestamp": "2026-05-30T14:18:00Z",
+  "calculation_version": "growth-signal-v1",
+  "confidence": 0.86,
+  "data_quality": {
+    "quality_status": "partial",
+    "completeness_score": 0.85,
+    "freshness_score": 0.93,
+    "consistency_score": 0.9,
+    "validation_errors": [],
+    "warnings": [
+      "Prior-year quarter value is represented as a fixture input."
+    ],
+    "stale": false,
+    "missing_fields": [],
+    "provider_conflicts": [],
+    "last_validated_at": "2026-05-30T14:18:00Z"
+  },
+  "error_state": {
+    "has_error": false
+  },
+  "source_provider": "alphahunter_internal",
+  "source_reference": {
+    "schema_version": "1.0.0",
+    "source_id": "src_alpha_signal_TEST_growth_q1_2026",
+    "source_provider": "alphahunter_internal",
+    "source_type": "calculated",
+    "retrieved_at": "2026-05-30T14:18:00Z",
+    "title": "AlphaHunter Growth Signal Fixture",
+    "reliability_score": 0.86,
+    "notes": [
+      "Derived fixture; reproducible from source_inputs."
+    ]
+  },
+  "fetched_at": "2026-05-30T14:18:00Z",
+  "notes": [
+    "Signal is evidence strength only, not a return prediction."
+  ]
+}

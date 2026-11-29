@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "citation.schema.json",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "citation_id",
+    "citation_type",
+    "source_path",
+    "notes"
+  ],
+  "properties": {
+    "citation_id": {"type": "string"},
+    "citation_type": {"type": "string"},
+    "evidence_id": {"type": "string"},
+    "signal_id": {"type": "string"},
+    "score_id": {"type": "string"},
+    "backtest_result_id": {"type": "string"},
+    "source_path": {"type": "string"},
+    "source_reference": {"type": "object"},
+    "quote_or_value": {},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "annual_fundamentals.schema.json",
+  "title": "AlphaHunter Annual Fundamentals",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "company_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9.\\-]{0,15}$"
+    },
+    "fiscal_year": {
+      "type": "integer",
+      "minimum": 1900
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "report_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "revenue": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "gross_profit": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "operating_income": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "net_income": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "eps_basic": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "eps_diluted": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "free_cash_flow": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "operating_cash_flow": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "capital_expenditures": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "gross_margin": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "operating_margin": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "net_margin": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "cash_and_equivalents": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "total_debt": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "shareholders_equity": {
+      "$ref": "#/$defs/financial_metric"
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_reference": {
+      "$ref": "source_reference.schema.json"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_quality": {
+      "$ref": "data_quality.schema.json"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "created_at",
+    "updated_at",
+    "company_id",
+    "ticker",
+    "fiscal_year",
+    "period_start",
+    "period_end",
+    "report_date",
+    "currency",
+    "revenue",
+    "gross_profit",
+    "operating_income",
+    "net_income",
+    "eps_basic",
+    "eps_diluted",
+    "free_cash_flow",
+    "operating_cash_flow",
+    "capital_expenditures",
+    "gross_margin",
+    "operating_margin",
+    "net_margin",
+    "cash_and_equivalents",
+    "total_debt",
+    "shareholders_equity",
+    "source_provider",
+    "source_reference",
+    "fetched_at",
+    "confidence",
+    "data_quality",
+    "notes"
+  ],
+  "$defs": {
+    "financial_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "period_start": {
+          "type": "string",
+          "format": "date"
+        },
+        "period_end": {
+          "type": "string",
+          "format": "date"
+        },
+        "fiscal_year": {
+          "type": "integer",
+          "minimum": 1900
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "reported_value": {
+          "type": "number"
+        },
+        "normalized_value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        }
+      },
+      "required": [
+        "period_start",
+        "period_end",
+        "fiscal_year",
+        "currency",
+        "reported_value",
+        "unit",
+        "source_reference"
+      ]
+    }
+  }
+}

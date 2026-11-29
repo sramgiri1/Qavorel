@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "analyst_event.schema.json",
+  "title": "AlphaHunter Analyst Event",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "company_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9.\\-]{0,15}$"
+    },
+    "event_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "firm": {
+      "type": "string"
+    },
+    "analyst_name": {
+      "type": "string"
+    },
+    "action_type": {
+      "type": "string",
+      "enum": [
+        "initiation",
+        "upgrade",
+        "downgrade",
+        "reiteration",
+        "price_target_increase",
+        "price_target_decrease",
+        "coverage_suspended",
+        "unknown"
+      ]
+    },
+    "previous_rating": {
+      "type": "string"
+    },
+    "new_rating": {
+      "type": "string"
+    },
+    "previous_price_target": {
+      "$ref": "#/$defs/target_metric"
+    },
+    "new_price_target": {
+      "$ref": "#/$defs/target_metric"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_reference": {
+      "$ref": "source_reference.schema.json"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_quality": {
+      "$ref": "data_quality.schema.json"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "created_at",
+    "updated_at",
+    "company_id",
+    "ticker",
+    "event_date",
+    "firm",
+    "action_type",
+    "previous_rating",
+    "new_rating",
+    "previous_price_target",
+    "new_price_target",
+    "currency",
+    "source_provider",
+    "source_reference",
+    "fetched_at",
+    "confidence",
+    "data_quality",
+    "notes"
+  ],
+  "$defs": {
+    "target_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "as_of_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "reported_value": {
+          "type": "number"
+        },
+        "normalized_value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        }
+      },
+      "required": [
+        "as_of_date",
+        "currency",
+        "reported_value",
+        "unit",
+        "source_reference"
+      ]
+    }
+  }
+}

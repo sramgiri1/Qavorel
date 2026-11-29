@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "excluded_exchanges": [
+    "OTC",
+    "PINK"
+  ],
+  "notes": [
+    "OTC and pink sheet names are excluded by default unless explicitly enabled."
+  ]
+}

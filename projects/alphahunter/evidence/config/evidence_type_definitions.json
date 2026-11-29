@@ -1,0 +1,115 @@
+{
+  "score_component": {
+    "description": "Evidence derived from Alpha Score component outputs.",
+    "schema_evidence_type": "score_component",
+    "allowed_source_inputs": ["score.component_scores", "score.formulas_used"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.8,
+    "default_confidence_behavior": "use score confidence"
+  },
+  "growth": {
+    "description": "Evidence from Phase 4 growth signals.",
+    "schema_evidence_type": "derived_signal",
+    "allowed_source_inputs": ["signal.revenue_growth_yoy", "signal.revenue_growth_qoq", "signal.eps_diluted_growth_yoy", "signal.free_cash_flow_growth_yoy"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.9,
+    "default_confidence_behavior": "use signal confidence"
+  },
+  "acceleration": {
+    "description": "Evidence from Phase 4 acceleration signals.",
+    "schema_evidence_type": "derived_signal",
+    "allowed_source_inputs": ["signal.revenue_growth_acceleration_3q", "signal.revenue_growth_acceleration_consistency"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.85,
+    "default_confidence_behavior": "use signal confidence"
+  },
+  "profitability": {
+    "description": "Evidence from Phase 4 profitability and quality signals.",
+    "schema_evidence_type": "derived_signal",
+    "allowed_source_inputs": ["signal.gross_margin", "signal.free_cash_flow_margin", "signal.operating_margin"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.85,
+    "default_confidence_behavior": "use signal confidence"
+  },
+  "technical": {
+    "description": "Evidence from Phase 4 technical momentum signals.",
+    "schema_evidence_type": "derived_signal",
+    "allowed_source_inputs": ["signal.price_above_50dma", "signal.distance_from_52_week_high"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.75,
+    "default_confidence_behavior": "use signal confidence"
+  },
+  "volume": {
+    "description": "Evidence from Phase 4 volume behavior signals.",
+    "schema_evidence_type": "derived_signal",
+    "allowed_source_inputs": ["signal.relative_volume_30d", "signal.average_dollar_volume_30d"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.75,
+    "default_confidence_behavior": "use signal confidence"
+  },
+  "valuation": {
+    "description": "Evidence from Phase 4 valuation reasonableness signals.",
+    "schema_evidence_type": "derived_signal",
+    "allowed_source_inputs": ["signal.price_to_sales_ttm", "signal.revenue_growth_adjusted_price_to_sales"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.75,
+    "default_confidence_behavior": "use signal confidence"
+  },
+  "industry_tailwind": {
+    "description": "Evidence from deterministic industry tailwind rules.",
+    "schema_evidence_type": "score_component",
+    "allowed_source_inputs": ["universe.sector", "universe.industry"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.65,
+    "default_confidence_behavior": "use score confidence"
+  },
+  "risk": {
+    "description": "Evidence from risk penalty flags and related quality signals.",
+    "schema_evidence_type": "red_flag",
+    "allowed_source_inputs": ["signal.negative_free_cash_flow_flag", "signal.missing_fundamentals_flag", "score.risk_penalty"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.95,
+    "default_confidence_behavior": "use signal confidence"
+  },
+  "missing_data": {
+    "description": "Explicit missing input, stale data, validation warning, or source-link gap.",
+    "schema_evidence_type": "missing_data",
+    "allowed_source_inputs": ["score.missing_data_notes", "signal.error_state", "data_quality.missing_fields"],
+    "required_fields": ["field", "reason", "impact"],
+    "default_relevance": 0.9,
+    "default_confidence_behavior": "low when source is unavailable"
+  },
+  "data_quality": {
+    "description": "Evidence describing data quality status.",
+    "schema_evidence_type": "other",
+    "allowed_source_inputs": ["score.data_quality", "signal.data_quality"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.75,
+    "default_confidence_behavior": "use data quality confidence proxy"
+  },
+  "formula": {
+    "description": "Evidence describing formulas used to calculate signals or scores.",
+    "schema_evidence_type": "score_component",
+    "allowed_source_inputs": ["score.formulas_used", "signal.formula"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.7,
+    "default_confidence_behavior": "use source record confidence"
+  },
+  "source_reference": {
+    "description": "Source reference context used to support other claims.",
+    "schema_evidence_type": "raw_data",
+    "allowed_source_inputs": ["source_reference"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.7,
+    "default_confidence_behavior": "use source reliability score"
+  },
+  "neutral_context": {
+    "description": "Neutral contextual evidence such as normalization and confidence explanations.",
+    "schema_evidence_type": "other",
+    "allowed_source_inputs": ["score.notes", "score.data_quality"],
+    "required_fields": ["claim", "source_reference", "confidence", "relevance"],
+    "default_relevance": 0.6,
+    "default_confidence_behavior": "use score confidence"
+  }
+}
+

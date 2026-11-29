@@ -1,0 +1,179 @@
+{
+  "top_alpha_score": {
+    "strategy_name": "top_alpha_score",
+    "description": "Select the highest Alpha Score v1 records available at each rebalance.",
+    "selection_rules": {
+      "sort_by": "total_score",
+      "min_confidence": 0.65
+    },
+    "ranking_rules": [
+      "total_score_desc",
+      "confidence_desc",
+      "risk_penalty_desc"
+    ],
+    "holding_count": 10,
+    "weighting_method": "equal_weight",
+    "required_inputs": [
+      "total_score",
+      "confidence"
+    ],
+    "missing_data_behavior": "exclude_missing_required_inputs",
+    "confidence_requirements": {
+      "minimum": 0.65
+    },
+    "risk_filters": {}
+  },
+  "top_growth_score": {
+    "strategy_name": "top_growth_score",
+    "description": "Select records with the highest Growth Score component.",
+    "selection_rules": {
+      "component": "growth",
+      "min_confidence": 0.5
+    },
+    "ranking_rules": [
+      "growth_desc",
+      "total_score_desc",
+      "confidence_desc"
+    ],
+    "holding_count": 10,
+    "weighting_method": "equal_weight",
+    "required_inputs": [
+      "component_scores.growth"
+    ],
+    "missing_data_behavior": "exclude_missing_component",
+    "confidence_requirements": {
+      "minimum": 0.5
+    },
+    "risk_filters": {}
+  },
+  "top_acceleration_score": {
+    "strategy_name": "top_acceleration_score",
+    "description": "Select records with the highest Acceleration Score component.",
+    "selection_rules": {
+      "component": "acceleration",
+      "min_confidence": 0.5
+    },
+    "ranking_rules": [
+      "acceleration_desc",
+      "revenue_growth_acceleration_desc",
+      "total_score_desc"
+    ],
+    "holding_count": 10,
+    "weighting_method": "equal_weight",
+    "required_inputs": [
+      "component_scores.acceleration"
+    ],
+    "missing_data_behavior": "exclude_missing_component",
+    "confidence_requirements": {
+      "minimum": 0.5
+    },
+    "risk_filters": {}
+  },
+  "top_momentum_score": {
+    "strategy_name": "top_momentum_score",
+    "description": "Select records with the highest Technical Momentum Score component.",
+    "selection_rules": {
+      "component": "technical_momentum",
+      "min_confidence": 0.5
+    },
+    "ranking_rules": [
+      "technical_momentum_desc",
+      "distance_from_52_week_high_desc",
+      "percent_return_3m_desc"
+    ],
+    "holding_count": 10,
+    "weighting_method": "equal_weight",
+    "required_inputs": [
+      "component_scores.technical_momentum"
+    ],
+    "missing_data_behavior": "exclude_missing_component",
+    "confidence_requirements": {
+      "minimum": 0.5
+    },
+    "risk_filters": {}
+  },
+  "low_risk_alpha": {
+    "strategy_name": "low_risk_alpha",
+    "description": "Select higher Alpha Score records with smaller risk penalty impact.",
+    "selection_rules": {
+      "min_score": 70,
+      "min_risk_penalty": -10,
+      "min_confidence": 0.65
+    },
+    "ranking_rules": [
+      "total_score_desc",
+      "risk_penalty_desc",
+      "confidence_desc"
+    ],
+    "holding_count": 10,
+    "weighting_method": "equal_weight",
+    "required_inputs": [
+      "total_score",
+      "risk_penalty",
+      "confidence"
+    ],
+    "missing_data_behavior": "exclude_missing_required_inputs",
+    "confidence_requirements": {
+      "minimum": 0.65
+    },
+    "risk_filters": {
+      "min_risk_penalty": -10
+    }
+  },
+  "score_threshold": {
+    "strategy_name": "score_threshold",
+    "description": "Select records above a configured Alpha Score threshold.",
+    "selection_rules": {
+      "min_score": 75,
+      "min_confidence": 0.65
+    },
+    "ranking_rules": [
+      "total_score_desc",
+      "confidence_desc"
+    ],
+    "holding_count": 10,
+    "weighting_method": "equal_weight",
+    "required_inputs": [
+      "total_score",
+      "confidence"
+    ],
+    "missing_data_behavior": "hold_cash_when_fewer_than_target",
+    "confidence_requirements": {
+      "minimum": 0.65
+    },
+    "risk_filters": {}
+  },
+  "component_leader": {
+    "strategy_name": "component_leader",
+    "description": "Select records that rank strongly across growth, acceleration, momentum, and risk filters.",
+    "selection_rules": {
+      "growth_quantile": 0.75,
+      "acceleration_quantile": 0.75,
+      "technical_momentum_above_median": true,
+      "min_risk_penalty": -15,
+      "min_confidence": 0.65
+    },
+    "ranking_rules": [
+      "growth_desc",
+      "acceleration_desc",
+      "technical_momentum_desc",
+      "risk_penalty_desc"
+    ],
+    "holding_count": 10,
+    "weighting_method": "equal_weight",
+    "required_inputs": [
+      "component_scores.growth",
+      "component_scores.acceleration",
+      "component_scores.technical_momentum",
+      "risk_penalty",
+      "confidence"
+    ],
+    "missing_data_behavior": "exclude_missing_component",
+    "confidence_requirements": {
+      "minimum": 0.65
+    },
+    "risk_filters": {
+      "min_risk_penalty": -15
+    }
+  }
+}

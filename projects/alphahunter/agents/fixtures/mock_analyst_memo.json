@@ -1,0 +1,65 @@
+{
+  "acceleration_setup": "Acceleration component score: 20.0.",
+  "citations": [
+    {
+      "backtest_result_id": null,
+      "citation_id": "citation_analyst_TEST",
+      "citation_type": "evidence",
+      "evidence_id": "evidence_TEST_growth_revenue_growth_yoy",
+      "notes": [
+        "Deterministic Phase 7 citation."
+      ],
+      "quote_or_value": 71.57894736842105,
+      "score_id": "score_TEST_alpha_score_v1_1_0_0",
+      "signal_id": null,
+      "source_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+      "source_reference": null
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "claim_analyst_score_TEST",
+      "claim_text": "TEST has an evidence-backed setup with Alpha Score 71.57894736842105 and confidence 1.0.",
+      "claim_type": "score",
+      "confidence": 1.0,
+      "data_quality": {
+        "quality_status": "valid"
+      },
+      "evidence_ids": [
+        "evidence_TEST_growth_revenue_growth_yoy"
+      ],
+      "notes": [],
+      "source_paths": [
+        "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json"
+      ],
+      "support_status": "supported",
+      "supported": true
+    }
+  ],
+  "generated_at": "2026-05-30T19:00:00Z",
+  "growth_setup": "Growth component score: 17.0.",
+  "human_review_status": "required",
+  "key_watch_items": [
+    "Monitor whether positive signal evidence remains current.",
+    "Monitor whether backtest caveats change."
+  ],
+  "memo_version": "1.0.0",
+  "positive_evidence_summary": [
+    "revenue growth yoy was 32.3%, contributing to the Growth Score.",
+    "revenue growth acceleration 3q was 19.8%, contributing to the Acceleration Score.",
+    "Industry Tailwind Score contributed 7.00 of 10.00 points using deterministic sector and industry rules.",
+    "gross margin was 65.0%, contributing to the Profitability Score.",
+    "The latest price was 0.0% from the 52-week high, contributing to the Technical Momentum Score.",
+    "relative volume 30d was 100.0%, contributing to the Volume Behavior Score."
+  ],
+  "risks_acknowledged": [
+    "Risk penalty was 0.0%, reducing the Alpha Score after positive component normalization.",
+    "price above 50dma was false, contributing to the Technical Momentum Score.",
+    "price above 200dma was false, contributing to the Technical Momentum Score."
+  ],
+  "setup_summary": "TEST has an evidence-backed setup with Alpha Score 71.57894736842105 and confidence 1.0.",
+  "tailwind_context": "Industry tailwind component score: 7.0.",
+  "technical_setup": "Technical momentum component score: 5.0.",
+  "ticker": "TEST",
+  "valuation_reasonableness_context": "Valuation reasonableness component score: 7.0."
+}

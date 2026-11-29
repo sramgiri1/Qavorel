@@ -1,0 +1,192 @@
+{
+  "brand": {
+    "name": "Qavorel",
+    "tagline": "Quantified \u2022 Validated \u2022 Reliable"
+  },
+  "home": {
+    "lastRun": "sandbox-5",
+    "status": "completed_with_warnings",
+    "market": "Constructive",
+    "sectorBreadth": "Mixed",
+    "sandboxPL": "+$268.10",
+    "sandboxPLPct": "+0.94%",
+    "ordersPlacedToday": 0,
+    "executionFill": "3 of 10 eligible",
+    "liveTrading": "locked",
+    "providerHealth": "warning",
+    "reportQuality": "warning",
+    "actionsNeeded": [
+      "Provider health warning \u2014 Marketaux endpoint restricted, Local cache mixed freshness.",
+      "Execution fill released 0 of 3 eligible tickets \u2014 placement blocked (partial batch).",
+      "CRDO report quality flagged a warning \u2014 review before promotion."
+    ]
+  },
+  "analyze": {
+    "ticker": "CRDO",
+    "trendView": "Neutral Bullish",
+    "tradeAction": "Weak R/R \u2014 tactical stop needed",
+    "executionReadiness": "Analysis",
+    "news": "Post-earnings reaction risk",
+    "market": "Constructive",
+    "sector": "Supportive",
+    "reportQuality": "Warning"
+  },
+  "research": {
+    "candidates": [
+      {"ticker": "GPN", "trendView": "Bullish", "tradeAction": "Constructive entry", "readiness": "Sandbox Eligible", "source": "Screener", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "new", "sentiment": "Supportive"},
+      {"ticker": "PANW", "trendView": "Bullish", "tradeAction": "Pullback buy zone", "readiness": "Sandbox Eligible", "source": "Screener", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "new", "sentiment": "Supportive"},
+      {"ticker": "UCTT", "trendView": "Neutral Bullish", "tradeAction": "Range breakout watch", "readiness": "Sandbox Eligible", "source": "Earnings", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "repeat", "sentiment": "Mixed"},
+      {"ticker": "CRDO", "trendView": "Neutral Bullish", "tradeAction": "Weak R/R \u2014 tactical stop", "readiness": "Analysis", "source": "Watchlist", "quote": "fresh", "news": "stale", "ohlcv": "fresh", "repeat": "repeat", "sentiment": "Mixed"},
+      {"ticker": "DELL", "trendView": "Neutral", "tradeAction": "No active entry", "readiness": "Analysis", "source": "Screener", "quote": "fresh", "news": "fresh", "ohlcv": "stale", "repeat": "new", "sentiment": "Mixed"},
+      {"ticker": "ON", "trendView": "Bearish", "tradeAction": "Severe negative catalyst", "readiness": "Excluded", "source": "Earnings", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "new", "sentiment": "Weak"}
+    ]
+  },
+  "executionFill": {
+    "mode": "sandbox_place",
+    "requested": 10,
+    "ticketsBuilt": 3,
+    "ticketsReleased": 0,
+    "brokerOrdersPlaced": 0,
+    "searchTerminal": "completed",
+    "placementRelease": "blocked_partial_batch",
+    "candidatesAttempted": 65,
+    "maxCandidates": 500,
+    "eligibleTickets": 3,
+    "eligible": ["GPN", "PANW", "UCTT"],
+    "producerStatus": "drained",
+    "poolStatus": "idle",
+    "rejections": [
+      {"reason": "missing plan / not active entry / news stale", "count": 28},
+      {"reason": "missing entry/target/invalidation", "count": 14},
+      {"reason": "existing holding excluded", "count": 9},
+      {"reason": "severe negative catalyst", "count": 7},
+      {"reason": "entry timing not acceptable", "count": 4}
+    ]
+  },
+  "sandbox": {
+    "safety": {
+      "environment": "Sandbox",
+      "productionEndpointUsed": false,
+      "liveOrdersPlaced": 0,
+      "previewBeforePlace": "required"
+    },
+    "buyConfirmPhrase": "PLACE SANDBOX 10 ORDERS",
+    "sellConfirmPhrase": "SELL SANDBOX GOOGL,V",
+    "positions": [
+      {"ticker": "GOOGL", "qty": 12, "avg": "168.40", "last": "176.12"},
+      {"ticker": "V", "qty": 8, "avg": "281.10", "last": "289.55"},
+      {"ticker": "NVDA", "qty": 5, "avg": "121.30", "last": "131.92"}
+    ]
+  },
+  "live": {
+    "profiles": [
+      {"name": "live-canary-1", "status": "locked"},
+      {"name": "live-5", "status": "locked"}
+    ],
+    "productionPlaceEndpoint": "disabled",
+    "killSwitch": "enabled",
+    "manualConfirmation": "required later",
+    "readiness": [
+      {"item": "Sandbox parity validated", "status": "pass"},
+      {"item": "Production preview dry-run", "status": "incomplete"},
+      {"item": "Kill switch armed", "status": "pass"},
+      {"item": "Manual confirmation workflow", "status": "pending"},
+      {"item": "Risk caps configured", "status": "pending"},
+      {"item": "Broker credentials (live)", "status": "incomplete"}
+    ]
+  },
+  "portfolio": {
+    "costBasis": "$28,412.00",
+    "currentValue": "$28,680.10",
+    "pl": "+$268.10",
+    "returnPct": "+0.94%",
+    "winners": 2,
+    "losers": 1,
+    "positions": [
+      {"ticker": "GOOGL", "qty": 12, "cost": "168.40", "last": "176.12", "value": "2,113.44", "pl": "+$92.64", "ret": "+4.58%", "sentiment": "Supportive"},
+      {"ticker": "V", "qty": 8, "cost": "281.10", "last": "289.55", "value": "2,316.40", "pl": "+$67.60", "ret": "+3.01%", "sentiment": "Supportive"},
+      {"ticker": "NVDA", "qty": 5, "cost": "121.30", "last": "131.92", "value": "659.60", "pl": "+$53.10", "ret": "+8.76%", "sentiment": "Mixed"}
+    ],
+    "sectorExposure": [
+      {"sector": "Technology", "pct": 58},
+      {"sector": "Financials", "pct": 27},
+      {"sector": "Communication", "pct": 15}
+    ],
+    "learningNotes": [
+      "Winners aligned with supportive sector sentiment; NVDA outperformed on momentum.",
+      "V entry near support held; consider trailing stop above cost basis.",
+      "No losers held through negative catalysts this cycle."
+    ]
+  },
+  "earnings": {
+    "events": 44,
+    "candidates": 25,
+    "liquidityPassed": 9,
+    "setupPlans": 0,
+    "newsChecked": 9,
+    "earlyNewsSkips": 16,
+    "sandboxEligible": 0,
+    "liveOrders": 0,
+    "analysisOnly": [
+      {"ticker": "UCTT", "date": "Jun 06", "time": "AMC", "liquidity": "pass", "news": "checked", "setup": "none"},
+      {"ticker": "AVGO", "date": "Jun 06", "time": "AMC", "liquidity": "pass", "news": "checked", "setup": "none"},
+      {"ticker": "DOCU", "date": "Jun 05", "time": "AMC", "liquidity": "pass", "news": "checked", "setup": "none"},
+      {"ticker": "ORCL", "date": "Jun 09", "time": "AMC", "liquidity": "pass", "news": "pending", "setup": "none"}
+    ],
+    "blocked": [
+      {"reason": "Early news skip (pre-event)", "count": 16},
+      {"reason": "Liquidity below threshold", "count": 16},
+      {"reason": "No setup plan generated", "count": 25}
+    ],
+    "warnings": ["Liquidity passed candidates did not receive setup plans. Review setup diagnostics or run OHLCV rebuild."]
+  },
+  "sentiment": {
+    "marketRegime": "Constructive",
+    "marketScore": "+42",
+    "vix": "Normal",
+    "sectorBreadth": "Mixed",
+    "strongSectors": ["Technology", "Industrials", "Financials"],
+    "weakSectors": ["Energy", "Utilities", "Real Estate"],
+    "sectorScores": [
+      {"sector": "Technology", "score": "+58", "trend": "up"},
+      {"sector": "Industrials", "score": "+34", "trend": "up"},
+      {"sector": "Financials", "score": "+27", "trend": "up"},
+      {"sector": "Healthcare", "score": "+6", "trend": "flat"},
+      {"sector": "Consumer Disc.", "score": "-4", "trend": "flat"},
+      {"sector": "Energy", "score": "-22", "trend": "down"},
+      {"sector": "Utilities", "score": "-29", "trend": "down"},
+      {"sector": "Real Estate", "score": "-31", "trend": "down"}
+    ],
+    "candidateImpact": "3 of 6 candidates sit in supportive sectors; CRDO and DELL face mixed breadth headwinds."
+  },
+  "providers": [
+    {"name": "E*TRADE \u2014 Sandbox", "status": "active", "note": "Quote + preview reachable"},
+    {"name": "E*TRADE \u2014 Production Preview", "status": "warning", "note": "Setup incomplete"},
+    {"name": "yfinance", "status": "active", "note": "Available"},
+    {"name": "FMP", "status": "warning", "note": "Limited (rate-capped)"},
+    {"name": "Finnhub", "status": "active", "note": "Configured"},
+    {"name": "Marketaux", "status": "error", "note": "Fallback only / endpoint restricted"},
+    {"name": "Local Cache", "status": "warning", "note": "Mixed freshness"},
+    {"name": "Live Trading", "status": "locked", "note": "Locked in this build"}
+  ],
+  "reports": [
+    {"name": "Latest Email Digest", "type": "Digest", "updated": "2h ago", "quality": "warning", "href": "#report/email-digest"},
+    {"name": "Execution Fill", "type": "Execution", "updated": "2h ago", "quality": "ok", "href": "#report/execution-fill"},
+    {"name": "Execution Rejections", "type": "Execution", "updated": "2h ago", "quality": "ok", "href": "#report/execution-rejections"},
+    {"name": "Sandbox Orders", "type": "Sandbox", "updated": "2h ago", "quality": "ok", "href": "#report/sandbox-orders"},
+    {"name": "Sandbox Portfolio Learning", "type": "Sandbox", "updated": "3h ago", "quality": "ok", "href": "#report/sandbox-learning"},
+    {"name": "CRDO Ticker Report", "type": "Analysis", "updated": "1h ago", "quality": "warning", "href": "#report/crdo-ticker"},
+    {"name": "CRDO Tear Sheet", "type": "Analysis", "updated": "1h ago", "quality": "warning", "href": "#report/crdo-tearsheet"},
+    {"name": "Earnings Calendar", "type": "Earnings", "updated": "4h ago", "quality": "ok", "href": "#report/earnings-calendar"},
+    {"name": "Sentiment Diagnostics", "type": "Sentiment", "updated": "2h ago", "quality": "ok", "href": "#report/sentiment-diagnostics"},
+    {"name": "Provider Doctor", "type": "Diagnostics", "updated": "30m ago", "quality": "warning", "href": "#report/provider-doctor"},
+    {"name": "Reliability Dashboard", "type": "Diagnostics", "updated": "30m ago", "quality": "ok", "href": "#report/reliability"},
+    {"name": "Email Quality", "type": "Diagnostics", "updated": "2h ago", "quality": "warning", "href": "#report/email-quality"}
+  ],
+  "actionLog": [
+    {"time": "14:32:08", "action": "Analyze Ticker CRDO", "status": "completed", "profile": "research", "brokerPreview": "\u2014", "brokerPlace": "\u2014", "productionEndpoint": "false", "liveOrders": 0, "output": "CRDO Ticker Report"},
+    {"time": "14:36:41", "action": "Sandbox Preview", "status": "completed", "profile": "sandbox-5", "brokerPreview": "preview only", "brokerPlace": "\u2014", "productionEndpoint": "false", "liveOrders": 0, "output": "Execution Fill"},
+    {"time": "14:38:02", "action": "Sandbox Place", "status": "blocked", "profile": "sandbox-5", "brokerPreview": "preview only", "brokerPlace": "blocked", "productionEndpoint": "false", "liveOrders": 0, "output": "partial batch disabled"},
+    {"time": "14:41:19", "action": "Live Place Click", "status": "blocked", "profile": "live-5", "brokerPreview": "\u2014", "brokerPlace": "blocked", "productionEndpoint": "false", "liveOrders": 0, "output": "live locked"}
+  ]
+}

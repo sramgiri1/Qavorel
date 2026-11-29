@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "score_name": "alpha_score_v1",
+  "score_version": "1.0.0",
+  "signal_file": "projects/alphahunter/output/signals/latest_signals.json",
+  "universe_file": "projects/alphahunter/output/universe/latest_universe.json",
+  "calculation_version": "alpha_score_v1.0.0",
+  "component_max_scores": {
+    "growth": 20,
+    "acceleration": 20,
+    "profitability": 10,
+    "technical_momentum": 15,
+    "volume_accumulation": 10,
+    "valuation_reasonableness": 10,
+    "industry_tailwind": 10
+  },
+  "risk_penalty": {
+    "min": -25,
+    "max": 0
+  },
+  "confidence": {
+    "min_required_signal_coverage": 0.65,
+    "missing_critical_signal_penalty": 0.1,
+    "missing_secondary_signal_penalty": 0.03,
+    "stale_data_penalty": 0.15,
+    "structured_error_penalty": 0.05,
+    "structured_error_penalty_cap": 0.25,
+    "validation_warning_penalty": 0.03,
+    "validation_warning_penalty_cap": 0.15
+  },
+  "universe_minimums": {
+    "average_daily_dollar_volume": 5000000
+  },
+  "output": {
+    "write_json": true,
+    "write_markdown": true,
+    "write_audit": true,
+    "top_n": 50
+  }
+}
+

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_version": "1.0.0",
+  "score_file": "projects/alphahunter/output/scores/latest_scores.json",
+  "top_score_file": "projects/alphahunter/output/scores/top_50.json",
+  "signal_file": "projects/alphahunter/output/signals/latest_signals.json",
+  "universe_file": "projects/alphahunter/output/universe/latest_universe.json",
+  "build_scope": "all_scored",
+  "top_n": 50,
+  "minimum_positive_evidence_items": 3,
+  "minimum_negative_evidence_items": 1,
+  "max_positive_evidence_items": 10,
+  "max_negative_evidence_items": 10,
+  "max_neutral_evidence_items": 10,
+  "include_markdown_summaries": true,
+  "include_signal_formulas": true,
+  "include_source_references": true,
+  "include_missing_data": true,
+  "audit_status_default": "pending",
+  "output": {
+    "write_json": true,
+    "write_markdown": true,
+    "write_index": true,
+    "write_audit": true
+  }
+}
+

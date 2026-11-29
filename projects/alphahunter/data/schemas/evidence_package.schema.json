@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence_package.schema.json",
+  "title": "AlphaHunter Evidence Package",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "company_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9.\\-]{0,15}$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_version": {
+      "type": "string"
+    },
+    "linked_score_id": {
+      "type": "string"
+    },
+    "positive_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence_item"
+      }
+    },
+    "negative_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence_item"
+      }
+    },
+    "neutral_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence_item"
+      }
+    },
+    "missing_data": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/missing_data_item"
+      }
+    },
+    "source_references": {
+      "type": "array",
+      "items": {
+        "$ref": "source_reference.schema.json"
+      }
+    },
+    "raw_data_references": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/raw_data_reference"
+      }
+    },
+    "derived_signal_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "score_component_references": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/score_component_reference"
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_quality": {
+      "$ref": "data_quality.schema.json"
+    },
+    "audit_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "passed",
+        "failed",
+        "needs_review"
+      ]
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_reference": {
+      "$ref": "source_reference.schema.json"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "created_at",
+    "updated_at",
+    "company_id",
+    "ticker",
+    "generated_at",
+    "evidence_version",
+    "linked_score_id",
+    "positive_evidence",
+    "negative_evidence",
+    "neutral_evidence",
+    "missing_data",
+    "source_references",
+    "raw_data_references",
+    "derived_signal_ids",
+    "score_component_references",
+    "confidence",
+    "data_quality",
+    "audit_status",
+    "source_provider",
+    "source_reference",
+    "fetched_at",
+    "notes"
+  ],
+  "$defs": {
+    "evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "type": "string"
+        },
+        "claim": {
+          "type": "string"
+        },
+        "evidence_type": {
+          "type": "string",
+          "enum": [
+            "raw_data",
+            "derived_signal",
+            "score_component",
+            "red_flag",
+            "human_note",
+            "missing_data",
+            "other"
+          ]
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        },
+        "raw_value": {
+          "type": "object"
+        },
+        "derived_value": {
+          "type": "object"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "relevance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "evidence_id",
+        "claim",
+        "evidence_type",
+        "source_reference",
+        "confidence",
+        "relevance"
+      ]
+    },
+    "missing_data_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "impact": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "reason",
+        "impact"
+      ]
+    },
+    "raw_data_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entity_type": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        }
+      },
+      "required": [
+        "entity_type",
+        "entity_id",
+        "field",
+        "source_reference"
+      ]
+    },
+    "score_component_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "score_id": {
+          "type": "string"
+        },
+        "component_name": {
+          "type": "string"
+        },
+        "signal_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_reference": {
+          "$ref": "source_reference.schema.json"
+        }
+      },
+      "required": [
+        "score_id",
+        "component_name",
+        "signal_ids",
+        "source_reference"
+      ]
+    }
+  }
+}

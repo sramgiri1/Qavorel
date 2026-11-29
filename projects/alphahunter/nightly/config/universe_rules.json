@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "excluded_security_keywords": [
+    "ETF",
+    "ETN",
+    "Fund",
+    "Trust",
+    "Preferred",
+    "Warrant",
+    "Rights",
+    "Unit",
+    "Acquisition Corp",
+    "SPAC",
+    "Notes due",
+    "Bond"
+  ],
+  "excluded_ticker_patterns": [
+    ".W",
+    ".WS",
+    ".U",
+    ".RT",
+    ".P",
+    "-W",
+    "-WS",
+    "-U",
+    "-RT",
+    "-P"
+  ],
+  "allowed_exchanges": [
+    "NASDAQ",
+    "NYSE",
+    "AMEX"
+  ],
+  "excluded_exchanges": [
+    "OTC",
+    "PINK"
+  ],
+  "preferred_sectors": [
+    "Technology",
+    "Communication Services",
+    "Industrials",
+    "Healthcare",
+    "Energy",
+    "Utilities",
+    "Consumer Cyclical",
+    "Financial Services"
+  ],
+  "tailwind_keywords": [
+    "semiconductor",
+    "software",
+    "cybersecurity",
+    "data center",
+    "cloud",
+    "AI",
+    "artificial intelligence",
+    "networking",
+    "power",
+    "grid",
+    "automation",
+    "robotics",
+    "defense",
+    "healthcare technology"
+  ]
+}

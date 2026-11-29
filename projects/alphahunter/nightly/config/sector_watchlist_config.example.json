@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "sector_watchlist_name": "alphahunter_m16b_sector_catalyst_watchlists",
+  "enabled": true,
+  "local_only_mode": true,
+  "input_files": {
+    "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
+    "top_25_json": "projects/alphahunter/output/nightly/top_25.json",
+    "directional_signals_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signals.json",
+    "news_catalysts_json": "projects/alphahunter/output/nightly/news/latest_catalysts.json",
+    "alerts_json": "projects/alphahunter/output/nightly/alerts/latest_alerts.json",
+    "review_queue_json": "projects/alphahunter/output/nightly/triage/review_queue.json",
+    "candidate_diagnostics_json": "projects/alphahunter/output/nightly/calibration/candidate_diagnostics.json",
+    "provider_validation_json": "projects/alphahunter/output/nightly/provider_logs/latest_provider_validation.json",
+    "freshness_summary_json": "projects/alphahunter/output/nightly/freshness/latest_freshness_summary.json",
+    "sector_overrides_csv": "projects/alphahunter/nightly/config/sector_overrides.csv"
+  },
+  "output": {
+    "sector_watchlists_json": "projects/alphahunter/output/nightly/sector_watchlists/latest_sector_watchlists.json",
+    "sector_watchlists_md": "projects/alphahunter/output/nightly/sector_watchlists/latest_sector_watchlists.md",
+    "sector_watchlist_summary_json": "projects/alphahunter/output/nightly/sector_watchlists/latest_sector_watchlist_summary.json"
+  },
+  "limits": {
+    "max_items_per_sector": 8,
+    "max_email_sectors": 8,
+    "max_email_items_per_sector": 3
+  }
+}

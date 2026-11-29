@@ -1,0 +1,54 @@
+[
+  {
+    "symbol": "TEST",
+    "date": "2026-05-28",
+    "currency": "USD",
+    "open": 24.2,
+    "high": 24.9,
+    "low": 24,
+    "close": 24.7,
+    "adjustedClose": 24.7,
+    "volume": 980000,
+    "dollarVolume": 24206000,
+    "splitAdjusted": true,
+    "dividendAdjusted": true,
+    "confidence": 0.93,
+    "fetched_at": "2026-05-30T14:02:00Z",
+    "source": {
+      "source_id": "mock_daily_price_TEST_2026_05_28",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:02:00Z",
+      "title": "Mock TEST Daily Price 2026-05-28",
+      "reliability_score": 0.93,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "TEST",
+    "date": "2026-05-29",
+    "currency": "USD",
+    "open": 24.8,
+    "high": 25.4,
+    "low": 24.6,
+    "close": 25,
+    "adjustedClose": 25,
+    "volume": 1200000,
+    "dollarVolume": 30000000,
+    "splitAdjusted": true,
+    "dividendAdjusted": true,
+    "confidence": 0.93,
+    "fetched_at": "2026-05-30T14:02:00Z",
+    "source": {
+      "source_id": "mock_daily_price_TEST_2026_05_29",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:02:00Z",
+      "title": "Mock TEST Daily Price 2026-05-29",
+      "reliability_score": 0.93,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  }
+]

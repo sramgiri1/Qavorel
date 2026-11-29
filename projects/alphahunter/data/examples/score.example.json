@@ -1,0 +1,103 @@
+{
+  "id": "score_TEST_alpha_score_2026_05_30",
+  "schema_version": "1.0.0",
+  "created_at": "2026-05-30T14:19:00Z",
+  "updated_at": "2026-05-30T14:19:00Z",
+  "company_id": "company_TEST",
+  "ticker": "TEST",
+  "score_name": "alpha_research_score",
+  "score_version": "alpha-score-v1",
+  "total_score": 68,
+  "max_score": 100,
+  "component_scores": [
+    {
+      "component_name": "growth",
+      "score": 18,
+      "max_score": 25,
+      "weight": 0.25,
+      "formula": "min(25, quarterly_revenue_growth * 82)",
+      "input_signals": [
+        "signal_TEST_revenue_growth_q1_2026"
+      ],
+      "evidence_references": [
+        "evidence_TEST_growth_001"
+      ],
+      "source_reference": {
+        "schema_version": "1.0.0",
+        "source_id": "src_alpha_score_TEST_2026_05_30",
+        "source_provider": "alphahunter_internal",
+        "source_type": "calculated",
+        "retrieved_at": "2026-05-30T14:19:00Z",
+        "reliability_score": 0.84,
+        "notes": []
+      }
+    }
+  ],
+  "raw_signal_values": [
+    {
+      "signal_id": "signal_TEST_revenue_growth_q1_2026",
+      "signal_name": "quarterly_revenue_growth",
+      "value": 0.22,
+      "unit": "ratio",
+      "calculation_version": "growth-signal-v1",
+      "source_reference": {
+        "schema_version": "1.0.0",
+        "source_id": "src_alpha_signal_TEST_growth_q1_2026",
+        "source_provider": "alphahunter_internal",
+        "source_type": "calculated",
+        "retrieved_at": "2026-05-30T14:18:00Z",
+        "reliability_score": 0.86,
+        "notes": []
+      }
+    }
+  ],
+  "formulas_used": [
+    {
+      "formula_name": "growth_component_v1",
+      "formula": "min(25, quarterly_revenue_growth * 82)",
+      "input_fields": [
+        "signal.quarterly_revenue_growth"
+      ],
+      "calculation_version": "alpha-score-v1"
+    }
+  ],
+  "missing_data_notes": [
+    "No valuation component fixture supplied in Phase 1 example."
+  ],
+  "confidence": 0.8,
+  "data_quality": {
+    "quality_status": "partial",
+    "completeness_score": 0.8,
+    "freshness_score": 0.92,
+    "consistency_score": 0.88,
+    "validation_errors": [],
+    "warnings": [
+      "Score fixture includes one component only."
+    ],
+    "stale": false,
+    "missing_fields": [
+      "valuation_component"
+    ],
+    "provider_conflicts": [],
+    "last_validated_at": "2026-05-30T14:19:00Z"
+  },
+  "evidence_package_id": "evidence_package_TEST_2026_05_30",
+  "generated_at": "2026-05-30T14:19:00Z",
+  "source_provider": "alphahunter_internal",
+  "source_reference": {
+    "schema_version": "1.0.0",
+    "source_id": "src_alpha_score_TEST_2026_05_30",
+    "source_provider": "alphahunter_internal",
+    "source_type": "calculated",
+    "retrieved_at": "2026-05-30T14:19:00Z",
+    "title": "AlphaHunter Score Fixture",
+    "reliability_score": 0.84,
+    "notes": [
+      "Reproducible score fixture."
+    ]
+  },
+  "fetched_at": "2026-05-30T14:19:00Z",
+  "notes": [
+    "Score is not a ranking, recommendation, price target, or return forecast."
+  ]
+}

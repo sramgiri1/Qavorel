@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "targets": {
+    "Technology": {
+      "min_percentage": 0.25,
+      "max_percentage": 0.45
+    },
+    "Industrials": {
+      "min_percentage": 0.08,
+      "max_percentage": 0.20
+    },
+    "Healthcare": {
+      "min_percentage": 0.08,
+      "max_percentage": 0.20
+    },
+    "Energy": {
+      "min_percentage": 0.03,
+      "max_percentage": 0.12
+    },
+    "Financial Services": {
+      "min_percentage": 0.03,
+      "max_percentage": 0.12
+    }
+  },
+  "notes": "Example targets for universe diagnostics only. M9 warns on concentration but does not force sector caps."
+}

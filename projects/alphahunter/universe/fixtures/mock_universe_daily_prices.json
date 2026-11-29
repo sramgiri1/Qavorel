@@ -1,0 +1,142 @@
+[
+  {
+    "symbol": "TEST",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 25,
+    "volume": 1200000,
+    "confidence": 0.93,
+    "source_id": "mock_universe_price_TEST"
+  },
+  {
+    "symbol": "MOCKA",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 8,
+    "volume": 800000,
+    "confidence": 0.91,
+    "source_id": "mock_universe_price_MOCKA"
+  },
+  {
+    "symbol": "MOCKB",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 15,
+    "volume": 1000000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKB"
+  },
+  {
+    "symbol": "MOCKETF",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 30,
+    "volume": 1000000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKETF"
+  },
+  {
+    "symbol": "MOCKLOWVOL",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 10,
+    "volume": 100000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKLOWVOL"
+  },
+  {
+    "symbol": "MOCKBIG",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 40,
+    "volume": 500000,
+    "confidence": 0.91,
+    "source_id": "mock_universe_price_MOCKBIG"
+  },
+  {
+    "symbol": "MOCKPENNY",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 2.5,
+    "volume": 3000000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKPENNY"
+  },
+  {
+    "symbol": "MOCKWARRANT",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 6,
+    "volume": 2000000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKWARRANT"
+  },
+  {
+    "symbol": "MOCKINACTIVE",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 12,
+    "volume": 700000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKINACTIVE"
+  },
+  {
+    "symbol": "MOCKOTC",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 7,
+    "volume": 1000000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKOTC"
+  },
+  {
+    "symbol": "MOCKSMALL",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 5,
+    "volume": 2000000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKSMALL"
+  },
+  {
+    "symbol": "MOCKSHORT",
+    "endDate": "2026-05-29",
+    "tradingDays": 20,
+    "currency": "USD",
+    "close": 9,
+    "volume": 1000000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKSHORT"
+  },
+  {
+    "symbol": "MOCKNOCOMPANY",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 10,
+    "volume": 1000000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKNOCOMPANY"
+  },
+  {
+    "symbol": "MOCKNOSECURITY",
+    "endDate": "2026-05-29",
+    "tradingDays": 65,
+    "currency": "USD",
+    "close": 10,
+    "volume": 1000000,
+    "confidence": 0.9,
+    "source_id": "mock_universe_price_MOCKNOSECURITY"
+  }
+]

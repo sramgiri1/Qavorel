@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "signal_system_name": "alphahunter_m15_directional_signal_engine",
+  "enabled": true,
+  "explicit_opt_in_required": true,
+  "environment_flag": "ALPHAHUNTER_DIRECTIONAL_SIGNALS",
+  "mode": "professional_directional_signals",
+  "input_files": {
+    "latest_report_json": "projects/alphahunter/output/nightly/latest_report.json",
+    "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
+    "top_25_json": "projects/alphahunter/output/nightly/top_25.json",
+    "candidate_diagnostics_json": "projects/alphahunter/output/nightly/calibration/candidate_diagnostics.json",
+    "triage_report_json": "projects/alphahunter/output/nightly/triage/latest_triage_report.json",
+    "review_queue_json": "projects/alphahunter/output/nightly/triage/review_queue.json",
+    "alerts_json": "projects/alphahunter/output/nightly/alerts/latest_alerts.json",
+    "alert_summary_json": "projects/alphahunter/output/nightly/alerts/latest_alert_summary.json",
+    "candidate_outcomes_json": "projects/alphahunter/output/nightly/outcomes/candidate_outcomes.json",
+    "outcome_summary_json": "projects/alphahunter/output/nightly/outcomes/latest_outcome_summary.json",
+    "backtest_summary_json": "projects/alphahunter/output/nightly/backtests/latest_lightweight_backtest_summary.json",
+    "provider_validation_json": "projects/alphahunter/output/nightly/provider_logs/latest_provider_validation.json",
+    "news_catalysts_json": "projects/alphahunter/output/nightly/news/latest_catalysts.json",
+    "news_summary_json": "projects/alphahunter/output/nightly/news/latest_news_summary.json"
+  },
+  "output": {
+    "signals_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signals.json",
+    "signals_md": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signals.md",
+    "signal_summary_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signal_summary.json",
+    "input_diagnostics_json": "projects/alphahunter/output/nightly/directional_signals/directional_signal_input_diagnostics.json",
+    "input_diagnostics_md": "projects/alphahunter/output/nightly/directional_signals/directional_signal_input_diagnostics.md"
+  },
+  "thresholds": {
+    "strong_buy_score": 88,
+    "buy_score": 78,
+    "watch_score": 65,
+    "hold_score": 70,
+    "sell_review_score_decline": -8,
+    "sell_score_threshold": 58,
+    "remove_score_threshold": 60,
+    "minimum_buy_confidence": 0.70,
+    "minimum_strong_buy_confidence": 0.80,
+    "minimum_buy_data_quality": 0.65,
+    "minimum_strong_buy_data_quality": 0.75,
+    "data_blocked_quality_threshold": 0.40,
+    "high_risk_flag_count": 3,
+    "weak_outcome_return": -0.05,
+    "weak_outcome_drawdown": -0.10,
+    "earnings_watch_days": 7,
+    "severe_score_decline": -12
+  },
+  "scoring": {
+    "positive_driver_min_for_buy": 2,
+    "positive_driver_min_for_strong_buy": 3,
+    "negative_driver_max_for_buy": 1,
+    "negative_driver_max_for_strong_buy": 0,
+    "severe_risk_blocks_buy": true,
+    "data_issue_blocks_buy": true,
+    "negative_catalyst_blocks_buy": true,
+    "upcoming_earnings_can_force_review": true
+  },
+  "severity": {
+    "avoid_requires_severe_blocker": true,
+    "moderate_risk_signal": "NEEDS_REVIEW",
+    "partial_data_warning_blocks_buy": true,
+    "partial_data_warning_causes_avoid": false,
+    "single_negative_fcf_causes_avoid": false,
+    "single_high_debt_causes_avoid": false
+  },
+  "calibration_v2": {
+    "enabled": true,
+    "config_file": "projects/alphahunter/nightly/config/directional_signal_calibration_config.example.json",
+    "use_calibrated_decision_model": true
+  },
+  "email": {
+    "include_in_email_by_default": false,
+    "require_cli_flag_for_email": true,
+    "max_directional_signals_in_email": 12,
+    "include_signal_reason": true,
+    "include_risk_summary": true,
+    "include_manual_checks": true
+  },
+  "safety": {
+    "no_trade_execution": true,
+    "no_broker_integration": true,
+    "manual_confirmation_required": true,
+    "show_enabled_status_in_reports": true,
+    "write_audit_trail": true,
+    "block_guaranteed_return_language": true,
+    "block_broker_order_language": true
+  }
+}

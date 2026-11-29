@@ -1,0 +1,29 @@
+[
+  {
+    "symbol": "TEST",
+    "eventDate": "2026-05-16",
+    "firm": "Example Research LLC",
+    "analystName": "Morgan Example",
+    "actionType": "price_target_increase",
+    "previousRating": "neutral",
+    "newRating": "neutral",
+    "previousPriceTarget": 24,
+    "newPriceTarget": 27,
+    "currency": "USD",
+    "confidence": 0.78,
+    "fetched_at": "2026-05-30T14:15:00Z",
+    "source": {
+      "source_id": "mock_analyst_TEST_2026_05_16",
+      "source_type": "analyst_report",
+      "document_id": "mock-analyst-TEST-2026-05-16",
+      "retrieved_at": "2026-05-30T14:15:00Z",
+      "published_at": "2026-05-16T11:00:00Z",
+      "title": "Mock TEST Analyst Note",
+      "author": "Morgan Example",
+      "reliability_score": 0.78,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  }
+]

@@ -1,0 +1,59 @@
+[
+  {
+    "snapshot_date": "2023-01-31",
+    "available_at": "2023-01-31",
+    "records": [
+      {"ticker": "TEST", "signal_name": "revenue_growth_acceleration_3q", "value": 0.18, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2022-12-31"},
+      {"ticker": "TEST", "signal_name": "distance_from_52_week_high", "value": -0.04, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2023-01-31"},
+      {"ticker": "TEST", "signal_name": "percent_return_3m", "value": 0.16, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2023-01-31"},
+      {"ticker": "MOCKA", "signal_name": "revenue_growth_acceleration_3q", "value": 0.07, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2022-12-31"},
+      {"ticker": "MOCKA", "signal_name": "distance_from_52_week_high", "value": -0.12, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2023-01-31"},
+      {"ticker": "MOCKA", "signal_name": "percent_return_3m", "value": 0.04, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2023-01-31"},
+      {"ticker": "MOCKB", "signal_name": "revenue_growth_acceleration_3q", "value": 0.1, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2022-12-31"},
+      {"ticker": "MOCKB", "signal_name": "distance_from_52_week_high", "value": -0.09, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2023-01-31"},
+      {"ticker": "MOCKB", "signal_name": "percent_return_3m", "value": 0.08, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2023-01-31"},
+      {"ticker": "MOCKC", "signal_name": "revenue_growth_acceleration_3q", "value": 0.11, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2022-12-31"},
+      {"ticker": "MOCKC", "signal_name": "distance_from_52_week_high", "value": -0.05, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2023-01-31"},
+      {"ticker": "MOCKC", "signal_name": "percent_return_3m", "value": 0.11, "generated_at": "2023-01-30", "available_at": "2023-01-31", "period_end": "2023-01-31"}
+    ]
+  },
+  {
+    "snapshot_date": "2023-02-28",
+    "available_at": "2023-02-28",
+    "records": [
+      {"ticker": "TEST", "signal_name": "revenue_growth_acceleration_3q", "value": 0.2, "generated_at": "2023-02-27", "available_at": "2023-02-28", "period_end": "2022-12-31"},
+      {"ticker": "TEST", "signal_name": "distance_from_52_week_high", "value": -0.02, "generated_at": "2023-02-27", "available_at": "2023-02-28", "period_end": "2023-02-28"},
+      {"ticker": "TEST", "signal_name": "percent_return_3m", "value": 0.19, "generated_at": "2023-02-27", "available_at": "2023-02-28", "period_end": "2023-02-28"},
+      {"ticker": "MOCKC", "signal_name": "revenue_growth_acceleration_3q", "value": 0.16, "generated_at": "2023-02-27", "available_at": "2023-02-28", "period_end": "2022-12-31"},
+      {"ticker": "MOCKC", "signal_name": "distance_from_52_week_high", "value": -0.03, "generated_at": "2023-02-27", "available_at": "2023-02-28", "period_end": "2023-02-28"},
+      {"ticker": "MOCKC", "signal_name": "percent_return_3m", "value": 0.14, "generated_at": "2023-02-27", "available_at": "2023-02-28", "period_end": "2023-02-28"},
+      {"ticker": "MOCKE", "signal_name": "revenue_growth_acceleration_3q", "value": 0.06, "generated_at": "2023-02-27", "available_at": "2023-02-28", "period_end": "2022-12-31"},
+      {"ticker": "MOCKE", "signal_name": "distance_from_52_week_high", "value": -0.2, "generated_at": "2023-02-27", "available_at": "2023-02-28", "period_end": "2023-02-28"},
+      {"ticker": "MOCKE", "signal_name": "percent_return_3m", "value": -0.05, "generated_at": "2023-02-27", "available_at": "2023-02-28", "period_end": "2023-02-28"}
+    ]
+  },
+  {
+    "snapshot_date": "2023-03-31",
+    "available_at": "2023-03-31",
+    "records": [
+      {"ticker": "TEST", "signal_name": "revenue_growth_acceleration_3q", "value": 0.15, "generated_at": "2023-03-30", "available_at": "2023-03-31", "period_end": "2022-12-31"},
+      {"ticker": "TEST", "signal_name": "distance_from_52_week_high", "value": -0.06, "generated_at": "2023-03-30", "available_at": "2023-03-31", "period_end": "2023-03-31"},
+      {"ticker": "TEST", "signal_name": "percent_return_3m", "value": 0.12, "generated_at": "2023-03-30", "available_at": "2023-03-31", "period_end": "2023-03-31"},
+      {"ticker": "MOCKC", "signal_name": "revenue_growth_acceleration_3q", "value": 0.19, "generated_at": "2023-03-30", "available_at": "2023-03-31", "period_end": "2022-12-31"},
+      {"ticker": "MOCKC", "signal_name": "distance_from_52_week_high", "value": -0.01, "generated_at": "2023-03-30", "available_at": "2023-03-31", "period_end": "2023-03-31"},
+      {"ticker": "MOCKC", "signal_name": "percent_return_3m", "value": 0.18, "generated_at": "2023-03-30", "available_at": "2023-03-31", "period_end": "2023-03-31"}
+    ]
+  },
+  {
+    "snapshot_date": "2023-04-28",
+    "available_at": "2023-04-28",
+    "records": [
+      {"ticker": "TEST", "signal_name": "revenue_growth_acceleration_3q", "value": 0.13, "generated_at": "2023-04-27", "available_at": "2023-04-28", "period_end": "2022-12-31"},
+      {"ticker": "TEST", "signal_name": "distance_from_52_week_high", "value": -0.08, "generated_at": "2023-04-27", "available_at": "2023-04-28", "period_end": "2023-04-28"},
+      {"ticker": "TEST", "signal_name": "percent_return_3m", "value": 0.1, "generated_at": "2023-04-27", "available_at": "2023-04-28", "period_end": "2023-04-28"},
+      {"ticker": "MOCKC", "signal_name": "revenue_growth_acceleration_3q", "value": 0.21, "generated_at": "2023-04-27", "available_at": "2023-04-28", "period_end": "2022-12-31"},
+      {"ticker": "MOCKC", "signal_name": "distance_from_52_week_high", "value": -0.01, "generated_at": "2023-04-27", "available_at": "2023-04-28", "period_end": "2023-04-28"},
+      {"ticker": "MOCKC", "signal_name": "percent_return_3m", "value": 0.2, "generated_at": "2023-04-27", "available_at": "2023-04-28", "period_end": "2023-04-28"}
+    ]
+  }
+]

@@ -1,0 +1,330 @@
+[
+  {
+    "symbol": "TEST",
+    "exchange": "XNYS",
+    "securityType": "common_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "isin": "US000000TEST",
+    "cusip": "000TEST00",
+    "figi": "BBG000TEST01",
+    "shareClass": "Class A",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 1250000000,
+    "sharesOutstanding": 50000000,
+    "freeFloat": 41000000,
+    "confidence": 0.91,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_TEST",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe TEST Security Master",
+      "reliability_score": 0.91,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKA",
+    "exchange": "XNAS",
+    "securityType": "common_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Class A",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 500000000,
+    "sharesOutstanding": 62500000,
+    "freeFloat": 52000000,
+    "confidence": 0.91,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKA",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKA Security Master",
+      "reliability_score": 0.91,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKB",
+    "exchange": "XNYS",
+    "securityType": "preferred_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Preferred A",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 900000000,
+    "sharesOutstanding": 60000000,
+    "freeFloat": 50000000,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKB",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKB Security Master",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKETF",
+    "exchange": "ARCX",
+    "securityType": "etf",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "ETF",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 700000000,
+    "sharesOutstanding": 23000000,
+    "freeFloat": 23000000,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKETF",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKETF Security Master",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKLOWVOL",
+    "exchange": "XNAS",
+    "securityType": "common_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Class A",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 800000000,
+    "sharesOutstanding": 80000000,
+    "freeFloat": 65000000,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKLOWVOL",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKLOWVOL Security Master",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKBIG",
+    "exchange": "XNAS",
+    "securityType": "common_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Class A",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 60000000000,
+    "sharesOutstanding": 1500000000,
+    "freeFloat": 1200000000,
+    "confidence": 0.91,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKBIG",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKBIG Security Master",
+      "reliability_score": 0.91,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKPENNY",
+    "exchange": "XNAS",
+    "securityType": "common_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Class A",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 500000000,
+    "sharesOutstanding": 200000000,
+    "freeFloat": 180000000,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKPENNY",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKPENNY Security Master",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKWARRANT",
+    "exchange": "XNYS",
+    "securityType": "warrant",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Warrant",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 400000000,
+    "sharesOutstanding": 65000000,
+    "freeFloat": 60000000,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKWARRANT",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKWARRANT Security Master",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKINACTIVE",
+    "exchange": "XNYS",
+    "securityType": "common_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Class A",
+    "active": false,
+    "asOfDate": "2026-05-29",
+    "marketCap": 900000000,
+    "sharesOutstanding": 75000000,
+    "freeFloat": 60000000,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKINACTIVE",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKINACTIVE Security Master",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKOTC",
+    "exchange": "OTC",
+    "securityType": "common_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Class A",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 700000000,
+    "sharesOutstanding": 100000000,
+    "freeFloat": 90000000,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKOTC",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKOTC Security Master",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKSMALL",
+    "exchange": "XNAS",
+    "securityType": "common_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Class A",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 200000000,
+    "sharesOutstanding": 40000000,
+    "freeFloat": 30000000,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKSMALL",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKSMALL Security Master",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKSHORT",
+    "exchange": "XNAS",
+    "securityType": "common_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Class A",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 800000000,
+    "sharesOutstanding": 88000000,
+    "freeFloat": 70000000,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKSHORT",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKSHORT Security Master",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  },
+  {
+    "symbol": "MOCKNOCOMPANY",
+    "exchange": "XNAS",
+    "securityType": "common_stock",
+    "currency": "USD",
+    "primaryListing": true,
+    "shareClass": "Class A",
+    "active": true,
+    "asOfDate": "2026-05-29",
+    "marketCap": 800000000,
+    "sharesOutstanding": 80000000,
+    "freeFloat": 70000000,
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:01:00Z",
+    "source": {
+      "source_id": "mock_universe_security_MOCKNOCOMPANY",
+      "source_type": "exchange_data",
+      "retrieved_at": "2026-05-30T14:01:00Z",
+      "title": "Mock Universe MOCKNOCOMPANY Security Master",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  }
+]

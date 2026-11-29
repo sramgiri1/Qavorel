@@ -1,0 +1,6 @@
+# Run AlphaHunter at 8:30 AM ET on weekdays.
+# Make sure this Mac is awake and timezone is correct.
+30 8 * * 1-5 /path/to/repo/run_alphahunter_premarket.sh >> /path/to/repo/projects/alphahunter/output/automation/cron.log 2>&1
+
+# Optional: check health at 9:00 AM ET on weekdays.
+0 9 * * 1-5 cd /path/to/repo && /path/to/python3 -m projects.alphahunter.automation.run_premarket --health-check-only >> projects/alphahunter/output/automation/cron_health.log 2>&1

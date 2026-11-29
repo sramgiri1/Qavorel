@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark_symbol": "MOCK_SPY",
+  "benchmark_name": "Mock Broad Market Proxy",
+  "price_file": "projects/alphahunter/backtesting/fixtures/mock_benchmark_price_history.json",
+  "notes": [
+    "Fixture benchmark data for deterministic Phase 10 tests."
+  ]
+}

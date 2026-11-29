@@ -1,0 +1,72 @@
+{
+  "backtest_limitations": [
+    "Backtest results are historical fixture-mode context and should not be treated as predictive."
+  ],
+  "bear_case_summary": "TEST has risk evidence that must be weighed against the positive setup.",
+  "citations": [
+    {
+      "backtest_result_id": null,
+      "citation_id": "citation_investigator_TEST",
+      "citation_type": "evidence",
+      "evidence_id": "evidence_TEST_risk_penalty_component",
+      "notes": [
+        "Deterministic Phase 7 citation."
+      ],
+      "quote_or_value": null,
+      "score_id": "score_TEST_alpha_score_v1_1_0_0",
+      "signal_id": null,
+      "source_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+      "source_reference": null
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "claim_investigator_TEST",
+      "claim_text": "TEST has risk evidence that must be weighed against the positive setup.",
+      "claim_type": "risk",
+      "confidence": 1.0,
+      "data_quality": {
+        "quality_status": "valid"
+      },
+      "evidence_ids": [
+        "evidence_TEST_risk_penalty_component"
+      ],
+      "notes": [],
+      "source_paths": [
+        "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json"
+      ],
+      "support_status": "supported",
+      "supported": true
+    }
+  ],
+  "confidence_concerns": [
+    "Confidence can decline if evidence becomes stale or incomplete."
+  ],
+  "dilution_or_leverage_concerns": [
+    "Review risk flags and debt-related quality signals."
+  ],
+  "generated_at": "2026-05-30T19:00:00Z",
+  "human_review_status": "required",
+  "memo_version": "1.0.0",
+  "missing_data_warnings": [
+    "No missing data recorded in the package."
+  ],
+  "quality_concerns": [
+    "Review profitability and balance-sheet related signals."
+  ],
+  "risk_evidence_summary": [
+    "Risk penalty was 0.0%, reducing the Alpha Score after positive component normalization.",
+    "price above 50dma was false, contributing to the Technical Momentum Score.",
+    "price above 200dma was false, contributing to the Technical Momentum Score.",
+    "percent return 1m was 0.0%, contributing to the Technical Momentum Score.",
+    "percent return 3m was 0.0%, contributing to the Technical Momentum Score.",
+    "percent return 6m was 0.0%, contributing to the Technical Momentum Score."
+  ],
+  "technical_weakness": [
+    "Review technical evidence for trend deterioration."
+  ],
+  "ticker": "TEST",
+  "valuation_concerns": [
+    "Review valuation reasonableness evidence and missing valuation inputs."
+  ]
+}

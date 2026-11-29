@@ -1,0 +1,2 @@
+"""Qavorel normalized data adapters."""
+

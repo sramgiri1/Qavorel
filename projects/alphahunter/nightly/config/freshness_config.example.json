@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "freshness_name": "alphahunter_m16b_data_freshness",
+  "enabled": true,
+  "local_only_mode": true,
+  "input_files": {
+    "latest_report_json": "projects/alphahunter/output/nightly/latest_report.json",
+    "latest_email_digest_html": "projects/alphahunter/output/automation/digests/latest_email_digest.html",
+    "latest_provider_validation_json": "projects/alphahunter/output/nightly/provider_logs/latest_provider_validation.json",
+    "latest_news_report_md": "projects/alphahunter/output/nightly/news/latest_news_report.md",
+    "latest_alerts_json": "projects/alphahunter/output/nightly/alerts/latest_alerts.json",
+    "latest_triage_summary_json": "projects/alphahunter/output/nightly/triage/latest_triage_summary.json",
+    "latest_outcome_summary_json": "projects/alphahunter/output/nightly/outcomes/latest_outcome_summary.json",
+    "latest_backtest_summary_json": "projects/alphahunter/output/nightly/backtests/latest_lightweight_backtest_summary.json",
+    "latest_directional_signals_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signals.json"
+  },
+  "output": {
+    "freshness_json": "projects/alphahunter/output/nightly/freshness/latest_freshness.json",
+    "freshness_md": "projects/alphahunter/output/nightly/freshness/latest_freshness.md",
+    "freshness_summary_json": "projects/alphahunter/output/nightly/freshness/latest_freshness_summary.json"
+  },
+  "thresholds": {
+    "price_max_age_hours": 24,
+    "provider_validation_max_age_hours": 24,
+    "news_max_age_hours": 48,
+    "fundamentals_max_age_hours": 168,
+    "reports_max_age_hours": 24
+  }
+}

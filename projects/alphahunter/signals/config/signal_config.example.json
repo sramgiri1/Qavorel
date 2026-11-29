@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "signal_run_name": "alphahunter_core_signals_v1",
+  "provider_name": "mock",
+  "universe_file": "projects/alphahunter/output/universe/latest_universe.json",
+  "calculation_version": "core_signals_v1.0.0",
+  "price_lookbacks": {
+    "short_ma_days": 50,
+    "long_ma_days": 200,
+    "relative_volume_days": 30,
+    "relative_volume_long_days": 90,
+    "week_52_days": 252
+  },
+  "fundamental_lookbacks": {
+    "quarterly_periods_required": 5,
+    "annual_periods_required": 3
+  },
+  "risk_thresholds": {
+    "high_debt_to_equity": 2.0,
+    "negative_fcf_margin": 0.0,
+    "declining_revenue_yoy": 0.0,
+    "share_dilution_warning_threshold": 0.1
+  },
+  "output": {
+    "write_json": true,
+    "write_markdown": true,
+    "write_audit": true
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "news_event_TEST_2026_05_12_product",
+  "schema_version": "1.0.0",
+  "created_at": "2026-05-30T14:14:00Z",
+  "updated_at": "2026-05-30T14:14:00Z",
+  "company_id": "company_TEST",
+  "ticker": "TEST",
+  "published_at": "2026-05-12T13:30:00Z",
+  "title": "Test Systems Announces Mock Platform Update",
+  "summary": "Synthetic news fixture describing a product update for schema validation.",
+  "url": "https://example.com/news/test-platform-update",
+  "publisher": "Example Financial News",
+  "author": "Avery Mock",
+  "event_type": "product",
+  "sentiment": {
+    "label": "neutral",
+    "score": 0.1,
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_news_2026_05_12",
+      "source_provider": "mock_provider",
+      "source_type": "news_article",
+      "retrieved_at": "2026-05-30T14:14:00Z",
+      "reliability_score": 0.84,
+      "notes": []
+    }
+  },
+  "related_symbols": [
+    "TEST"
+  ],
+  "source_provider": "mock_provider",
+  "source_reference": {
+    "schema_version": "1.0.0",
+    "source_id": "src_mock_test_news_2026_05_12",
+    "source_provider": "mock_provider",
+    "source_type": "news_article",
+    "source_url": "https://example.com/news/test-platform-update",
+    "document_id": "mock-news-TEST-2026-05-12",
+    "retrieved_at": "2026-05-30T14:14:00Z",
+    "published_at": "2026-05-12T13:30:00Z",
+    "title": "Test Systems Announces Mock Platform Update",
+    "author": "Avery Mock",
+    "reliability_score": 0.84,
+    "notes": [
+      "Synthetic news fixture."
+    ]
+  },
+  "fetched_at": "2026-05-30T14:14:00Z",
+  "confidence": 0.84,
+  "data_quality": {
+    "quality_status": "valid",
+    "completeness_score": 0.95,
+    "freshness_score": 0.9,
+    "consistency_score": 0.9,
+    "validation_errors": [],
+    "warnings": [],
+    "stale": false,
+    "missing_fields": [],
+    "provider_conflicts": [],
+    "last_validated_at": "2026-05-30T14:14:00Z"
+  },
+  "notes": [
+    "No investment recommendation is implied."
+  ]
+}

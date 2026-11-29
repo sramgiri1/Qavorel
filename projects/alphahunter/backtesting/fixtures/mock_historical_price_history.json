@@ -1,0 +1,46 @@
+{
+  "TEST": [
+    {"date": "2023-01-31", "close": 20.0, "adjusted_close": 20.0},
+    {"date": "2023-02-28", "close": 22.0, "adjusted_close": 22.0},
+    {"date": "2023-03-31", "close": 21.0, "adjusted_close": 21.0},
+    {"date": "2023-04-28", "close": 23.0, "adjusted_close": 23.0},
+    {"date": "2023-05-31", "close": 24.5, "adjusted_close": 24.5},
+    {"date": "2023-06-30", "close": 26.0, "adjusted_close": 26.0}
+  ],
+  "MOCKA": [
+    {"date": "2023-01-31", "close": 12.0, "adjusted_close": 12.0},
+    {"date": "2023-02-28", "close": 11.0, "adjusted_close": 11.0},
+    {"date": "2023-03-31", "close": 12.5, "adjusted_close": 12.5},
+    {"date": "2023-04-28", "close": 13.0, "adjusted_close": 13.0},
+    {"date": "2023-05-31", "close": 12.8, "adjusted_close": 12.8},
+    {"date": "2023-06-30", "close": 14.0, "adjusted_close": 14.0}
+  ],
+  "MOCKB": [
+    {"date": "2023-01-31", "close": 30.0, "adjusted_close": 30.0},
+    {"date": "2023-02-28", "close": 29.0, "adjusted_close": 29.0},
+    {"date": "2023-03-31", "close": 28.0, "adjusted_close": 28.0},
+    {"date": "2023-04-28", "close": 27.5, "adjusted_close": 27.5},
+    {"date": "2023-05-31", "close": 29.0, "adjusted_close": 29.0},
+    {"date": "2023-06-30", "close": 28.5, "adjusted_close": 28.5}
+  ],
+  "MOCKC": [
+    {"date": "2023-01-31", "close": 18.0, "adjusted_close": 18.0},
+    {"date": "2023-02-28", "close": 19.5, "adjusted_close": 19.5},
+    {"date": "2023-03-31", "close": 22.0, "adjusted_close": 22.0},
+    {"date": "2023-04-28", "close": 24.0, "adjusted_close": 24.0},
+    {"date": "2023-05-31", "close": 23.0, "adjusted_close": 23.0},
+    {"date": "2023-06-30", "close": 25.0, "adjusted_close": 25.0}
+  ],
+  "MOCKD": [
+    {"date": "2023-01-31", "close": 9.0, "adjusted_close": 9.0},
+    {"date": "2023-02-28", "close": 9.5, "adjusted_close": 9.5},
+    {"date": "2023-03-31", "close": 8.5, "adjusted_close": 8.5},
+    {"date": "2023-04-28", "close": 8.0, "adjusted_close": 8.0},
+    {"date": "2023-05-31", "close": 7.5, "adjusted_close": 7.5},
+    {"date": "2023-06-30", "close": 7.0, "adjusted_close": 7.0}
+  ],
+  "MOCKE": [
+    {"date": "2023-01-31", "close": 15.0, "adjusted_close": 15.0},
+    {"date": "2023-02-28", "close": 14.0, "adjusted_close": 14.0}
+  ]
+}

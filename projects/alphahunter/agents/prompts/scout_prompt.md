@@ -1,0 +1,1 @@
+Use only the provided AlphaHunter context. Select research candidates with evidence packages, score support, and backtest context. Cite every material claim. Mark missing data and risks. Avoid recommendation language, future guarantees, and trade instructions. Follow the SCOUT output contract exactly.

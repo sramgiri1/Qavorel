@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0.0",
+  "system_name": "qavorel_m23_emerging_leader_pre_breakout_engine",
+  "enabled": true,
+  "enabled_by_default_in_nightly": true,
+  "top_n": 5,
+  "mode": "local_outputs_cache_first",
+  "provider_calls_allowed_during_render": false,
+  "input_files": {
+    "core_watchlist_json": "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist.json",
+    "research_plans_json": "projects/alphahunter/output/nightly/research_plans/latest_research_plans.json",
+    "technical_signals_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_signals.json",
+    "directional_signals_json": "projects/alphahunter/output/nightly/directional_signals/latest_directional_signals.json",
+    "sector_watchlist_json": "projects/alphahunter/output/nightly/sector_watchlists/latest_sector_watchlists.json",
+    "catalysts_json": "projects/alphahunter/output/nightly/news/latest_catalysts.json",
+    "freshness_json": "projects/alphahunter/output/nightly/freshness/latest_freshness.json"
+  },
+  "output": {
+    "output_dir": "projects/alphahunter/output/nightly/emerging_leaders",
+    "latest_emerging_leaders_json": "projects/alphahunter/output/nightly/emerging_leaders/latest_emerging_leaders.json",
+    "latest_emerging_leaders_html": "projects/alphahunter/output/nightly/emerging_leaders/latest_emerging_leaders.html",
+    "latest_emerging_leaders_summary_json": "projects/alphahunter/output/nightly/emerging_leaders/latest_emerging_leaders_summary.json",
+    "emerging_leader_diagnostics_json": "projects/alphahunter/output/nightly/emerging_leaders/emerging_leader_diagnostics.json",
+    "emerging_leader_diagnostics_html": "projects/alphahunter/output/nightly/emerging_leaders/emerging_leader_diagnostics.html",
+    "emerging_quality_json": "projects/alphahunter/output/nightly/emerging_leaders/emerging_quality.json",
+    "emerging_quality_html": "projects/alphahunter/output/nightly/emerging_leaders/emerging_quality.html",
+    "history_dir": "projects/alphahunter/output/nightly/emerging_leaders/history"
+  },
+  "universe": {
+    "primary": "market",
+    "include_sp500": true,
+    "include_core50": true,
+    "include_existing_broad_universe": true,
+    "minimum_price": 3,
+    "minimum_market_cap": 500000000,
+    "minimum_average_dollar_volume_20d": 10000000,
+    "exclude_data_blocked": true,
+    "exclude_avoid": true,
+    "exclude_invalid_plan_geometry": true,
+    "exclude_stale_critical_price": true
+  },
+  "selection": {
+    "top_n": 5,
+    "candidate_pool_size": 100,
+    "expand_pool_until_complete_count": 5,
+    "max_candidate_pool_size": 300,
+    "require_complete_plan": true,
+    "auto_repair_missing_plan_levels": true,
+    "do_not_show_incomplete_full_cards": true,
+    "allow_fewer_than_5_only_if_unrepairable": true
+  },
+  "scoring_weights": {
+    "theme_strength": 18,
+    "relative_strength": 16,
+    "base_formation": 16,
+    "accumulation": 14,
+    "fundamental_acceleration": 14,
+    "technical_setup": 10,
+    "catalyst_context": 6,
+    "data_quality": 6
+  },
+  "pre_breakout_requirements": {
+    "max_distance_to_breakout_pct": 12,
+    "preferred_distance_to_breakout_pct": 8,
+    "minimum_base_days": 15,
+    "preferred_base_days": 30,
+    "volume_dry_up_or_accumulation_required": true,
+    "relative_strength_required": true,
+    "allow_relative_strength_benchmark_unavailable_with_penalty": true
+  },
+  "plan_requirements": {
+    "current_price_required": true,
+    "entry_zone_required": true,
+    "breakout_level_required": true,
+    "trigger_price_required": true,
+    "target_1_required": true,
+    "target_2_required": true,
+    "invalidation_required": true,
+    "reward_risk_required": true,
+    "time_horizon_required": true,
+    "activation_trigger_required": true,
+    "review_signals_required": true
+  },
+  "display": {
+    "include_in_email": true,
+    "include_in_interactive_report": true,
+    "attach_html_report": true,
+    "email_card_count": 5,
+    "html_reports_only": true
+  }
+}

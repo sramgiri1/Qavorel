@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "source_reference.schema.json",
+  "title": "AlphaHunter Source Reference",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "api",
+        "sec_filing",
+        "press_release",
+        "earnings_transcript",
+        "news_article",
+        "analyst_report",
+        "exchange_data",
+        "manual_upload",
+        "calculated",
+        "unknown"
+      ]
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "document_id": {
+      "type": "string"
+    },
+    "filing_accession_number": {
+      "type": "string"
+    },
+    "retrieved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "title": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "reliability_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "source_id",
+    "source_provider",
+    "source_type",
+    "retrieved_at",
+    "reliability_score",
+    "notes"
+  ]
+}

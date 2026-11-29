@@ -1,0 +1,198 @@
+{
+  "id": "daily_price_TEST_2026_05_29",
+  "schema_version": "1.0.0",
+  "created_at": "2026-05-30T14:07:00Z",
+  "updated_at": "2026-05-30T14:07:00Z",
+  "security_id": "security_TEST_common",
+  "ticker": "TEST",
+  "date": "2026-05-29",
+  "open": {
+    "date": "2026-05-29",
+    "currency": "USD",
+    "reported_value": 24.8,
+    "normalized_value": 24.8,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_price_2026_05_29",
+      "source_provider": "mock_provider",
+      "source_type": "exchange_data",
+      "source_url": "https://example.com/mock-provider/test-prices/2026-05-29",
+      "document_id": "mock-price-TEST-2026-05-29",
+      "retrieved_at": "2026-05-30T14:02:00Z",
+      "published_at": "2026-05-29T21:00:00Z",
+      "title": "Mock TEST Daily Price",
+      "reliability_score": 0.93,
+      "notes": [
+        "Synthetic OHLCV fixture."
+      ]
+    }
+  },
+  "high": {
+    "date": "2026-05-29",
+    "currency": "USD",
+    "reported_value": 25.4,
+    "normalized_value": 25.4,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_price_2026_05_29",
+      "source_provider": "mock_provider",
+      "source_type": "exchange_data",
+      "source_url": "https://example.com/mock-provider/test-prices/2026-05-29",
+      "document_id": "mock-price-TEST-2026-05-29",
+      "retrieved_at": "2026-05-30T14:02:00Z",
+      "published_at": "2026-05-29T21:00:00Z",
+      "title": "Mock TEST Daily Price",
+      "reliability_score": 0.93,
+      "notes": [
+        "Synthetic OHLCV fixture."
+      ]
+    }
+  },
+  "low": {
+    "date": "2026-05-29",
+    "currency": "USD",
+    "reported_value": 24.6,
+    "normalized_value": 24.6,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_price_2026_05_29",
+      "source_provider": "mock_provider",
+      "source_type": "exchange_data",
+      "source_url": "https://example.com/mock-provider/test-prices/2026-05-29",
+      "document_id": "mock-price-TEST-2026-05-29",
+      "retrieved_at": "2026-05-30T14:02:00Z",
+      "published_at": "2026-05-29T21:00:00Z",
+      "title": "Mock TEST Daily Price",
+      "reliability_score": 0.93,
+      "notes": [
+        "Synthetic OHLCV fixture."
+      ]
+    }
+  },
+  "close": {
+    "date": "2026-05-29",
+    "currency": "USD",
+    "reported_value": 25,
+    "normalized_value": 25,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_price_2026_05_29",
+      "source_provider": "mock_provider",
+      "source_type": "exchange_data",
+      "source_url": "https://example.com/mock-provider/test-prices/2026-05-29",
+      "document_id": "mock-price-TEST-2026-05-29",
+      "retrieved_at": "2026-05-30T14:02:00Z",
+      "published_at": "2026-05-29T21:00:00Z",
+      "title": "Mock TEST Daily Price",
+      "reliability_score": 0.93,
+      "notes": [
+        "Synthetic OHLCV fixture."
+      ]
+    }
+  },
+  "adjusted_close": {
+    "date": "2026-05-29",
+    "currency": "USD",
+    "reported_value": 25,
+    "normalized_value": 25,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_price_2026_05_29",
+      "source_provider": "mock_provider",
+      "source_type": "exchange_data",
+      "source_url": "https://example.com/mock-provider/test-prices/2026-05-29",
+      "document_id": "mock-price-TEST-2026-05-29",
+      "retrieved_at": "2026-05-30T14:02:00Z",
+      "published_at": "2026-05-29T21:00:00Z",
+      "title": "Mock TEST Daily Price",
+      "reliability_score": 0.93,
+      "notes": [
+        "Synthetic OHLCV fixture."
+      ]
+    }
+  },
+  "volume": {
+    "date": "2026-05-29",
+    "currency": "USD",
+    "reported_value": 1200000,
+    "normalized_value": 1200000,
+    "unit": "shares",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_price_2026_05_29",
+      "source_provider": "mock_provider",
+      "source_type": "exchange_data",
+      "source_url": "https://example.com/mock-provider/test-prices/2026-05-29",
+      "document_id": "mock-price-TEST-2026-05-29",
+      "retrieved_at": "2026-05-30T14:02:00Z",
+      "published_at": "2026-05-29T21:00:00Z",
+      "title": "Mock TEST Daily Price",
+      "reliability_score": 0.93,
+      "notes": [
+        "Synthetic OHLCV fixture."
+      ]
+    }
+  },
+  "dollar_volume": {
+    "date": "2026-05-29",
+    "currency": "USD",
+    "reported_value": 30000000,
+    "normalized_value": 30000000,
+    "unit": "USD",
+    "source_reference": {
+      "schema_version": "1.0.0",
+      "source_id": "src_mock_test_price_2026_05_29",
+      "source_provider": "mock_provider",
+      "source_type": "exchange_data",
+      "source_url": "https://example.com/mock-provider/test-prices/2026-05-29",
+      "document_id": "mock-price-TEST-2026-05-29",
+      "retrieved_at": "2026-05-30T14:02:00Z",
+      "published_at": "2026-05-29T21:00:00Z",
+      "title": "Mock TEST Daily Price",
+      "reliability_score": 0.93,
+      "notes": [
+        "Synthetic OHLCV fixture."
+      ]
+    }
+  },
+  "split_adjusted": true,
+  "dividend_adjusted": true,
+  "source_provider": "mock_provider",
+  "source_reference": {
+    "schema_version": "1.0.0",
+    "source_id": "src_mock_test_price_2026_05_29",
+    "source_provider": "mock_provider",
+    "source_type": "exchange_data",
+    "source_url": "https://example.com/mock-provider/test-prices/2026-05-29",
+    "document_id": "mock-price-TEST-2026-05-29",
+    "retrieved_at": "2026-05-30T14:02:00Z",
+    "published_at": "2026-05-29T21:00:00Z",
+    "title": "Mock TEST Daily Price",
+    "reliability_score": 0.93,
+    "notes": [
+      "Synthetic OHLCV fixture."
+    ]
+  },
+  "fetched_at": "2026-05-30T14:02:00Z",
+  "confidence": 0.93,
+  "data_quality": {
+    "quality_status": "valid",
+    "completeness_score": 1,
+    "freshness_score": 0.96,
+    "consistency_score": 0.96,
+    "validation_errors": [],
+    "warnings": [],
+    "stale": false,
+    "missing_fields": [],
+    "provider_conflicts": [],
+    "last_validated_at": "2026-05-30T14:07:00Z"
+  },
+  "notes": [
+    "Fixture price record; not fetched from a live exchange."
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "core_watchlist_system_name": "alphahunter_m19g_core_50_sp500_liquidity_watchlist",
+  "enabled": true,
+  "mode": "cache_first",
+  "provider_calls_allowed": false,
+  "watchlist_name": "Core 50 S&P 500 Liquidity Watchlist",
+  "target_count": 50,
+  "minimum_count": 40,
+  "maximum_count": 60,
+  "constituent_source": {
+    "primary": "local_cache",
+    "fmp_stable_endpoint": "https://financialmodelingprep.com/stable/sp500-constituent",
+    "refresh_frequency_days": 7,
+    "manual_refresh_required_by_default": true,
+    "allow_live_refresh": false,
+    "max_fmp_calls_for_constituents": 1
+  },
+  "input_files": {
+    "cached_sp500_constituents_json": "projects/alphahunter/output/nightly/core_watchlist/sp500_constituents_cache.json",
+    "previous_core_watchlist_json": "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist.json",
+    "provider_cache_dir": "projects/alphahunter/output/nightly/provider_cache",
+    "provider_field_sources_json": "projects/alphahunter/output/nightly/provider_logs/provider_field_sources.json",
+    "freshness_json": "projects/alphahunter/output/nightly/freshness/latest_freshness.json",
+    "technical_signals_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_signals.json",
+    "technical_indicators_json": "projects/alphahunter/output/nightly/technical_indicators/latest_technical_indicators.json"
+  },
+  "output": {
+    "core_watchlist_json": "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist.json",
+    "core_watchlist_csv": "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist.csv",
+    "core_watchlist_md": "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist.md",
+    "core_watchlist_summary_json": "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist_summary.json",
+    "core_watchlist_universe_txt": "projects/alphahunter/output/nightly/core_watchlist/core_50_universe.txt"
+  },
+  "eligibility": {
+    "must_be_sp500": true,
+    "minimum_price": 20,
+    "minimum_market_cap": 10000000000,
+    "minimum_price_history_days": 756,
+    "preferred_price_history_days": 1260,
+    "minimum_median_dollar_volume_63d": 250000000,
+    "minimum_median_dollar_volume_252d": 150000000,
+    "minimum_average_daily_volume_63d": 1500000,
+    "exclude_low_liquidity": true,
+    "exclude_data_blocked": true,
+    "exclude_stale_critical_data": true,
+    "exclude_severe_provider_conflict": true
+  },
+  "scoring_weights": {
+    "liquidity": 30,
+    "track_record": 25,
+    "quality": 20,
+    "technical_volume_action": 15,
+    "data_reliability": 10
+  },
+  "liquidity_scoring": {
+    "median_dollar_volume_63d_weight": 40,
+    "median_dollar_volume_252d_weight": 25,
+    "average_volume_63d_weight": 15,
+    "spread_proxy_weight": 10,
+    "volume_consistency_weight": 10
+  },
+  "track_record_scoring": {
+    "five_year_return_weight": 20,
+    "three_year_return_weight": 15,
+    "one_year_return_weight": 10,
+    "max_drawdown_weight": 20,
+    "volatility_adjusted_return_weight": 15,
+    "years_of_history_weight": 10,
+    "sp500_tenure_weight": 10
+  },
+  "quality_scoring": {
+    "positive_free_cash_flow_weight": 25,
+    "positive_earnings_weight": 20,
+    "revenue_growth_weight": 15,
+    "margin_stability_weight": 15,
+    "debt_control_weight": 15,
+    "data_completeness_weight": 10
+  },
+  "technical_volume_action": {
+    "relative_volume_20d_weight": 30,
+    "obv_trend_weight": 25,
+    "cmf_positive_weight": 20,
+    "volume_confirmation_weight": 15,
+    "no_extreme_volume_spike_penalty_weight": 10
+  },
+  "sector_balancing": {
+    "enabled": true,
+    "min_per_sector": 2,
+    "max_per_sector": 8,
+    "allow_sector_overflow_for_top_scores": true,
+    "sector_groups": [
+      "Information Technology",
+      "Health Care",
+      "Financials",
+      "Consumer Discretionary",
+      "Communication Services",
+      "Industrials",
+      "Consumer Staples",
+      "Energy",
+      "Utilities",
+      "Real Estate",
+      "Materials"
+    ]
+  },
+  "turnover_control": {
+    "enabled": true,
+    "max_additions_per_rebuild": 10,
+    "max_removals_per_rebuild": 10,
+    "minimum_hold_days": 30,
+    "remove_only_if_rank_below": 75,
+    "retain_existing_bonus": 5,
+    "manual_review_before_removal": true
+  },
+  "nightly_analysis": {
+    "run_directional_signals": true,
+    "run_technical_indicators": true,
+    "run_research_plans": true,
+    "run_news_catalysts": false,
+    "run_technical_performance": true,
+    "provider_mode": "cache-first",
+    "max_fmp_calls": 25
+  },
+  "display": {
+    "include_in_email_digest": true,
+    "include_in_interactive_report": true,
+    "include_in_nightly_report": true,
+    "email_top_count": 10,
+    "interactive_show_all": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "required_environment_variables": [
+    "QAVOREL_EMAIL_TO",
+    "QAVOREL_EMAIL_FROM",
+    "QAVOREL_SMTP_HOST",
+    "QAVOREL_SMTP_PORT",
+    "QAVOREL_SMTP_USERNAME",
+    "QAVOREL_SMTP_PASSWORD"
+  ],
+  "example_values": {
+    "QAVOREL_EMAIL_TO": "your_email@example.com",
+    "QAVOREL_EMAIL_FROM": "scanner@example.com",
+    "QAVOREL_SMTP_HOST": "smtp.gmail.com",
+    "QAVOREL_SMTP_PORT": "587",
+    "QAVOREL_SMTP_USERNAME": "scanner@example.com",
+    "QAVOREL_SMTP_PASSWORD": "use_app_password_or_secret_manager"
+  },
+  "legacy_compatibility": "ALPHAHUNTER_* email variables still work when QAVOREL_* variables are not set."
+}

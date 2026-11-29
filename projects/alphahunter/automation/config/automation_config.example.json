@@ -1,0 +1,71 @@
+{
+  "automation_name": "qavorel_market_brief_automation",
+  "timezone": "America/New_York",
+  "market": "US",
+  "market_open_time": "09:30",
+  "run_minutes_before_open": 60,
+  "skip_weekends": true,
+  "skip_market_holidays": true,
+  "holiday_calendar_file": "projects/alphahunter/automation/config/market_holidays.example.json",
+  "scanner_command": "python3 -m projects.alphahunter.nightly.run",
+  "smart_nightly_config_file": "projects/alphahunter/nightly/config/smart_nightly_config.example.json",
+  "scanner_timeout_seconds": 1800,
+  "provider_runtime": {
+    "default_provider_mode": "cache-first"
+  },
+  "runtime": {
+    "max_runtime_minutes": 12,
+    "on_timeout": "fallback_to_latest_outputs"
+  },
+  "child_watchdog": {
+    "enabled": true,
+    "heartbeat_stale_seconds": 90,
+    "kill_after_stale_seconds": 240
+  },
+  "progress": {
+    "enabled": true,
+    "interval_seconds": 15
+  },
+  "fallback_email": {
+    "enabled": true,
+    "use_latest_digest_on_scanner_failure": true,
+    "mark_subject_as_stale": true,
+    "include_failure_summary": true
+  },
+  "nightly_output_dir": "projects/alphahunter/output/nightly",
+  "automation_output_dir": "projects/alphahunter/output/automation",
+  "email": {
+    "enabled": true,
+    "dry_run": false,
+    "send_on_success": true,
+    "send_on_failure": true,
+    "subject_prefix": "Qavorel",
+    "recipient_env": "ALPHAHUNTER_EMAIL_TO",
+    "sender_env": "ALPHAHUNTER_EMAIL_FROM",
+    "smtp_host_env": "ALPHAHUNTER_SMTP_HOST",
+    "smtp_port_env": "ALPHAHUNTER_SMTP_PORT",
+    "smtp_username_env": "ALPHAHUNTER_SMTP_USERNAME",
+    "smtp_password_env": "ALPHAHUNTER_SMTP_PASSWORD",
+    "use_tls": true
+  },
+  "email_digest": {
+    "enabled": true,
+    "config_file": "projects/alphahunter/automation/config/email_digest_config.example.json",
+    "use_html_digest": true,
+    "plain_text_fallback": true
+  },
+  "ops_monitoring": {
+    "enabled": true,
+    "config_file": "projects/alphahunter/ops/config/ops_config.example.json",
+    "use_lock_file": true,
+    "write_health_report": true,
+    "send_failure_email": true
+  },
+  "report": {
+    "attach_markdown": true,
+    "attach_json": true,
+    "include_top_n_in_body": 10,
+    "include_risk_flags": true,
+    "include_missing_data_summary": true
+  }
+}

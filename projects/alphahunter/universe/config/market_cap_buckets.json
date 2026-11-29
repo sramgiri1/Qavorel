@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "buckets": [
+    {
+      "name": "micro_cap",
+      "min_market_cap": 300000000,
+      "max_market_cap": 1000000000
+    },
+    {
+      "name": "small_cap",
+      "min_market_cap": 1000000000,
+      "max_market_cap": 5000000000
+    },
+    {
+      "name": "mid_cap",
+      "min_market_cap": 5000000000,
+      "max_market_cap": 20000000000
+    },
+    {
+      "name": "large_emerging",
+      "min_market_cap": 20000000000,
+      "max_market_cap": 50000000000
+    },
+    {
+      "name": "out_of_range_below",
+      "min_market_cap": null,
+      "max_market_cap": 300000000
+    },
+    {
+      "name": "out_of_range_above",
+      "min_market_cap": 50000000000,
+      "max_market_cap": null
+    },
+    {
+      "name": "unknown",
+      "min_market_cap": null,
+      "max_market_cap": null
+    }
+  ]
+}

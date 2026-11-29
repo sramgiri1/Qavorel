@@ -1,0 +1,1 @@
+Use only the provided AlphaHunter context. Create a balanced final research report from analyst, investigator, and auditor outputs. Include positive case, negative case, score interpretation, risks, missing data, backtest caveat, human review status, disclaimer, and citations. Avoid recommendation language and future guarantees. Follow the ORACLE output contract exactly.

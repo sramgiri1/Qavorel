@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "broker_name": "etrade",
+  "enabled": false,
+  "environment": "sandbox",
+  "mode": "disabled",
+  "native_client": true,
+  "external_wrapper_dependency_allowed": false,
+  "allow_read_only": false,
+  "allow_sandbox_preview": false,
+  "allow_sandbox_place": false,
+  "allow_production_preview": false,
+  "allow_live_place": false,
+  "allow_market_orders": false,
+  "allow_options": false,
+  "allow_short_selling": false,
+  "require_manual_confirmation": true,
+  "kill_switch_enabled": true,
+  "urls": {
+    "sandbox_base_url": "https://apisb.etrade.com",
+    "production_base_url": "https://api.etrade.com",
+    "authorization_url": "https://us.etrade.com/e/t/etws/authorize"
+  },
+  "oauth": {
+    "version": "1.0a",
+    "signature_method": "HMAC-SHA1",
+    "request_token_path": "/oauth/request_token",
+    "access_token_path": "/oauth/access_token",
+    "renew_token_path": "/oauth/renew_access_token",
+    "revoke_token_path": "/oauth/revoke_access_token",
+    "callback": "oob",
+    "do_not_log_tokens": true,
+    "do_not_log_secrets": true
+  },
+  "token_storage": {
+    "method": "local_secure_file",
+    "path": "projects/alphahunter/output/broker/etrade/auth/etrade_tokens.secure.json",
+    "production_path": "projects/alphahunter/output/broker/etrade/auth/production_tokens.secure.json",
+    "redact_in_reports": true
+  },
+  "order_defaults": {
+    "security_type": "EQ",
+    "order_action": "BUY",
+    "price_type": "LIMIT",
+    "market_session": "REGULAR",
+    "order_term": "GOOD_FOR_DAY",
+    "routing_destination": "AUTO"
+  },
+  "limits": {
+    "max_single_order_notional": 500,
+    "max_daily_order_notional": 1000,
+    "max_new_positions_per_day": 1,
+    "max_open_alphahunter_positions": 5,
+    "max_symbol_position_notional": 1000,
+    "max_sector_exposure_increase": 0.15
+  },
+  "same_day_exit": {
+    "allowed": false,
+    "emergency_exit_allowed": true,
+    "manual_confirmation_required": true,
+    "allowed_emergency_reasons": [
+      "duplicate_order",
+      "wrong_symbol",
+      "position_limit_breach",
+      "severe_invalidation_breach",
+      "data_error_after_entry",
+      "manual_emergency_override"
+    ]
+  },
+  "trade_quality_gate": {
+    "allowed_universe": "sp500_top_picks",
+    "require_complete_research_plan": true,
+    "minimum_setup_quality_score": 80,
+    "allowed_signals": ["STRONG_BUY", "BUY"],
+    "allow_watch_only_if_exceptional": true,
+    "watch_exceptional_min_setup_quality": 90,
+    "require_atr_realistic": true,
+    "allowed_volume_confirmation": ["Positive", "Strong"],
+    "allowed_relative_strength": ["Outperforming", "Leader"],
+    "allow_relative_strength_unavailable": false,
+    "minimum_reward_risk_from_current": 1.5,
+    "require_fresh_price": true,
+    "block_event_risk_within_days": 3,
+    "exclude_data_blocked": true,
+    "exclude_avoid": true,
+    "exclude_invalid_plan_geometry": true,
+    "exclude_stale_critical_data": true
+  }
+}

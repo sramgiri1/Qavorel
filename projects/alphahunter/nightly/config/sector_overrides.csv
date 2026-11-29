@@ -1,0 +1,26 @@
+ticker,sector_group,notes
+HEI,Defense / Aerospace,HEICO aerospace/defense exposure
+BWA,Industrial Infrastructure,auto supplier/electrification
+CLS,AI / Datacenter,datacenter/electronics manufacturing exposure
+NTAP,AI / Datacenter,data storage infrastructure
+OKTA,Cybersecurity,identity security
+FSLR,Energy / Grid,solar infrastructure
+SMCI,AI / Datacenter,server/datacenter infrastructure
+SEDG,Energy / Grid,solar/grid electronics
+LSCC,Semiconductors,semiconductor
+SLAB,Semiconductors,semiconductor
+MDB,Fintech / Software,database software
+DOCN,Fintech / Software,cloud infrastructure software
+SANM,Industrial Infrastructure,electronics manufacturing and industrial supply-chain exposure
+UCTT,Semiconductor Equipment,semiconductor equipment supplier
+DIOD,Semiconductors,discrete and analog semiconductor
+JBL,AI / Datacenter,datacenter/electronics manufacturing exposure
+GH,Healthcare Tech,precision oncology diagnostics
+STRL,Industrial Infrastructure,infrastructure construction and services
+S,Cybersecurity,endpoint and cloud security
+CLOV,Healthcare Tech,healthcare technology and insurance platform
+MTSI,Semiconductors,RF and analog semiconductor
+GNRC,Energy / Grid,power generation and grid resilience
+NVMI,Semiconductor Equipment,semiconductor metrology equipment
+TXT,Defense / Aerospace,aerospace and defense exposure
+MKSI,Semiconductor Equipment,semiconductor process equipment supplier

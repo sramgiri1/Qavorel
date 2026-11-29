@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "news_system_name": "alphahunter_m14_news_catalyst_lite",
+  "enabled": true,
+  "provider_priority": ["fmp", "finnhub"],
+  "fallback_behavior": {
+    "continue_if_news_unavailable": true,
+    "do_not_penalize_missing_news_heavily": true,
+    "mark_news_unavailable": true
+  },
+  "input_files": {
+    "latest_report_json": "projects/alphahunter/output/nightly/latest_report.json",
+    "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
+    "top_25_json": "projects/alphahunter/output/nightly/top_25.json",
+    "review_queue_json": "projects/alphahunter/output/nightly/triage/review_queue.json",
+    "alerts_json": "projects/alphahunter/output/nightly/alerts/latest_alerts.json",
+    "provider_config_file": "projects/alphahunter/nightly/config/provider_config.example.json"
+  },
+  "output": {
+    "news_dir": "projects/alphahunter/output/nightly/news",
+    "latest_news_json": "projects/alphahunter/output/nightly/news/latest_news.json",
+    "latest_catalysts_json": "projects/alphahunter/output/nightly/news/latest_catalysts.json",
+    "latest_news_summary_json": "projects/alphahunter/output/nightly/news/latest_news_summary.json",
+    "latest_news_report_md": "projects/alphahunter/output/nightly/news/latest_news_report.md"
+  },
+  "windows": {
+    "recent_news_days": 7,
+    "extended_news_days": 30,
+    "earnings_news_days": 14,
+    "analyst_event_days": 14
+  },
+  "limits": {
+    "max_tickers": 50,
+    "max_news_per_ticker": 15,
+    "max_catalysts_per_ticker": 5,
+    "max_email_catalysts": 8
+  },
+  "classification": {
+    "use_deterministic_keywords": true,
+    "use_llm": false,
+    "require_source_url": false,
+    "minimum_relevance_score": 0.35,
+    "minimum_materiality_score": 0.40
+  },
+  "scoring": {
+    "max_catalyst_score": 10,
+    "positive_catalyst_max": 6,
+    "risk_catalyst_penalty_max": 6,
+    "freshness_bonus_max": 2,
+    "volume_confirmation_bonus": 2,
+    "breakout_confirmation_bonus": 2,
+    "manual_review_bonus": 1
+  },
+  "integration": {
+    "feed_brain_v2": true,
+    "feed_alerts": true,
+    "feed_triage": true,
+    "include_in_nightly_report": true,
+    "include_in_html_digest": true
+  }
+}

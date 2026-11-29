@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "universe_name": "alphahunter_m9_expanded_universe",
+  "enabled": true,
+  "mode": "local_files_with_provider_enrichment",
+  "input_files": {
+    "base_seed_csv": "projects/alphahunter/nightly/config/universe_seed.csv",
+    "expanded_seed_csv": "projects/alphahunter/nightly/config/expanded_universe_seed.csv",
+    "manual_include_csv": "projects/alphahunter/nightly/config/manual_include.csv",
+    "manual_exclude_csv": "projects/alphahunter/nightly/config/manual_exclude.csv",
+    "persistent_exclusions_csv": "projects/alphahunter/nightly/config/persistent_exclusions.csv",
+    "universe_rules_json": "projects/alphahunter/nightly/config/universe_rules.json",
+    "sector_targets_json": "projects/alphahunter/nightly/config/sector_targets.example.json",
+    "provider_summary_json": "projects/alphahunter/output/nightly/provider_logs/latest_provider_summary.json",
+    "calibration_universe_suggestions_json": "projects/alphahunter/output/nightly/calibration/universe_cleanup_suggestions.json",
+    "run_log_json": "projects/alphahunter/output/nightly/run_log.json"
+  },
+  "output": {
+    "universe_dir": "projects/alphahunter/output/nightly/universe",
+    "final_universe_csv": "projects/alphahunter/output/nightly/universe/final_universe.csv",
+    "final_compat_universe_csv": "projects/alphahunter/output/nightly/universe/final_universe_compat.csv",
+    "final_universe_json": "projects/alphahunter/output/nightly/universe/final_universe.json",
+    "eligible_universe_csv": "projects/alphahunter/output/nightly/universe/eligible_universe.csv",
+    "excluded_universe_json": "projects/alphahunter/output/nightly/universe/excluded_universe.json",
+    "universe_summary_json": "projects/alphahunter/output/nightly/universe/universe_summary.json",
+    "universe_report_md": "projects/alphahunter/output/nightly/universe/universe_report.md",
+    "enriched_candidates_json": "projects/alphahunter/output/nightly/universe/enriched_candidates.json"
+  },
+  "filters": {
+    "min_price": 3,
+    "min_market_cap": 300000000,
+    "max_market_cap": 50000000000,
+    "min_avg_dollar_volume_30d": 5000000,
+    "min_price_history_days": 120,
+    "allow_missing_market_cap": true,
+    "allow_missing_fundamentals": true,
+    "allow_missing_sector": true,
+    "allow_adr": true,
+    "allow_otc": false,
+    "allow_etf": false,
+    "allow_fund": false,
+    "allow_preferred": false,
+    "allow_warrant": false,
+    "allow_unit": false,
+    "allow_spac": false,
+    "allow_penny_like": false
+  },
+  "enrichment": {
+    "enabled": true,
+    "use_provider_router": true,
+    "max_symbols_to_enrich": 1000,
+    "continue_on_ticker_error": true,
+    "write_enrichment_cache": true
+  },
+  "cleanup": {
+    "remove_duplicates": true,
+    "normalize_symbols": true,
+    "use_manual_exclude": true,
+    "use_persistent_exclusions": true,
+    "use_calibration_suggestions": true,
+    "auto_exclude_repeated_fetch_failures": true,
+    "repeated_failure_threshold": 3,
+    "auto_exclude_low_liquidity": false,
+    "auto_exclude_low_data_quality": false,
+    "suggest_only_for_quality_exclusions": true
+  },
+  "sector_coverage": {
+    "enabled": true,
+    "warn_if_sector_above_percentage": 0.35,
+    "warn_if_sector_below_percentage": 0.02,
+    "do_not_force_sector_caps": true
+  },
+  "integration": {
+    "use_final_universe_for_scanner": true,
+    "fallback_to_universe_seed_if_build_fails": true,
+    "run_universe_build_before_scanner": false
+  }
+}

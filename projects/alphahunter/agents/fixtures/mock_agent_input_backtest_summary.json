@@ -1,0 +1,307 @@
+{
+  "backtest_name": "alpha_score_v1_mock_backtest",
+  "benchmark_symbol": "MOCK_SPY",
+  "best_strategy_by_cagr": "low_risk_alpha",
+  "best_strategy_by_sharpe": "low_risk_alpha",
+  "bias_warning_summary": [
+    {
+      "affected_dates": [
+        "2023-01-31",
+        "2023-02-28",
+        "2023-03-31",
+        "2023-04-28",
+        "2023-05-31",
+        "2023-06-30"
+      ],
+      "affected_tickers": [
+        "MOCKA",
+        "MOCKB",
+        "MOCKC",
+        "MOCKD",
+        "MOCKE",
+        "TEST"
+      ],
+      "check_name": "concentration_risk",
+      "message": "Some holdings exceed configured max position weight.",
+      "recommended_action": "Reduce position weight caps or increase holding count.",
+      "severity": "medium",
+      "status": "warning"
+    },
+    {
+      "affected_dates": [
+        "2023-01-31",
+        "2023-02-28",
+        "2023-03-31",
+        "2023-04-28",
+        "2023-05-31",
+        "2023-06-30"
+      ],
+      "affected_tickers": [
+        "MOCKA",
+        "MOCKB",
+        "MOCKC",
+        "MOCKD",
+        "MOCKE",
+        "TEST"
+      ],
+      "check_name": "concentration_risk",
+      "message": "Some holdings exceed configured max position weight.",
+      "recommended_action": "Reduce position weight caps or increase holding count.",
+      "severity": "medium",
+      "status": "warning"
+    },
+    {
+      "affected_dates": [
+        "2023-01-31",
+        "2023-02-28",
+        "2023-03-31",
+        "2023-04-28",
+        "2023-05-31",
+        "2023-06-30"
+      ],
+      "affected_tickers": [
+        "MOCKA",
+        "MOCKB",
+        "MOCKC",
+        "MOCKD",
+        "MOCKE",
+        "TEST"
+      ],
+      "check_name": "concentration_risk",
+      "message": "Some holdings exceed configured max position weight.",
+      "recommended_action": "Reduce position weight caps or increase holding count.",
+      "severity": "medium",
+      "status": "warning"
+    },
+    {
+      "affected_dates": [
+        "2023-01-31",
+        "2023-02-28",
+        "2023-03-31",
+        "2023-04-28",
+        "2023-05-31",
+        "2023-06-30"
+      ],
+      "affected_tickers": [
+        "MOCKA",
+        "MOCKB",
+        "MOCKC",
+        "MOCKD",
+        "MOCKE",
+        "TEST"
+      ],
+      "check_name": "concentration_risk",
+      "message": "Some holdings exceed configured max position weight.",
+      "recommended_action": "Reduce position weight caps or increase holding count.",
+      "severity": "medium",
+      "status": "warning"
+    },
+    {
+      "affected_dates": [
+        "2023-01-31",
+        "2023-02-28",
+        "2023-03-31",
+        "2023-04-28",
+        "2023-05-31",
+        "2023-06-30"
+      ],
+      "affected_tickers": [
+        "MOCKA",
+        "MOCKB",
+        "MOCKC",
+        "MOCKE",
+        "TEST"
+      ],
+      "check_name": "concentration_risk",
+      "message": "Some holdings exceed configured max position weight.",
+      "recommended_action": "Reduce position weight caps or increase holding count.",
+      "severity": "medium",
+      "status": "warning"
+    },
+    {
+      "affected_dates": [
+        "2023-01-31",
+        "2023-02-28",
+        "2023-03-31",
+        "2023-04-28",
+        "2023-05-31",
+        "2023-06-30"
+      ],
+      "affected_tickers": [
+        "MOCKA",
+        "MOCKB",
+        "MOCKC",
+        "MOCKE",
+        "TEST"
+      ],
+      "check_name": "concentration_risk",
+      "message": "Some holdings exceed configured max position weight.",
+      "recommended_action": "Reduce position weight caps or increase holding count.",
+      "severity": "medium",
+      "status": "warning"
+    },
+    {
+      "affected_dates": [
+        "2023-01-31",
+        "2023-02-28",
+        "2023-03-31",
+        "2023-04-28",
+        "2023-05-31",
+        "2023-06-30"
+      ],
+      "affected_tickers": [
+        "MOCKA",
+        "MOCKC",
+        "MOCKE",
+        "TEST"
+      ],
+      "check_name": "concentration_risk",
+      "message": "Some holdings exceed configured max position weight.",
+      "recommended_action": "Reduce position weight caps or increase holding count.",
+      "severity": "medium",
+      "status": "warning"
+    },
+    {
+      "affected_dates": [
+        "2023-05-31"
+      ],
+      "affected_tickers": [
+        "MOCKA",
+        "MOCKB",
+        "MOCKC",
+        "MOCKD",
+        "TEST"
+      ],
+      "check_name": "stale_score_data",
+      "message": "Some score inputs are older than the current rebalance month.",
+      "recommended_action": "Refresh score snapshots or document stale-data tolerance up to 21 days.",
+      "severity": "low",
+      "status": "warning"
+    },
+    {
+      "affected_dates": [
+        "2023-06-30"
+      ],
+      "affected_tickers": [
+        "MOCKA",
+        "MOCKB",
+        "MOCKC",
+        "MOCKD",
+        "TEST"
+      ],
+      "check_name": "stale_score_data",
+      "message": "Some score inputs are older than the current rebalance month.",
+      "recommended_action": "Refresh score snapshots or document stale-data tolerance up to 21 days.",
+      "severity": "low",
+      "status": "warning"
+    },
+    {
+      "affected_dates": [
+        "2025-12-31"
+      ],
+      "affected_tickers": [
+        "MOCKA",
+        "MOCKB",
+        "MOCKC",
+        "MOCKD",
+        "MOCKE",
+        "TEST"
+      ],
+      "check_name": "missing_delisted_symbols",
+      "message": "Selected tickers have price histories ending before the test end date.",
+      "recommended_action": "Add terminal prices or explicit delisting handling.",
+      "severity": "medium",
+      "status": "warning"
+    },
+    {
+      "affected_dates": [
+        "2023-01-31",
+        "2023-02-28",
+        "2023-03-31",
+        "2023-04-28",
+        "2023-05-31",
+        "2023-06-30"
+      ],
+      "affected_tickers": [
+        "MOCKE"
+      ],
+      "check_name": "incomplete_price_history",
+      "message": "Selected tickers lack price data for one or more rebalance dates.",
+      "recommended_action": "Use explicit missing-price handling.",
+      "severity": "medium",
+      "status": "warning"
+    }
+  ],
+  "end_date": "2025-12-31",
+  "errors": [],
+  "generated_at": "2026-05-30T18:00:00Z",
+  "lowest_drawdown_strategy": "low_risk_alpha",
+  "performance_summary": {
+    "component_leader": {
+      "cagr": 0.1515058938544398,
+      "final_value": 105922.15387507451,
+      "max_drawdown": 0.0,
+      "total_return": 0.059645608923436066
+    },
+    "low_risk_alpha": {
+      "cagr": 0.20110500855671565,
+      "final_value": 107729.43396829974,
+      "max_drawdown": 0.0,
+      "total_return": 0.0781572967833426
+    },
+    "score_threshold": {
+      "cagr": 0.1421501934560936,
+      "final_value": 105546.7459267069,
+      "max_drawdown": -0.0004268026361990973,
+      "total_return": 0.05610143695967573
+    },
+    "top_acceleration_score": {
+      "cagr": 0.1121431215881934,
+      "final_value": 104336.2998474085,
+      "max_drawdown": -2.670080438060829e-05,
+      "total_return": 0.0446171658433967
+    },
+    "top_alpha_score": {
+      "cagr": 0.1121431215881934,
+      "final_value": 104336.2998474085,
+      "max_drawdown": -2.670080438060829e-05,
+      "total_return": 0.0446171658433967
+    },
+    "top_growth_score": {
+      "cagr": 0.1121431215881934,
+      "final_value": 104336.2998474085,
+      "max_drawdown": -2.670080438060829e-05,
+      "total_return": 0.0446171658433967
+    },
+    "top_momentum_score": {
+      "cagr": 0.1121431215881934,
+      "final_value": 104336.2998474085,
+      "max_drawdown": -2.670080438060829e-05,
+      "total_return": 0.0446171658433967
+    }
+  },
+  "start_date": "2023-01-01",
+  "strategies_run": [
+    "top_alpha_score",
+    "top_growth_score",
+    "top_acceleration_score",
+    "top_momentum_score",
+    "low_risk_alpha",
+    "score_threshold",
+    "component_leader"
+  ],
+  "validation_status": "passed",
+  "warnings": [
+    "Some holdings exceed configured max position weight.",
+    "Some holdings exceed configured max position weight.",
+    "Some holdings exceed configured max position weight.",
+    "Some holdings exceed configured max position weight.",
+    "Some holdings exceed configured max position weight.",
+    "Some holdings exceed configured max position weight.",
+    "Some holdings exceed configured max position weight.",
+    "Some score inputs are older than the current rebalance month.",
+    "Some score inputs are older than the current rebalance month.",
+    "Selected tickers have price histories ending before the test end date.",
+    "Selected tickers lack price data for one or more rebalance dates."
+  ]
+}

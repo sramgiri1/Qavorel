@@ -1,0 +1,31 @@
+[
+  {
+    "symbol": "TEST",
+    "institutionName": "Example Capital Management",
+    "institutionId": "mock-institution-001",
+    "reportDate": "2026-03-31",
+    "filingDate": "2026-05-15",
+    "sharesHeld": 1250000,
+    "marketValue": 30000000,
+    "percentageOfSharesOutstanding": 0.025,
+    "changeInShares": 150000,
+    "changePercentage": 0.1364,
+    "sourceForm": "13F-HR",
+    "currency": "USD",
+    "confidence": 0.9,
+    "fetched_at": "2026-05-30T14:16:00Z",
+    "source": {
+      "source_id": "mock_13f_TEST_2026_Q1",
+      "source_type": "sec_filing",
+      "document_id": "mock-13f-TEST-2026-Q1",
+      "filing_accession_number": "0000000000-26-000001",
+      "retrieved_at": "2026-05-30T14:16:00Z",
+      "published_at": "2026-05-15T12:00:00Z",
+      "title": "Mock Example Capital 13F",
+      "reliability_score": 0.9,
+      "notes": [
+        "Mock fixture data for provider contract testing."
+      ]
+    }
+  }
+]

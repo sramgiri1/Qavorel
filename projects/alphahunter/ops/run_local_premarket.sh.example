@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd /path/to/repo
+
+set -a
+source .env
+set +a
+
+python3 -m projects.alphahunter.automation.run_premarket

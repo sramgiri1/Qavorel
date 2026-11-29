@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "human_review_status_enum": [
+    "not_required",
+    "required",
+    "approved",
+    "rejected",
+    "needs_revision"
+  ],
+  "default_oracle_report_status": "required",
+  "required_when": {
+    "oracle_report_generated": true,
+    "alpha_score_above": 85,
+    "confidence_below": 0.65,
+    "evidence_audit_status_not_passed": true,
+    "high_or_critical_backtest_bias_warning": true,
+    "auditor_finds_unsupported_claims": true,
+    "missing_critical_data_exists": true,
+    "near_recommendation_language": true,
+    "risk_penalty_worse_than": -15,
+    "stale_data_flag": true
+  }
+}

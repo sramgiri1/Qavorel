@@ -1,0 +1,69 @@
+{
+  "candidates": [
+    {
+      "alpha_score": 71.57894736842105,
+      "backtest_context": {
+        "summary_path": "projects/alphahunter/output/backtests/latest_backtest_summary.json",
+        "validation_status": "passed"
+      },
+      "company_id": "company_TEST",
+      "company_name": "TEST research candidate",
+      "confidence": 1.0,
+      "evidence_package_id": "evidence_package_TEST_1_0_0",
+      "evidence_package_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+      "human_review_required": true,
+      "main_negative_signals": [
+        "Risk penalty was 0.0%, reducing the Alpha Score after positive component normalization.",
+        "price above 50dma was false, contributing to the Technical Momentum Score.",
+        "price above 200dma was false, contributing to the Technical Momentum Score."
+      ],
+      "main_positive_signals": [
+        "revenue growth yoy was 32.3%, contributing to the Growth Score.",
+        "revenue growth acceleration 3q was 19.8%, contributing to the Acceleration Score.",
+        "Industry Tailwind Score contributed 7.00 of 10.00 points using deterministic sector and industry rules."
+      ],
+      "missing_data_summary": [],
+      "risk_penalty": 0.0,
+      "selection_reason": "TEST met the configured score, confidence, evidence, and backtest-context filters.",
+      "ticker": "TEST"
+    }
+  ],
+  "citations": [
+    {
+      "backtest_result_id": null,
+      "citation_id": "citation_scout_TEST",
+      "citation_type": "evidence",
+      "evidence_id": "evidence_TEST_growth_revenue_growth_yoy",
+      "notes": [
+        "Deterministic Phase 7 citation."
+      ],
+      "quote_or_value": 71.57894736842105,
+      "score_id": null,
+      "signal_id": null,
+      "source_path": "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json",
+      "source_reference": null
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "claim_scout_TEST",
+      "claim_text": "TEST met the configured score, confidence, evidence, and backtest-context filters.",
+      "claim_type": "candidate_selection",
+      "confidence": 1.0,
+      "data_quality": {
+        "quality_status": "valid"
+      },
+      "evidence_ids": [
+        "evidence_TEST_growth_revenue_growth_yoy"
+      ],
+      "notes": [],
+      "source_paths": [
+        "/Users/sucheth/Documents/New project/projects/alphahunter/output/evidence/packages/TEST_evidence.json"
+      ],
+      "support_status": "supported",
+      "supported": true
+    }
+  ],
+  "generated_at": "2026-05-30T19:00:00Z",
+  "warnings": []
+}

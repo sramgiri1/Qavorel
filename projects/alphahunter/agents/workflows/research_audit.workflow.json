@@ -1,0 +1,11 @@
+{
+  "workflow_name": "research_audit",
+  "schema_version": "1.0.0",
+  "steps": [
+    "load existing reports",
+    "run claim checker",
+    "run citation checker",
+    "run safety checker",
+    "update audit status"
+  ]
+}

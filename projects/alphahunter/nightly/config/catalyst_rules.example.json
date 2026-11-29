@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "categories": [
+    {
+      "category_name": "product_launch",
+      "positive_or_negative_or_neutral": "positive",
+      "keyword_patterns": ["launch", "launches", "introduced", "unveils", "releases", "new product", "platform", "solution", "upgrade", "next generation"],
+      "materiality_default": 0.45,
+      "risk_flag": false,
+      "manual_review_required": false
+    },
+    {
+      "category_name": "partnership",
+      "positive_or_negative_or_neutral": "positive",
+      "keyword_patterns": ["partnership", "partners with", "collaboration", "alliance", "strategic relationship", "integration with"],
+      "materiality_default": 0.45,
+      "risk_flag": false,
+      "manual_review_required": false
+    },
+    {
+      "category_name": "customer_win_contract",
+      "positive_or_negative_or_neutral": "positive",
+      "keyword_patterns": ["contract", "customer", "selected by", "awarded", "win", "deployment", "purchase order", "agreement", "multi-year deal"],
+      "materiality_default": 0.65,
+      "risk_flag": false,
+      "manual_review_required": false
+    },
+    {
+      "category_name": "guidance_positive",
+      "positive_or_negative_or_neutral": "positive",
+      "keyword_patterns": ["raises guidance", "raises outlook", "increases forecast", "above expectations", "strong demand", "record backlog", "accelerates demand"],
+      "materiality_default": 0.75,
+      "risk_flag": false,
+      "manual_review_required": true
+    },
+    {
+      "category_name": "guidance_negative",
+      "positive_or_negative_or_neutral": "negative",
+      "keyword_patterns": ["lowers guidance", "cuts outlook", "withdraws guidance", "weak demand", "demand softness", "inventory correction", "pricing pressure"],
+      "materiality_default": 0.80,
+      "risk_flag": true,
+      "manual_review_required": true
+    },
+    {
+      "category_name": "analyst_positive",
+      "positive_or_negative_or_neutral": "positive",
+      "keyword_patterns": ["upgrade", "price target raised", "outperform rating", "overweight rating", "positive analyst action"],
+      "materiality_default": 0.45,
+      "risk_flag": false,
+      "manual_review_required": false
+    },
+    {
+      "category_name": "analyst_negative",
+      "positive_or_negative_or_neutral": "negative",
+      "keyword_patterns": ["downgrade", "price target cut", "underperform", "neutral downgrade", "negative analyst action"],
+      "materiality_default": 0.50,
+      "risk_flag": true,
+      "manual_review_required": true
+    },
+    {
+      "category_name": "earnings_positive",
+      "positive_or_negative_or_neutral": "positive",
+      "keyword_patterns": ["beats estimates", "revenue beat", "eps beat", "earnings beat", "better than expected", "margin expansion"],
+      "materiality_default": 0.65,
+      "risk_flag": false,
+      "manual_review_required": false
+    },
+    {
+      "category_name": "earnings_negative",
+      "positive_or_negative_or_neutral": "negative",
+      "keyword_patterns": ["misses estimates", "revenue miss", "eps miss", "earnings miss", "worse than expected", "margin pressure"],
+      "materiality_default": 0.70,
+      "risk_flag": true,
+      "manual_review_required": true
+    },
+    {
+      "category_name": "financing_dilution_risk",
+      "positive_or_negative_or_neutral": "negative",
+      "keyword_patterns": ["offering", "share offering", "secondary offering", "convertible notes", "debt offering", "dilution", "at-the-market", "atm program"],
+      "materiality_default": 0.70,
+      "risk_flag": true,
+      "manual_review_required": true
+    },
+    {
+      "category_name": "legal_regulatory_risk",
+      "positive_or_negative_or_neutral": "negative",
+      "keyword_patterns": ["lawsuit", "investigation", "subpoena", "sec investigation", "doj", "regulatory probe", "antitrust", "fine", "penalty"],
+      "materiality_default": 0.75,
+      "risk_flag": true,
+      "manual_review_required": true
+    },
+    {
+      "category_name": "management_change",
+      "positive_or_negative_or_neutral": "neutral",
+      "keyword_patterns": ["ceo resigns", "cfo resigns", "appoints ceo", "appoints cfo", "management change", "leadership transition"],
+      "materiality_default": 0.55,
+      "risk_flag": false,
+      "manual_review_required": true
+    },
+    {
+      "category_name": "mna",
+      "positive_or_negative_or_neutral": "neutral",
+      "keyword_patterns": ["acquisition", "acquires", "merger", "strategic acquisition", "takeover", "divestiture"],
+      "materiality_default": 0.65,
+      "risk_flag": false,
+      "manual_review_required": true
+    },
+    {
+      "category_name": "ai_datacenter",
+      "positive_or_negative_or_neutral": "positive",
+      "keyword_patterns": ["ai", "artificial intelligence", "data center", "datacenter", "hyperscaler", "gpu", "accelerated computing", "networking", "optical", "cooling", "power infrastructure"],
+      "materiality_default": 0.55,
+      "risk_flag": false,
+      "manual_review_required": false
+    },
+    {
+      "category_name": "cybersecurity",
+      "positive_or_negative_or_neutral": "neutral",
+      "keyword_patterns": ["cybersecurity", "breach", "ransomware", "endpoint security", "cloud security", "identity security", "zero trust"],
+      "materiality_default": 0.55,
+      "risk_flag": false,
+      "manual_review_required": true
+    },
+    {
+      "category_name": "healthcare_regulatory",
+      "positive_or_negative_or_neutral": "neutral",
+      "keyword_patterns": ["fda", "clinical trial", "phase 1", "phase 2", "phase 3", "approval", "clearance", "trial results", "drug application"],
+      "materiality_default": 0.70,
+      "risk_flag": false,
+      "manual_review_required": true
+    },
+    {
+      "category_name": "defense_contract",
+      "positive_or_negative_or_neutral": "positive",
+      "keyword_patterns": ["defense contract", "department of defense", "dod", "government contract", "military", "aerospace", "unmanned", "drone"],
+      "materiality_default": 0.60,
+      "risk_flag": false,
+      "manual_review_required": false
+    }
+  ]
+}
