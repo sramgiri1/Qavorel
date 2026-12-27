@@ -21,6 +21,14 @@ python3 -m pip install -e ".[dev]"
 python3 scripts/run_full_pytest.py
 ```
 
+Command Center browser tests need the optional UI extras:
+
+```sh
+python3 -m pip install -e ".[dev,ui]"
+python3 -m playwright install chromium
+python3 -m pytest projects/alphahunter/dashboard/tests/ui -q
+```
+
 Existing workflow documentation is under `projects/alphahunter/docs/` and the
 individual package README files.
 

@@ -109,7 +109,7 @@ function researchRow(c){
   const companyName = c.company_name || c.company || (c.ticker ? 'Company unavailable' : '--');
   return {
     ticker: c.ticker || '--',
-    companySector: `${companyName}\\n${c.sector || 'Unknown Sector'}`,
+    companySector: `${companyName}\n${c.sector || 'Unknown Sector'}`,
     companyName,
     sector: c.sector || 'Unknown Sector',
     trendView: c.trend_view || c.trendView || 'Unknown',
@@ -780,6 +780,7 @@ SCREENS.live = () => {
         <div style="display:flex;flex-direction:column;gap:9px;">
           <button class="btn" data-action-type="live_canary_dry_run"><span class="ico" data-ico="bolt"></span> Run Live Canary Dry Run</button>
           <button class="btn" data-action-type="run_profile_doctor"><span class="ico" data-ico="check"></span> Run Live Readiness Check</button>
+          <button class="btn" id="liveProdPreviewBtn"><span class="ico" data-ico="eye"></span> Run Production Preview</button>
           <button class="btn" data-screen-link="reports"><span class="ico" data-ico="doc"></span> Open Reports</button>
           <div style="height:1px;background:var(--border);margin:6px 0;"></div>
           <button class="btn disabled locked" data-locked><span class="ico" data-ico="lock"></span> Place Live Canary</button>
@@ -1142,7 +1143,7 @@ SCREENS.earnings = () => {
 
   <div class="card earnings-controls"><div class="card-body">
     <div class="earnings-control-grid">
-      <label>Date <input id="earningsDate" type="date" value="${escapeHtml(String(selectedDate).match(/^\\d{4}-\\d{2}-\\d{2}$/) ? selectedDate : '')}" data-relative-date="${escapeHtml(selectedDate)}"></label>
+      <label>Date <input id="earningsDate" type="date" value="${escapeHtml(/^\d{4}-\d{2}-\d{2}$/.test(String(selectedDate)) ? selectedDate : '')}" data-relative-date="${escapeHtml(selectedDate)}"></label>
       <label>Session <select id="earningsSession"><option value="all">All</option><option value="premarket">Premarket</option><option value="afterhours">Afterhours</option><option value="unknown">Unknown</option></select></label>
       <label>Risk mode <select id="earningsRisk"><option value="conservative">Conservative</option><option value="normal">Normal</option><option value="aggressive">Aggressive</option></select></label>
       <label>Source <select id="earningsSource"><option value="nasdaq">Nasdaq</option><option value="fmp">FMP</option><option value="local-cache">Local cache</option><option value="auto">Auto</option></select></label>
@@ -1509,7 +1510,7 @@ function exportResearchCsv(){
   const rows = filteredResearchRows();
   const headers = ['Ticker','Company','Sector','Trend View','Research Action','Execution Readiness','Price / Entry','R/R','Market / Sector','News','Freshness','Why Selected','Next Step'];
   const body = rows.map(row => [row.ticker,row.companyName,row.sector,row.trendView,row.researchAction,row.executionReadiness,row.priceEntry,row.rrDisplay,row.marketSector,row.newsLabel,row.freshnessLabel,row.source,row.nextStep]);
-  const csv = [headers, ...body].map(cols => cols.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\\n');
+  const csv = [headers, ...body].map(cols => cols.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1600,6 +1601,10 @@ function wireScreen(name){
 
   if(name==='providers'){
     wireBrokerConnections();
+  }
+
+  if(name==='live'){
+    document.getElementById('liveProdPreviewBtn')?.addEventListener('click', ()=>openModal('prodPreview'));
   }
 }
 
@@ -1949,3 +1954,5 @@ document.addEventListener('DOMContentLoaded', init);
 window.SCREENS = SCREENS;
 window.DATA = DATA;
 window.route = route;
+window.openModal = openModal;
+window.closeModal = closeModal;

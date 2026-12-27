@@ -60,6 +60,19 @@ The viewer binds to `127.0.0.1` and serves `projects/alphahunter/output`.
 Responses include a strict Content-Security-Policy. AG Grid is vendored locally
 under `dashboard/ui/static/vendor/ag-grid/`.
 
+## Headless UI tests
+
+```bash
+python3 -m pip install -e ".[dev,ui]"
+python3 -m playwright install chromium
+python3 -m pytest projects/alphahunter/dashboard/tests/ui -q
+```
+
+The suite boots the local Command Center server in monitor and action-server
+modes, then drives Home, Research, Earnings, Sandbox, broker/OAuth, grids, and
+confirmation dialogs in headless Chromium. If Playwright or Chromium is not
+installed, these tests skip so `python3 scripts/run_full_pytest.py` still passes.
+
 ## Static Mockup
 
 ```bash
