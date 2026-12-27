@@ -27,6 +27,8 @@ from projects.alphahunter.broker.etrade.etrade_token_store import load_token
 from projects.alphahunter.broker.etrade.etrade_types import ETradeOrderTicket
 from projects.alphahunter.branding.brand import PRODUCT_BRAND, brand_metadata
 
+from .order_fill_poller import poll_order_fill
+from .position_reconciliation import positions_for_sell_source, reconcile_with_broker
 from .sandbox_paper_ledger import append_order_rows, compute_positions, new_qavorel_order_id, write_positions_outputs
 
 OUT = Path("projects/alphahunter/output/trading/sandbox_paper")
@@ -55,7 +57,55 @@ def run_sandbox_paper_sell(
     cfg = automation_config or load_config(DEFAULT_CONFIG_PATH)
     requested = _tickers(tickers)
     write_audit_event("sandbox_sell_requested", environment="sandbox", status="requested", details={"tickers": requested, "source": source})
-    positions = {item["ticker"]: item for item in compute_positions()}
+    account_id_key = None
+    try:
+        account_id_key = resolve_account_id_key(environment="sandbox", required=False)
+    except Exception:
+        account_id_key = None
+    if client is not None and not account_id_key:
+        account_id_key = "unresolved"
+    try:
+        resolved, source_meta = positions_for_sell_source(source, client=client, account_id_key=account_id_key)
+    except Exception as exc:
+        return {
+            "status": "blocked",
+            "errors": [str(exc)],
+            "placed_count": 0,
+            "preview_succeeded_count": 0,
+            "failed_count": 0,
+            "orders": [],
+            "rejected": [{"ticker": ticker, "reason": str(exc)} for ticker in requested],
+            "sell_source": source,
+        }
+    if client is not None and account_id_key:
+        recon = reconcile_with_broker(client, str(account_id_key))
+        if not recon.get("matched") and str(source) == "reconciled":
+            return {
+                "status": "blocked",
+                "errors": ["Ledger and broker positions do not reconcile."],
+                "placed_count": 0,
+                "preview_succeeded_count": 0,
+                "failed_count": 0,
+                "orders": [],
+                "rejected": [{"ticker": ticker, "reason": "reconciliation_mismatch"} for ticker in requested],
+                "reconciliation": recon,
+                "sell_source": source,
+            }
+        if not recon.get("matched") and str(source) in {"local-ledger", "local_ledger"}:
+            # Local ledger remains selectable, but a live mismatch still blocks additional sells.
+            if recon.get("status") == "mismatch":
+                return {
+                    "status": "blocked",
+                    "errors": ["Sandbox ledger and broker positions do not reconcile."],
+                    "placed_count": 0,
+                    "preview_succeeded_count": 0,
+                    "failed_count": 0,
+                    "orders": [],
+                    "rejected": [{"ticker": ticker, "reason": "reconciliation_mismatch"} for ticker in requested],
+                    "reconciliation": recon,
+                    "sell_source": source,
+                }
+    positions = {item["ticker"]: item for item in resolved}
     orders: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
     for ticker in requested:
@@ -217,6 +267,11 @@ def _preview_and_maybe_sell(
         row["place_status"] = "succeeded"
         row["place_response"] = redact(placed)
         row["order_id"] = extract_order_id(placed)
+        fill = poll_order_fill(active, account_id_key, str(row.get("order_id") or ""), requested_quantity=quantity, sleep_seconds=0)
+        row["fill_status"] = fill.get("fill_status")
+        row["filled_quantity"] = fill.get("filled_quantity")
+        row["average_fill_price"] = fill.get("average_fill_price")
+        row["broker_status"] = fill.get("broker_status")
         write_audit_event("sandbox_sell_place_succeeded", environment="sandbox", status="succeeded", details={"ticker": ticker, "quantity": quantity, "limit_price": limit_price, "qavorel_order_id": qavorel_order_id, "sandbox_order_id": row.get("order_id")})
         if cancel_after_place:
             cancelled = cancel_order(active, account_id_key, str(row.get("order_id") or ""), config=config)
@@ -352,14 +407,15 @@ def _sell_limit_price(position: dict[str, Any], *, limit_source: str, manual_lim
         return round(float(manual_limit_price), 2), "manual", warnings
     ticker = str(position.get("ticker") or "").upper().strip()
     if source in {"current-price", "bid", "last"} and refresh_quote:
-        quote = _fetch_yfinance_sell_quote(ticker)
+        quote = _fetch_etrade_sell_quote(ticker)
         if quote:
             if source == "bid" and quote.get("bid"):
-                return round(float(quote["bid"]), 2), "fresh_quote_bid_yfinance", warnings
+                return round(float(quote["bid"]), 2), "fresh_quote_bid_etrade", warnings
             if source in {"current-price", "last"} and quote.get("last_price"):
-                return round(float(quote["last_price"]), 2), "fresh_quote_last_yfinance", warnings
+                return round(float(quote["last_price"]), 2), "fresh_quote_last_etrade", warnings
             if quote.get("last_price"):
-                return round(float(quote["last_price"]), 2), "fresh_quote_last_yfinance", warnings
+                return round(float(quote["last_price"]), 2), "fresh_quote_last_etrade", warnings
+        warnings.append("Delayed yfinance quotes are refused for order pricing.")
     fallback = position.get("last_buy_price") or position.get("average_buy_price")
     if fallback is None:
         raise BrokerOrderError("No quote or local buy price available for sell limit.")
@@ -367,28 +423,41 @@ def _sell_limit_price(position: dict[str, Any], *, limit_source: str, manual_lim
     return round(float(fallback), 2), "last_buy_price_fallback", warnings
 
 
-def _fetch_yfinance_sell_quote(ticker: str) -> dict[str, float] | None:
+def _fetch_etrade_sell_quote(ticker: str) -> dict[str, float] | None:
     if not ticker:
         return None
     try:
-        import yfinance as yf  # type: ignore
-    except Exception:
-        return None
-    try:
-        info = yf.Ticker(ticker).fast_info
-        last_price = _number(getattr(info, "last_price", None))
-        if last_price is None:
+        from projects.alphahunter.providers.etrade_market_data_provider import ETradeMarketDataProvider
+        from .quote_freshness import classify_quote_freshness
+
+        payload = ETradeMarketDataProvider({"etrade_market_data": {"enabled": True, "environment": "production"}}).fetch_quotes([ticker], provider_mode="live")
+        snapshots = payload.get("snapshots") or []
+        if not snapshots:
             return None
-        quote = {"last_price": last_price}
-        bid = _number(getattr(info, "bid", None))
-        ask = _number(getattr(info, "ask", None))
-        if bid is not None:
-            quote["bid"] = bid
-        if ask is not None:
-            quote["ask"] = ask
-        return quote
+        quote = snapshots[0]
+        if str(quote.get("realtime_status") or "") != "realtime":
+            return None
+        freshness = classify_quote_freshness(
+            quote_timestamp=quote.get("quote_timestamp"),
+            fetched_at=quote.get("fetched_at"),
+            realtime_status=quote.get("realtime_status"),
+            provider=quote.get("provider") or "etrade",
+        )
+        if freshness.get("quote_is_stale"):
+            return None
+        result = {"last_price": quote.get("last_price")}
+        if quote.get("bid") is not None:
+            result["bid"] = quote.get("bid")
+        if quote.get("ask") is not None:
+            result["ask"] = quote.get("ask")
+        return result
     except Exception:
         return None
+
+
+def _fetch_yfinance_sell_quote(ticker: str) -> dict[str, float] | None:
+    """Deprecated for order pricing. Delayed yfinance quotes are refused."""
+    return None
 
 
 def _sell_etrade_config(*, confirm_sell: bool) -> dict[str, Any]:

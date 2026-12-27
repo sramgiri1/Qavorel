@@ -12,6 +12,8 @@ def check_trade_risk_limits(
     new_positions_today: int = 0,
     daily_notional_used: float = 0.0,
     open_position_count: int = 0,
+    symbol_position_notional: float = 0.0,
+    sector_exposure_increase: float = 0.0,
 ) -> TradeRiskLimitResult:
     limits = config.get("limits", {})
     failed: list[str] = []
@@ -23,5 +25,20 @@ def check_trade_risk_limits(
         failed.append("max_new_positions_per_day")
     if open_position_count >= int(limits.get("max_open_alphahunter_positions", 5)):
         failed.append("max_open_alphahunter_positions")
-    return TradeRiskLimitResult(passed=not failed, failed=failed, details={"ticket": ticket.to_dict()})
+    if symbol_position_notional + ticket.notional > float(limits.get("max_symbol_position_notional", 1000)):
+        failed.append("max_symbol_position_notional")
+    if sector_exposure_increase > float(limits.get("max_sector_exposure_increase", 0.15)):
+        failed.append("max_sector_exposure_increase")
+    return TradeRiskLimitResult(
+        passed=not failed,
+        failed=failed,
+        details={
+            "ticket": ticket.to_dict(),
+            "new_positions_today": new_positions_today,
+            "daily_notional_used": daily_notional_used,
+            "open_position_count": open_position_count,
+            "symbol_position_notional": symbol_position_notional,
+            "sector_exposure_increase": sector_exposure_increase,
+        },
+    )
 

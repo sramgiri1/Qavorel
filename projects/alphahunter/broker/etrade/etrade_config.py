@@ -65,6 +65,9 @@ DEFAULT_ETRADE_CONFIG: dict[str, Any] = {
         "max_open_alphahunter_positions": 5,
         "max_symbol_position_notional": 1000,
         "max_sector_exposure_increase": 0.15,
+        "max_daily_loss_notional": 200,
+        "max_drawdown_pct": 0.10,
+        "max_quote_age_seconds": 30,
     },
     "same_day_exit": {
         "allowed": False,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date, datetime
 from typing import Any
 
 from .trade_config import DEFAULT_TRADE_CONFIG
@@ -31,7 +32,8 @@ def candidate_from_top_pick(record: dict[str, Any]) -> TradeCandidate:
         ideal_entry_low=_float(record.get("ideal_entry_low")) or _entry_zone_bounds(record.get("entry_zone"))[0],
         ideal_entry_high=_float(record.get("ideal_entry_high")) or _entry_zone_bounds(record.get("entry_zone"))[1],
         invalidation_level=_float(record.get("invalidation_level") or record.get("invalidation")),
-        event_risk_label=str(record.get("event_risk_label") or ""),
+        event_risk_label=str(record.get("event_risk_label") or record.get("event_risk") or ""),
+        earnings_date=str(record.get("earnings_date") or record.get("next_earnings_date") or record.get("report_date") or "") or None,
         stale_critical_data=bool(record.get("stale_critical_data") or record.get("critical_price_stale")),
         source_record=record,
     )
@@ -83,7 +85,25 @@ def evaluate_trade_candidate(
         check(buying_power >= item.current_price, "buying_power_sufficient_for_minimum_ticket")
     if "earnings within" in item.event_risk_label.lower():
         failed.append("blocked_event_risk")
+    block_days = int(gate.get("block_event_risk_within_days", 3) or 0)
+    days_until = _days_until(item.earnings_date)
+    if block_days > 0 and days_until is not None and 0 <= days_until <= block_days:
+        failed.append("blocked_event_risk_within_days")
     return TradeEligibilityResult(eligible=not failed, passed=passed, failed=failed, warnings=warnings, candidate=item.to_dict())
+
+
+def _days_until(value: str | None) -> int | None:
+    if not value:
+        return None
+    text = str(value).strip()[:10]
+    try:
+        target = date.fromisoformat(text)
+    except ValueError:
+        try:
+            target = datetime.fromisoformat(str(value).replace("Z", "+00:00")).date()
+        except ValueError:
+            return None
+    return (target - date.today()).days
 
 
 def _float(value: Any) -> float | None:

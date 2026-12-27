@@ -150,7 +150,7 @@ class SandboxPaperTradeTicket:
     sentiment_evidence_available: bool = False
     fresh_sentiment_data_available: bool = False
     fill_status: str = "previewed"
-    fill_assumption: str = "Sandbox orders are assumed filled locally for paper-performance tracking. E*TRADE sandbox responses may be canned."
+    fill_assumption: str = "Sandbox paper P/L is simulated. Positions use broker fill status when available."
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -383,8 +383,17 @@ def sandbox_ticket_blockers(candidate: dict[str, Any], *, source_section: str) -
         freshness = str(candidate.get("quote_freshness_status") or "").lower()
         if validation_status != "passed":
             blockers.append(f"quote_validation_{validation_status or 'missing'}")
-        if freshness == "stale":
+        if freshness in {"stale", "unknown"}:
             blockers.append("stale_quote")
+        age = _number(candidate.get("quote_age_seconds"))
+        max_age = _number(candidate.get("max_quote_age_seconds")) or 30
+        if age is None:
+            blockers.append("quote_timestamp_missing")
+        elif age > float(max_age):
+            blockers.append("stale_quote")
+        provider = str(candidate.get("quote_provider") or candidate.get("final_quote_provider") or "").lower()
+        if provider == "yfinance" or realtime_status == "delayed":
+            blockers.append("delayed_quote_not_allowed_for_order_pricing")
         if bool(candidate.get("require_realtime_quotes")) and realtime_status != "realtime":
             blockers.append(f"quote_not_realtime_{realtime_status or 'unknown'}")
         if str(candidate.get("quote_provider") or "").lower() == "etrade" and realtime_status == "sandbox_sample":

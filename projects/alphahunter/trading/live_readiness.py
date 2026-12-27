@@ -12,7 +12,11 @@ from typing import Any
 from projects.alphahunter.automation.smart_profiles.profile_preflight import run_profile_doctor, run_profile_preflight
 from projects.alphahunter.broker.broker_audit import write_audit_event
 from projects.alphahunter.broker.broker_redaction import redact
+from projects.alphahunter.broker.etrade.etrade_config import load_etrade_config
 from projects.alphahunter.branding.brand import PRODUCT_BRAND
+from projects.alphahunter.trading.live_trade_guard import guard_status
+from projects.alphahunter.trading.risk_halt import runtime_kill_switch_tripped
+from projects.alphahunter.trading.sandbox_learning_report import build_portfolio_learning_report
 
 OUT = Path("projects/alphahunter/output/trading/live_readiness")
 PROMOTION_JSON = OUT / "latest_live_promotion_check.json"
@@ -41,12 +45,13 @@ def run_live_readiness_check(*, run_doctor: bool = True) -> dict[str, Any]:
         blockers.extend(str(item) for item in preflight.get("errors", []))
     for item in doctor.get("warnings", []) if isinstance(doctor, dict) else []:
         warnings.append(str(item))
+    lock = live_lock_status()
     checklist = {
         "broker": {
             "production_oauth_active": preflight.get("production_token_status", {}).get("present") and not preflight.get("production_token_status", {}).get("expired_after_midnight"),
             "production_account_id_key_present": preflight.get("production_account_id_key_status", {}).get("present") is True,
-            "production_place_disabled": True,
-            "live_trading_locked": True,
+            "production_place_disabled": lock["production_place_disabled"],
+            "live_trading_locked": lock["live_trading_locked"],
         },
         "data": {
             "quote_provider_healthy": "E*TRADE quote provider checked during prod-preview-1 and scanner flows",
@@ -57,12 +62,12 @@ def run_live_readiness_check(*, run_doctor: bool = True) -> dict[str, Any]:
             "source_confidence_display_required": True,
         },
         "execution_safety": {
-            "live_trading_locked": True,
+            "live_trading_locked": lock["live_trading_locked"],
             "market_orders_blocked": True,
             "options_blocked": True,
             "short_selling_blocked": True,
             "preview_before_place_enforced": True,
-            "kill_switch_enabled": True,
+            "kill_switch_enabled": lock["kill_switch_enabled"],
             "audit_log_enabled": True,
             "post_preview_report_enabled": True,
         },
@@ -76,12 +81,18 @@ def run_live_readiness_check(*, run_doctor: bool = True) -> dict[str, Any]:
         blockers.append("Production OAuth is not active.")
     if not checklist["broker"]["production_account_id_key_present"]:
         blockers.append("Production accountIdKey is missing.")
+    if not lock["live_trading_locked"] or not lock["production_place_disabled"]:
+        blockers.append("Live place is enabled or unlocked.")
+    if _sandbox_pnl_relies_on_assumed_fills():
+        blockers.append("Sandbox P/L still relies on assumed fills and cannot support live promotion.")
     payload = {
         "generated_at": _now(),
         "status": "completed",
         "profile": "live-readiness-check",
         "ready_for_live_canary": not blockers,
-        "live_profiles_remain_locked": True,
+        "live_profiles_remain_locked": lock["live_trading_locked"],
+        "production_place_disabled": lock["production_place_disabled"],
+        "live_trading_locked": lock["live_trading_locked"],
         "checklist": checklist,
         "blockers": _dedupe(blockers),
         "warnings": _dedupe(warnings),
@@ -106,6 +117,7 @@ def run_live_promotion_check() -> dict[str, Any]:
             "sandbox_order_email_exists": _exists("projects/alphahunter/output/trading/sandbox_paper/latest_sandbox_paper_email.html"),
             "sandbox_sell_report_exists": _exists("projects/alphahunter/output/trading/sandbox_paper/latest_sandbox_paper_sell.json"),
             "sandbox_no_live_place_proof": True,
+            "sandbox_pnl_simulated_only": not _sandbox_pnl_relies_on_assumed_fills(),
         },
         "production_preview": {
             "production_setup_report_exists": _exists("projects/alphahunter/output/broker/etrade/setup/latest_production_setup.json"),
@@ -124,12 +136,12 @@ def run_live_promotion_check() -> dict[str, Any]:
             "ready_now_recalculation_expected": True,
         },
         "safety": {
-            "live_trading_locked": True,
+            "live_trading_locked": live_lock_status()["live_trading_locked"],
             "market_orders_blocked": True,
             "options_blocked": True,
             "short_selling_blocked": True,
             "preview_before_place_enforced": True,
-            "production_place_disabled": True,
+            "production_place_disabled": live_lock_status()["production_place_disabled"],
             "audit_log_exists": _exists("projects/alphahunter/output/trading/audit/trade_audit_events.jsonl"),
             "kill_switch_config_exists": True,
             "future_manual_confirmation_required": True,
@@ -152,7 +164,8 @@ def run_live_promotion_check() -> dict[str, Any]:
         "evidence": evidence,
         "blockers": blockers,
         "warnings": warnings,
-        "live_trading_locked": True,
+        "live_trading_locked": live_lock_status()["live_trading_locked"],
+        "production_place_disabled": live_lock_status()["production_place_disabled"],
         "production_place_called": False,
         "live_order_placed": False,
         "notice": "Even if this result reaches ready_for_m27b_implementation, live trading remains locked in M27A.",
@@ -221,6 +234,32 @@ def _no_place_passed() -> bool:
     return data.get("status") == "passed"
 
 
+def live_lock_status(config: dict[str, Any] | None = None) -> dict[str, Any]:
+    cfg = config or load_etrade_config()
+    status = guard_status()
+    production_place_disabled = not bool(cfg.get("allow_live_place"))
+    live_place_reachable = bool(status.get("live_place_reachable"))
+    live_trading_locked = (not live_place_reachable) and production_place_disabled
+    return {
+        "production_place_disabled": production_place_disabled,
+        "live_trading_locked": live_trading_locked,
+        "live_place_reachable": live_place_reachable,
+        "kill_switch_enabled": bool(cfg.get("kill_switch_enabled", True) or runtime_kill_switch_tripped()),
+        "environment": cfg.get("environment"),
+        "allow_live_place": bool(cfg.get("allow_live_place")),
+    }
+
+
+def _sandbox_pnl_relies_on_assumed_fills() -> bool:
+    try:
+        report = build_portfolio_learning_report(refresh_quotes=False)
+    except Exception:
+        return False
+    assumptions = report.get("fill_assumptions") if isinstance(report.get("fill_assumptions"), dict) else {}
+    status = str(assumptions.get("status") or "").lower()
+    return status in {"assumed_filled", "assumed"} or bool(assumptions.get("live_promotion_eligible"))
+
+
 def _promotion_blockers(evidence: dict[str, Any]) -> list[str]:
     blockers: list[str] = []
     preview = evidence["production_preview"]
@@ -233,6 +272,8 @@ def _promotion_blockers(evidence: dict[str, Any]) -> list[str]:
         blockers.append("No-place enforcement proof is missing or failed.")
     if not safety["live_trading_locked"]:
         blockers.append("Live trading is not locked.")
+    if not evidence.get("sandbox", {}).get("sandbox_pnl_simulated_only", True):
+        blockers.append("Sandbox P/L still relies on assumed fills and cannot support live promotion.")
     return blockers
 
 

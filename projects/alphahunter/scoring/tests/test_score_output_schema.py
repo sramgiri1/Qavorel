@@ -22,7 +22,9 @@ class ScoreOutputSchemaTests(unittest.TestCase):
             self.assertEqual([], validate_record(score, "score.schema.json"))
 
     def test_score_outputs_include_required_fields(self):
-        result = calculate_scores(generated_at=GENERATED_AT)
+        with tempfile.TemporaryDirectory() as tempdir:
+            config_path = make_temp_config(tempdir)
+            result = calculate_scores(config_path, output_dir=Path(tempdir) / "scores", generated_at=GENERATED_AT)
         score = result.scores[0]
         self.assertGreater(len(score["raw_signal_values"]), 0)
         self.assertGreater(len(score["formulas_used"]), 0)

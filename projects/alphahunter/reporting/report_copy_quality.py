@@ -426,7 +426,7 @@ def run_report_copy_quality(
             warnings.extend(f"email packaging quality: {item}" for item in packaging_quality.get("warnings", []))
     else:
         packaging_quality = {"status": "skipped", "warnings": [], "errors": []}
-    readability_quality = run_email_readability_quality(output_dir=output_path, write_outputs=True)
+    readability_quality = run_email_readability_quality(email_html=email_html, output_dir=output_path, write_outputs=True)
     if readability_quality.get("status") == "failed":
         errors.extend(f"email readability quality: {item}" for item in readability_quality.get("errors", []))
     elif readability_quality.get("warnings"):

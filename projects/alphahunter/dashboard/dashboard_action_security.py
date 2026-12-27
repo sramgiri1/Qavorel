@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import os
 import re
 import secrets
 from datetime import datetime, timezone
@@ -49,6 +50,10 @@ def write_persisted_action_token(token: str) -> str:
         + "\n",
         encoding="utf-8",
     )
+    try:
+        os.chmod(DASHBOARD_ACTION_SESSION_JSON, 0o600)
+    except OSError:
+        pass
     return token
 
 

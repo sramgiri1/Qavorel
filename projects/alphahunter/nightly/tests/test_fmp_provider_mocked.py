@@ -7,7 +7,7 @@ from projects.alphahunter.nightly.providers.fmp_provider import FMPProvider
 class FMPProviderMockedTests(unittest.TestCase):
     def test_fmp_provider_normalizes_mocked_http_responses(self):
         provider = FMPProvider({"enabled": True, "api_key_env": "ALPHAHUNTER_FMP_API_KEY"}, {})
-        with patch.dict("os.environ", {"ALPHAHUNTER_FMP_API_KEY": "test"}), patch.object(provider, "_get_json", side_effect=_mock_fmp):
+        with patch.dict("os.environ", {"ALPHAHUNTER_FMP_API_KEY": "test", "QAVOREL_FMP_API_KEY": "test"}), patch.object(provider, "_get_json", side_effect=_mock_fmp):
             result = provider.get_all_data("TEST")
         self.assertTrue(result.success)
         self.assertEqual("fmp", result.data.provider_sources["market_cap"]["provider"])

@@ -20,7 +20,14 @@ def validate_equity_limit_ticket(ticket: ETradeOrderTicket, config: dict[str, An
         raise BrokerOrderError("SELL is allowed only for explicit sandbox sell-to-close paper orders.")
     if ticket.order_action not in {"BUY", "SELL"}:
         raise BrokerOrderError("Only BUY and sandbox SELL-to-close orders are supported.")
-    if ticket.price_type != "LIMIT":
+    protective_stop = (
+        ticket.price_type == "STOP"
+        and ticket.order_action == "SELL"
+        and bool(cfg.get("allow_protective_exits"))
+        and ticket.stop_price is not None
+        and float(ticket.stop_price) > 0
+    )
+    if ticket.price_type != "LIMIT" and not protective_stop:
         raise BrokerOrderError("Only LIMIT orders are supported; market orders are blocked.")
     if ticket.quantity <= 0:
         raise BrokerOrderError("Order quantity must be positive.")
@@ -53,8 +60,8 @@ def build_equity_limit_order_payload(
                 "priceType": ticket.price_type,
                 "orderTerm": ticket.order_term,
                 "marketSession": ticket.market_session,
-                "stopPrice": "",
-                "limitPrice": _format_price(ticket.limit_price),
+                "stopPrice": "" if ticket.stop_price in {None, ""} else _format_price(float(ticket.stop_price)),
+                "limitPrice": "" if ticket.price_type == "STOP" else _format_price(ticket.limit_price),
                 "Instrument": [
                     {
                         "Product": {"securityType": "EQ", "symbol": ticket.symbol.upper()},
@@ -82,6 +89,7 @@ def order_fingerprint(ticket: ETradeOrderTicket) -> str:
         "symbol": ticket.symbol.upper(),
         "quantity": int(ticket.quantity),
         "limit_price": round(float(ticket.limit_price), 2),
+        "stop_price": None if ticket.stop_price in {None, ""} else round(float(ticket.stop_price), 2),
         "order_action": ticket.order_action,
         "price_type": ticket.price_type,
         "security_type": ticket.security_type,

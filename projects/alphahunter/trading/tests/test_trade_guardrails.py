@@ -90,13 +90,46 @@ def test_same_day_exit_blocked_unless_emergency_confirmed():
 
 
 def test_live_guard_dry_run_uses_latest_top_picks_without_placing(monkeypatch):
-    monkeypatch.setattr("projects.alphahunter.trading.live_trade_guard._load_top_picks", lambda: [complete_pick()])
-    result = run_live_guard(dry_run=True, from_latest_top_picks=True)
+    candidate = complete_pick(
+        readiness_badge="Ready Now",
+        ready_to_enter=True,
+        latest_news_checked=True,
+        news_gate_status="passed",
+        catalyst_action="allow_sandbox",
+        target_1=110.0,
+        target_2=118.0,
+        quote_provider="etrade",
+        quote_realtime_status="realtime",
+        quote_fetched_at="2099-01-01T00:00:00Z",
+        quote_timestamp="2099-01-01T00:00:00Z",
+        quote_age_seconds=1,
+        quote_validation_status="passed",
+    )
+    monkeypatch.setattr(
+        "projects.alphahunter.trading.live_trade_guard.run_execution_fill",
+        lambda *args, **kwargs: type(
+            "Fill",
+            (),
+            {
+                "tickets_for_broker": [type("T", (), {"to_dict": lambda self: candidate})()],
+                "terminal_status": "filled",
+                "to_dict": lambda self: {"terminal_status": "filled"},
+            },
+        )(),
+    )
+    result = run_live_guard(
+        dry_run=True,
+        from_latest_top_picks=True,
+        candidates=[{"row": candidate}],
+        quote_validator=lambda candidates, config: None,
+        news_validator=lambda candidates, config: None,
+        account_snapshot={"positions": [], "open_orders": [], "buying_power": 5000, "account_value": 5000, "errors": []},
+    )
     assert result["status"] == "dry_run_passed"
     assert result["tickets"]
 
 def test_live_guard_place_live_blocked_by_default(monkeypatch):
-    monkeypatch.setattr("projects.alphahunter.trading.live_trade_guard._load_top_picks", lambda: [complete_pick()])
-    with pytest.raises(BrokerSafetyError):
-        run_live_guard(place_live=True, from_latest_top_picks=True, manual_confirmation="CONFIRM LIVE LIMIT BUY AAPL 5 @ 100.00")
+    result = run_live_guard(place_live=True, from_latest_top_picks=True, manual_confirmation="CONFIRM LIVE LIMIT BUY AAPL 5 @ 100.00")
+    assert result["status"] == "blocked"
+    assert result["errors"]
 

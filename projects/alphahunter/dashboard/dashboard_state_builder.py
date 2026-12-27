@@ -203,7 +203,8 @@ def default_action_definitions() -> list[DashboardActionDefinition]:
 
 def apply_dashboard_action_config(state: DashboardState, *, actions_enabled: bool, session_token: str = "") -> DashboardState:
     state.dashboard_actions_enabled = bool(actions_enabled)
-    state.dashboard_action_token = session_token if actions_enabled else ""
+    # The bearer token is served only through the localhost session bootstrap endpoint.
+    state.dashboard_action_token = ""
     state.dashboard_action_endpoint = "/api/actions"
     for action in state.actions:
         if action.action_type in {"open_report", "copy_command"}:

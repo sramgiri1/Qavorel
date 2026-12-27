@@ -25,6 +25,7 @@ class TradeCandidate:
     ideal_entry_high: float | None = None
     invalidation_level: float | None = None
     event_risk_label: str = ""
+    earnings_date: str | None = None
     stale_critical_data: bool = False
     source_record: dict[str, Any] = field(default_factory=dict)
 

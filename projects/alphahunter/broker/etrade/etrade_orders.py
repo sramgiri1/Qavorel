@@ -11,6 +11,40 @@ from .etrade_order_payloads import assert_preview_matches, build_cancel_order_pa
 from .etrade_types import ETradeOrderTicket, ETradePreviewResult
 
 
+def _runtime_kill_switch_tripped() -> bool:
+    try:
+        from projects.alphahunter.trading.risk_halt import runtime_kill_switch_tripped
+
+        return runtime_kill_switch_tripped()
+    except Exception:
+        return False
+
+
+def assert_place_environment(config: dict[str, Any]) -> None:
+    environment = str(config.get("environment") or "").lower()
+    allow_live = bool(config.get("allow_live_place"))
+    allow_sandbox = bool(config.get("allow_sandbox_place"))
+    if allow_live and allow_sandbox:
+        raise BrokerSafetyError("Mixed placement flags are not allowed: sandbox place and live place cannot both be enabled.")
+    if allow_sandbox and environment != "sandbox":
+        raise BrokerSafetyError("Sandbox placement requires environment=sandbox.")
+    if allow_live and environment != "production":
+        raise BrokerSafetyError("Live placement requires environment=production.")
+    if environment == "production" and allow_sandbox:
+        raise BrokerSafetyError("Sandbox placement cannot authorize production orders.")
+    if environment == "sandbox" and allow_live:
+        raise BrokerSafetyError("Live placement cannot authorize sandbox orders.")
+    if environment == "production":
+        if not allow_live:
+            raise BrokerSafetyError("Production placement requires allow_live_place=true.")
+        return
+    if environment == "sandbox":
+        if not allow_sandbox:
+            raise BrokerSafetyError("Sandbox placement requires allow_sandbox_place=true.")
+        return
+    raise BrokerSafetyError("Order placement requires environment=sandbox or environment=production.")
+
+
 def preview_order(client: Any, account_id_key: str, ticket: ETradeOrderTicket, config: dict[str, Any]) -> ETradePreviewResult:
     _require_account_id_key(account_id_key)
     if config.get("mode") == "read_only" or not (config.get("allow_sandbox_preview") or config.get("allow_production_preview")):
@@ -32,10 +66,11 @@ def place_order(
     config: dict[str, Any],
 ) -> dict[str, Any]:
     _require_account_id_key(account_id_key)
-    if config.get("kill_switch_enabled", True):
+    if config.get("kill_switch_enabled", True) or _runtime_kill_switch_tripped():
         raise BrokerSafetyError("Kill switch is enabled; order placement is blocked.")
     if not config.get("allow_live_place") and not config.get("allow_sandbox_place"):
         raise BrokerSafetyError("Order placement is disabled by config.")
+    assert_place_environment(config)
     assert_preview_matches(ticket, preview_fingerprint)
     payload = build_equity_limit_order_payload(account_id_key, ticket, preview_id=preview_id, config=config)
     response = client.request("POST", f"/v1/accounts/{account_id_key}/orders/place.json", body=payload)
@@ -48,6 +83,15 @@ def cancel_order(client: Any, account_id_key: str, order_id: str, config: dict[s
         raise BrokerSafetyError("Production cancel is blocked unless live mode is explicitly enabled.")
     response = client.request("PUT", f"/v1/accounts/{account_id_key}/orders/cancel.json", body=build_cancel_order_payload(order_id))
     return response.data if isinstance(response.data, dict) else {"response": response.data}
+
+
+def get_order_status(client: Any, account_id_key: str, order_id: str) -> dict[str, Any]:
+    _require_account_id_key(account_id_key)
+    if not str(order_id or "").strip():
+        raise BrokerSafetyError("orderId is required for order status.")
+    response = client.request("GET", f"/v1/accounts/{account_id_key}/orders/{order_id}.json")
+    data = getattr(response, "data", response)
+    return data if isinstance(data, dict) else {"response": data}
 
 
 def ticket_preview_fingerprint(ticket: ETradeOrderTicket) -> str:

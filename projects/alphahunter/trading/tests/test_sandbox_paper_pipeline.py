@@ -22,6 +22,20 @@ from projects.alphahunter.trading.sandbox_paper_ticket_builder import build_sand
 
 
 @pytest.fixture(autouse=True)
+def isolate_risk_and_quotes(monkeypatch, tmp_path):
+    risk_out = tmp_path / "risk"
+    monkeypatch.setattr("projects.alphahunter.trading.risk_halt.OUT", risk_out)
+    monkeypatch.setattr("projects.alphahunter.trading.risk_halt.KILL_SWITCH_PATH", risk_out / "runtime_kill_switch.json")
+    monkeypatch.setattr("projects.alphahunter.trading.risk_halt.EQUITY_STATE_PATH", risk_out / "equity_state.json")
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_pipeline.ETradeMarketDataProvider", FakeQuoteProvider)
+    monkeypatch.setattr(
+        "projects.alphahunter.trading.execution_fill.execution_fill_engine.SentimentRuntime",
+        lambda *args, **kwargs: type("S", (), {"attach": staticmethod(lambda row, execution_mode=None: row)})(),
+        raising=False,
+    )
+
+
+@pytest.fixture(autouse=True)
 def isolated_ledger(monkeypatch, tmp_path):
     out = tmp_path / "sandbox_paper"
     audit_out = tmp_path / "audit"
@@ -130,6 +144,23 @@ class FakeSandboxClient:
             return ETradeResponse(status_code=200, data={"PlaceOrderResponse": {"OrderIds": [{"orderId": f"O-{symbol}"}]}})
         if path.endswith("/cancel.json"):
             return ETradeResponse(status_code=200, data={"CancelOrderResponse": {"orderId": "C1"}})
+        if "/orders/" in path and path.endswith(".json") and method == "GET":
+            order_id = path.rsplit("/", 1)[-1].replace(".json", "")
+            symbol = order_id.replace("O-", "") if order_id.startswith("O-") else "AAPL"
+            return ETradeResponse(
+                status_code=200,
+                data={"OrdersResponse": {"Order": [{"orderId": order_id, "status": "EXECUTED", "filledQuantity": 10, "averageExecutionPrice": 100.0, "symbol": symbol}]}},
+            )
+        if path.endswith("/portfolio"):
+            positions = compute_positions()
+            return ETradeResponse(
+                status_code=200,
+                data={"PortfolioResponse": {"AccountPortfolio": [{"Position": [{"symbol": item["ticker"], "quantity": item["net_quantity"], "pricePaid": item.get("average_buy_price")} for item in positions]}]}},
+            )
+        if path.endswith("/orders"):
+            return ETradeResponse(status_code=200, data={"OrdersResponse": {"Order": []}})
+        if path.endswith("/balance"):
+            return ETradeResponse(status_code=200, data={"BalanceResponse": {"Computed": {"cashBuyingPower": 100000, "totalAccountValue": 100000}}})
         return ETradeResponse(status_code=200, data={})
 
 
@@ -148,7 +179,8 @@ class FakeQuoteProvider:
                     "spread_bps": 10.0,
                     "realtime_status": "realtime",
                     "quote_freshness_status": "fresh",
-                    "fetched_at": "2026-06-03T14:30:00Z",
+                    "fetched_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+                    "quote_timestamp": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
                 }
                 for symbol in symbols
             ],
@@ -175,7 +207,7 @@ def test_ready_now_candidate_creates_sandbox_ticket():
     assert ticket.requested_quantity == 10
     assert ticket.position_notional == 1000.0
     assert ticket.entry_timing_label in {"Acceptable entry", "Late entry", "Ideal entry"}
-    assert ticket.fill_assumption.startswith("Sandbox orders are assumed filled locally")
+    assert "simulated" in ticket.fill_assumption.lower()
 
 
 def test_plan_reanchor_repairs_when_price_drift_exceeds_threshold():
@@ -208,19 +240,14 @@ def test_ready_now_candidate_below_entry_zone_is_rejected():
 
 def test_real_sandbox_pipeline_refreshes_quote_before_ticket(monkeypatch, tmp_path):
     path = digest_file(tmp_path, ready_candidate(current_price=130.0))
-    monkeypatch.setattr(
-        "projects.alphahunter.trading.sandbox_paper_pipeline._fetch_yfinance_quote_snapshots",
-        lambda symbols: {
-            "AAPL": {
-                "ticker": "AAPL",
-                "provider": "yfinance",
-                "last_price": 95.0,
-                "realtime_status": "delayed",
-                "quote_freshness_status": "fresh",
-                "fetched_at": "2026-06-03T14:30:00Z",
-            }
-        },
-    )
+    class BelowZoneQuoteProvider(FakeQuoteProvider):
+        def fetch_quotes(self, symbols, **kwargs):
+            payload = super().fetch_quotes(symbols, **kwargs)
+            for item in payload["snapshots"]:
+                item["last_price"] = 95.0
+            return payload
+
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_pipeline.ETradeMarketDataProvider", BelowZoneQuoteProvider)
     result = run_sandbox_paper_pipeline(
         {"email": {"enabled": False}},
         digest_json_path=path,
@@ -345,10 +372,9 @@ def test_pipeline_previews_before_place_and_uses_sandbox_only(monkeypatch, tmp_p
         client=client,
     )
     paths = [path for _, path, _ in client.calls]
-    assert paths == [
-        "/v1/accounts/acct-key/orders/preview.json",
-        "/v1/accounts/acct-key/orders/place.json",
-    ]
+    assert "/v1/accounts/acct-key/orders/preview.json" in paths
+    assert "/v1/accounts/acct-key/orders/place.json" in paths
+    assert paths.index("/v1/accounts/acct-key/orders/preview.json") < paths.index("/v1/accounts/acct-key/orders/place.json")
     assert all("api.etrade.com" not in path for path in paths)
     assert result["placed_count"] == 1
 
@@ -424,7 +450,14 @@ def test_failed_preview_does_not_stop_remaining_batch(monkeypatch, tmp_path):
 
 
 def test_sandbox_email_excludes_not_ready_diagnostics(monkeypatch, tmp_path):
-    path = digest_file(tmp_path, ready_candidate(readiness_badge="Wait for Pullback", ready_to_enter=False, plan_status="Wait for Pullback"))
+    path = digest_file(tmp_path, ready_candidate(readiness_badge="Wait for Pullback", ready_to_enter=False, plan_status="Wait for Pullback", current_price=130.0, ideal_entry_high=101.0))
+    class PullbackQuoteProvider(FakeQuoteProvider):
+        def fetch_quotes(self, symbols, **kwargs):
+            payload = super().fetch_quotes(symbols, **kwargs)
+            for item in payload["snapshots"]:
+                item["last_price"] = 130.0
+            return payload
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_pipeline.ETradeMarketDataProvider", PullbackQuoteProvider)
     monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_pipeline.credentials_from_env", lambda: {"consumer_key": "key", "consumer_secret": "secret"})
     monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_pipeline.load_token", lambda: OAuthToken(token="tok", token_secret="sec", issued_at="now", environment="sandbox"))
     result = run_sandbox_paper_pipeline(
@@ -474,6 +507,9 @@ def buy_event(ticker="AAPL", quantity=10, price=100.0, order_id="529"):
         "preview_id": "P1",
         "preview_status": "succeeded",
         "place_status": "succeeded",
+        "fill_status": "filled",
+        "filled_quantity": quantity,
+        "average_fill_price": price,
         "cancel_status": "not_requested",
         "source_section": "S&P 500 Ready Setup",
         "created_at": "2026-06-03T00:00:00Z",
@@ -633,7 +669,7 @@ def test_sandbox_sell_quantity_modes(isolated_ledger, monkeypatch, kwargs, expec
 
 
 def test_sandbox_sell_limit_uses_fresh_quote_when_available(monkeypatch):
-    monkeypatch.setattr(sell_mod, "_fetch_yfinance_sell_quote", lambda ticker: {"last_price": 361.25})
+    monkeypatch.setattr(sell_mod, "_fetch_etrade_sell_quote", lambda ticker: {"last_price": 361.25})
     price, source, warnings = sell_mod._sell_limit_price(
         {"ticker": "GOOGL", "last_buy_price": 380.34, "average_buy_price": 380.34},
         limit_source="current-price",
@@ -641,7 +677,7 @@ def test_sandbox_sell_limit_uses_fresh_quote_when_available(monkeypatch):
         refresh_quote=True,
     )
     assert price == 361.25
-    assert source == "fresh_quote_last_yfinance"
+    assert source == "fresh_quote_last_etrade"
     assert warnings == []
 
 
@@ -667,13 +703,15 @@ def test_sandbox_sell_preview_before_place_and_requires_confirm(isolated_ledger,
     result = run_sandbox_paper_sell({"email": {"enabled": False}}, tickers="GOOGL", sell_quantity=10, client=client)
     assert result["preview_succeeded_count"] == 1
     assert result["placed_count"] == 0
-    assert [path for _, path, _ in client.calls] == ["/v1/accounts/acct-key/orders/preview.json"]
+    preview_paths = [path for _, path, _ in client.calls]
+    assert "/v1/accounts/acct-key/orders/preview.json" in preview_paths
+    assert "/v1/accounts/acct-key/orders/place.json" not in preview_paths
     client = FakeSandboxClient()
     result = run_sandbox_paper_sell({"email": {"enabled": False}}, tickers="GOOGL", sell_quantity=10, confirm_sell=True, client=client)
-    assert [path for _, path, _ in client.calls] == [
-        "/v1/accounts/acct-key/orders/preview.json",
-        "/v1/accounts/acct-key/orders/place.json",
-    ]
+    place_paths = [path for _, path, _ in client.calls]
+    assert "/v1/accounts/acct-key/orders/preview.json" in place_paths
+    assert "/v1/accounts/acct-key/orders/place.json" in place_paths
+    assert place_paths.index("/v1/accounts/acct-key/orders/preview.json") < place_paths.index("/v1/accounts/acct-key/orders/place.json")
 
 
 def test_repeated_sandbox_order_id_does_not_break_positions(isolated_ledger):

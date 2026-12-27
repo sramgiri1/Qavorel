@@ -493,7 +493,7 @@ def test_positive_catalyst_allows_sandbox_if_other_gates_pass():
     event = NewsCatalystEvent(
         ticker="XYZ",
         headline="XYZ earnings beat and guidance raised",
-        published_at="2026-06-03T12:00:00Z",
+        published_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         provider="fmp",
     )
     summary = summarize_ticker_news("XYZ", [event], config=NewsCatalystConfig())

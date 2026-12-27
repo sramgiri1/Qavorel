@@ -18,6 +18,7 @@ from .dashboard_action_security import generate_session_token, get_or_create_per
 from .dashboard_action_store import read_action_status, read_latest_status, utc_now, write_action_status_by_id
 from .dashboard_action_types import DashboardActionRequest, ETRADE_CONNECTION_ACTIONS
 from .dashboard_config import ARTIFACT_ROOT
+from .dashboard_etrade_connection import safe_action_data
 
 
 class QavorelDashboardServer(ThreadingHTTPServer):
@@ -44,6 +45,7 @@ class QavorelDashboardServer(ThreadingHTTPServer):
         self.auto_refresh_after_action = bool(auto_refresh_after_action)
         self.analysis_semaphore = threading.Semaphore(max(1, int(max_concurrent_analysis_actions or 1)))
         self.broker_lock = threading.Lock() if broker_action_lock else _NullLock()
+        self.oauth_redirects: dict[str, str] = {}
 
 
 class _NullLock:
@@ -59,11 +61,25 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802 - stdlib handler API
         path = urlparse(self.path).path
+        if path == "/api/actions/session":
+            server = self._server()
+            if not server.actions_enabled:
+                self._send_json({"status": "disabled", "token": ""}, status=403)
+                return
+            self._send_json({"status": "ok", "token": server.session_token})
+            return
+        if path.startswith("/api/etrade/oauth-redirect"):
+            self._handle_oauth_redirect()
+            return
         if path.startswith("/api/actions/") and path.endswith("/status"):
+            if not self._require_action_token():
+                return
             action_id = path.split("/")[-2]
             self._send_json(read_action_status(action_id) or {"action_id": action_id, "status": "unknown"})
             return
         if path == "/api/actions/latest/status":
+            if not self._require_action_token():
+                return
             self._send_json(read_latest_status() or {"status": "none"})
             return
         if path.startswith("/api/actions"):
@@ -108,7 +124,16 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         write_action_status_by_id(action_id, status)
         if action_type in ETRADE_CONNECTION_ACTIONS:
             result = self._run_request_sync(request)
-            self._send_json(result.to_dict(), status=200)
+            payload = result.to_dict()
+            data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+            authorization_url = str(data.get("authorization_url") or "")
+            flow_id = str(data.get("flow_id") or "")
+            if authorization_url and flow_id:
+                self._server().oauth_redirects[flow_id] = authorization_url
+                data = dict(data)
+                data["oauth_redirect_path"] = f"/api/etrade/oauth-redirect?flow_id={flow_id}"
+            payload["data"] = safe_action_data(data)
+            self._send_json(payload, status=200)
             return
         thread = threading.Thread(target=self._run_request, args=(request,), daemon=True)
         thread.start()
@@ -153,6 +178,36 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 dashboard_action_token=server.session_token,
             )
             return run_dashboard_action(request, config=cfg)
+
+    def _request_token(self) -> str:
+        header = str(self.headers.get("Authorization") or "")
+        if header.lower().startswith("bearer "):
+            return header.split(" ", 1)[1].strip()
+        return str(self.headers.get("X-Dashboard-Token") or "")
+
+    def _require_action_token(self) -> bool:
+        server = self._server()
+        if not server.actions_enabled:
+            self._send_json({"status": "blocked", "errors": ["Dashboard action server is disabled."]}, status=403)
+            return False
+        if not validate_action_token(self._request_token(), server.session_token):
+            self._send_json({"status": "blocked", "errors": ["Missing or invalid dashboard action token."]}, status=403)
+            return False
+        return True
+
+    def _handle_oauth_redirect(self) -> None:
+        query = urlparse(self.path).query
+        flow_id = ""
+        for part in query.split("&"):
+            if part.startswith("flow_id="):
+                flow_id = part.split("=", 1)[1]
+        target = self._server().oauth_redirects.get(flow_id)
+        if not target:
+            self._send_json({"status": "blocked", "errors": ["OAuth redirect is missing or expired."]}, status=404)
+            return
+        self.send_response(302)
+        self.send_header("Location", target)
+        self.end_headers()
 
     def _read_json_body(self) -> dict[str, Any] | None:
         try:

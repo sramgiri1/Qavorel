@@ -50,8 +50,19 @@ function loadDashboardData(){
 }
 const DATA = loadDashboardData();
 const ACTIONS_ENABLED = !!DATA.dashboard_actions_enabled;
-const ACTION_TOKEN = DATA.dashboard_action_token || '';
+let ACTION_TOKEN = '';
 const ACTION_ENDPOINT = DATA.dashboard_action_endpoint || '/api/actions';
+async function ensureActionToken(){
+  if(ACTION_TOKEN) return ACTION_TOKEN;
+  if(!ACTIONS_ENABLED) return '';
+  const res = await fetch('/api/actions/session');
+  const payload = await res.json();
+  ACTION_TOKEN = payload.token || '';
+  return ACTION_TOKEN;
+}
+function actionAuthHeaders(extra){
+  return Object.assign({'Authorization': 'Bearer ' + ACTION_TOKEN, 'X-Dashboard-Token': ACTION_TOKEN}, extra || {});
+}
 let latestSandboxPreviewId = '';
 let latestSellPreviewId = '';
 let researchGridApi = null;
@@ -1645,8 +1656,8 @@ function showAccountSelection(env, accounts){
 function handleEtradeActionResult(result, actionType){
   const data = result?.data || {};
   const env = data.environment || result?.environment || 'sandbox';
-  if(data.authorization_url){
-    window.open(data.authorization_url, '_blank', 'noopener');
+  if(data.oauth_redirect_path){
+    window.open(data.oauth_redirect_path, '_blank', 'noopener');
     showOauthFlow(env, data);
   }
   if(data.repair_state === 'waiting_for_verifier' || data.status === 'login_url_ready'){
@@ -1656,7 +1667,7 @@ function handleEtradeActionResult(result, actionType){
     showAccountSelection(env, data.accounts || []);
   }
   const msg = document.querySelector(`[data-oauth-msg="${env}"]`);
-  if(msg && data.message && !data.authorization_url){
+  if(msg && data.message && !data.oauth_redirect_path){
     msg.textContent = data.message;
     msg.className = 'match-msg ' + (String(result.status).includes('failed') ? 'no' : 'ok') + ' oauth-msg';
   }
@@ -1823,6 +1834,7 @@ async function postDashboardAction(actionType, payload, button){
   }
   try{
     if(button){ button.disabled = true; button.classList.add('disabled'); }
+    await ensureActionToken();
     const res = await fetch(ACTION_ENDPOINT, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
@@ -1863,7 +1875,8 @@ async function postDashboardAction(actionType, payload, button){
 async function pollActionStatus(actionId){
   for(let i=0;i<180;i++){
     await new Promise(r=>setTimeout(r, 1000));
-    const res = await fetch(`/api/actions/${encodeURIComponent(actionId)}/status`);
+    await ensureActionToken();
+    const res = await fetch(`/api/actions/${encodeURIComponent(actionId)}/status`, {headers: actionAuthHeaders()});
     const status = await res.json();
     if(['completed','completed_with_warnings','failed','blocked','cancelled'].includes(status.status)){
       toast(`${status.action_type || 'Action'} ${status.status}.`);

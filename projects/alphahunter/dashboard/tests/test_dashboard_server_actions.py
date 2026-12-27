@@ -70,7 +70,11 @@ def test_action_server_rejects_unknown_action(tmp_path: Path) -> None:
         action_id = payload["action_id"]
         status = {}
         for _ in range(20):
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/actions/{action_id}/status", timeout=3) as response:
+            status_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/actions/{action_id}/status",
+                headers={"Authorization": "Bearer TOKEN"},
+            )
+            with urllib.request.urlopen(status_req, timeout=3) as response:
                 status = json.loads(response.read().decode("utf-8"))
             if status.get("status") in {"failed", "blocked"}:
                 break

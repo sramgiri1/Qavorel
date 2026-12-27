@@ -34,6 +34,7 @@ class FMPProvider(NightlyDataProvider):
 
     @property
     def is_available(self) -> bool:
+        self.client.api_key = self.api_key
         return self.client.is_available
 
     def get_company_profile(self, ticker: str) -> ProviderResult:
