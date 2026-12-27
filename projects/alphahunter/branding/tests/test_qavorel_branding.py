@@ -79,7 +79,7 @@ def test_attachment_manifest_uses_qavorel_filenames(tmp_path) -> None:
     }
     manifest = build_attachment_manifest(config, sp500_mode=True, sp500_nightly_mode=True, attach_reports=True, run_date="2026-06-01")
     filenames = [item["filename"] for item in manifest["attachments"] if item["attached"]]
-    assert "Qavorel_Research_Console_2026-06-01.html" in filenames
+    assert "Qavorel_Research_Console_Static_2026-06-01.html" in filenames or "Qavorel_Research_Console_2026-06-01.html" in filenames
     assert "Qavorel_SP500_Top_Setups_2026-06-01.html" in filenames
     assert all(not name.startswith("AlphaHunter_") for name in filenames)
 

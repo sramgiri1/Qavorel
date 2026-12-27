@@ -51,7 +51,7 @@ class EmailDigestIntegrationTests(unittest.TestCase):
             config_path, output_dir = _make_automation_config(tempdir, fixture["config_path"])
             with patch("projects.alphahunter.automation._runner_impl.run_command") as run_command:
                 run_command.return_value = {"success": True, "exit_code": 0, "duration_seconds": 0.1, "error_message": None}
-                code = main(["--config", str(config_path), "--preview-digest", "--provider-mode", "live", "--selection-mode", "live-first"])
+                code = main(["--config", str(config_path), "--preview-digest", "--provider-mode", "live", "--selection-mode", "live-first", "--force"])
             log = json.loads((output_dir / "latest_automation_log.json").read_text(encoding="utf-8"))
             self.assertEqual(0, code)
             self.assertTrue(log["scanner_invoked"])

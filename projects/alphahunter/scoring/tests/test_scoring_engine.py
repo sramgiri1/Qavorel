@@ -21,7 +21,9 @@ class ScoringEngineTests(unittest.TestCase):
         self.assertEqual("TEST", result.scores[0]["ticker"])
 
     def test_scores_are_sorted_descending_and_clamped(self):
-        result = calculate_scores(generated_at=GENERATED_AT)
+        with tempfile.TemporaryDirectory() as tempdir:
+            config_path = make_temp_config(tempdir)
+            result = calculate_scores(config_path, output_dir=Path(tempdir) / "scores", generated_at=GENERATED_AT)
         scores = [score["total_score"] for score in result.scores]
         self.assertEqual(scores, sorted(scores, reverse=True))
         self.assertTrue(all(0 <= score <= 100 for score in scores))

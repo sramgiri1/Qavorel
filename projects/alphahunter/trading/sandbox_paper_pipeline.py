@@ -31,6 +31,11 @@ from projects.alphahunter.trading.execution_fill.execution_fill_config import re
 from projects.alphahunter.trading.execution_fill.execution_fill_engine import run_execution_fill
 
 from .sandbox_paper_email import render_sandbox_order_html, render_sandbox_order_text, sandbox_order_inline_images, sandbox_order_subject, write_sandbox_order_email_preview
+from .broker_account_state import load_account_snapshot
+from .order_fill_poller import poll_order_fill
+from .position_reconciliation import reconcile_with_broker
+from .quote_freshness import classify_quote_freshness
+from .risk_halt import evaluate_risk_halt, mark_to_market_equity, runtime_kill_switch_tripped
 from .sandbox_paper_ledger import append_order_rows, compute_positions, new_qavorel_order_id
 from .sandbox_paper_ticket_builder import SandboxPaperTradeTicket, build_sandbox_paper_ticket, sandbox_ticket_blockers
 
@@ -146,8 +151,15 @@ def run_sandbox_paper_pipeline(
     digest_payload = _load_digest_payload(digest_json_path)
     selection_mode = str(automation_config.get("_selection_mode") or automation_config.get("selection_mode") or "live-first")
     candidates = order_candidates(candidate_rows_from_digest_payload(digest_payload, selected_sections), selection_mode=selection_mode)
-    if client is None and not automation_config.get("disable_sandbox_quote_validation"):
-        automation_config = {**automation_config, "require_sandbox_quote_validation": True}
+    automation_config = {
+        **automation_config,
+        "require_sandbox_quote_validation": True,
+        "require_realtime_quotes": True if automation_config.get("require_realtime_quotes") is None else bool(automation_config.get("require_realtime_quotes")),
+        "block_sandbox_if_delayed_quote": True if automation_config.get("block_sandbox_if_delayed_quote") is None else bool(automation_config.get("block_sandbox_if_delayed_quote")),
+        "allow_yfinance_order_pricing": False,
+    }
+    if automation_config.get("disable_sandbox_quote_validation"):
+        automation_config["require_sandbox_quote_validation"] = False
     if automation_config.get("allow_sandbox_with_news_unavailable"):
         for candidate in candidates:
             if isinstance(candidate.get("row"), dict):
@@ -216,6 +228,15 @@ def run_sandbox_paper_pipeline(
                 preflight_errors.append(f"{type(exc).__name__}: {exc}")
         if not preflight_errors:
             active_client = active_client or ETradeClient(etrade_config)
+        if not preflight_errors and confirm_place and not preview_only and active_client is not None and account_id_key:
+            recon = reconcile_with_broker(active_client, str(account_id_key))
+            if not recon.get("matched"):
+                preflight_errors.append("Sandbox ledger and broker positions do not reconcile.")
+            snapshot = recon.get("account_snapshot") or load_account_snapshot(active_client, str(account_id_key))
+            equity = mark_to_market_equity(snapshot.get("positions") or [], cash=float(snapshot.get("buying_power") or 0))
+            halt = evaluate_risk_halt(equity=equity, config=etrade_config)
+            if halt.get("halted") or runtime_kill_switch_tripped():
+                preflight_errors.append("Risk halt kill switch is tripped.")
     orders: list[dict[str, Any]] = []
     if preflight_errors:
         for ticket in tickets:
@@ -394,6 +415,18 @@ def _preview_and_maybe_place(
         row["place_status"] = "succeeded"
         row["place_response"] = redact(placed)
         row["order_id"] = extract_order_id(placed)
+        fill = poll_order_fill(
+            client,
+            str(account_id_key or ""),
+            str(row.get("order_id") or ""),
+            requested_quantity=ticket.quantity,
+            sleep_seconds=float(config.get("fill_poll_sleep_seconds") or 0),
+        )
+        row["fill_status"] = fill.get("fill_status")
+        row["filled_quantity"] = fill.get("filled_quantity")
+        row["average_fill_price"] = fill.get("average_fill_price")
+        row["broker_status"] = fill.get("broker_status")
+        row["fill_poll"] = fill
         write_audit_event("sandbox_order_place_succeeded", environment="sandbox", status="succeeded", details={"ticker": ticket.ticker, "quantity": ticket.quantity, "limit_price": ticket.limit_price, "order_id": row.get("order_id"), "qavorel_order_id": qavorel_order_id})
         if cancel_after_place:
             cancelled = cancel_order(client, str(account_id_key or ""), str(row.get("order_id") or ""), config=config)
@@ -652,8 +685,9 @@ def _apply_quote_validation(candidates: list[dict[str, Any]], config: dict[str, 
     market_cfg = config.get("etrade_market_data") if isinstance(config.get("etrade_market_data"), dict) else {}
     force_validation = bool(config.get("require_sandbox_quote_validation"))
     enabled = bool(force_validation or market_cfg.get("enabled", config.get("market_data_primary") in {"etrade", "auto"}))
-    require_realtime = bool(config.get("require_realtime_quotes") or market_cfg.get("require_realtime_for_sandbox_eligibility", False))
-    block_delayed = bool(config.get("block_sandbox_if_delayed_quote", require_realtime))
+    require_realtime = bool(config.get("require_realtime_quotes", True) or market_cfg.get("require_realtime_for_sandbox_eligibility", True))
+    block_delayed = bool(config.get("block_sandbox_if_delayed_quote", True))
+    max_age = float(config.get("max_quote_age_seconds") or market_cfg.get("max_quote_age_seconds") or 30)
     if not enabled and not require_realtime:
         return
     rows = [item.get("row") for item in candidates if isinstance(item.get("row"), dict)]
@@ -664,7 +698,7 @@ def _apply_quote_validation(candidates: list[dict[str, Any]], config: dict[str, 
         row["readiness_before_refresh"] = _readiness(row)
         row.setdefault("plan_source", row.get("plan_source") or "saved")
     snapshots: dict[str, dict[str, Any]] = {}
-    use_etrade = bool(market_cfg.get("enabled") or config.get("market_data_primary") in {"etrade", "auto"})
+    use_etrade = bool(force_validation or market_cfg.get("enabled") or config.get("market_data_primary") in {"etrade", "auto"})
     if use_etrade:
         try:
             provider = ETradeMarketDataProvider({**config, "etrade_market_data": {**market_cfg, "environment": "production"}})
@@ -674,25 +708,36 @@ def _apply_quote_validation(candidates: list[dict[str, Any]], config: dict[str, 
             for row in rows:
                 row["quote_validation_warning"] = f"etrade_quote_failed:{type(exc).__name__}"
     missing = [symbol for symbol in symbols if symbol not in snapshots]
-    snapshots.update(_fetch_yfinance_quote_snapshots(missing))
+    if missing and bool(config.get("allow_yfinance_order_pricing")):
+        snapshots.update(_fetch_yfinance_quote_snapshots(missing))
     for row in rows:
         ticker = str(row.get("ticker") or "").upper()
         quote = snapshots.get(ticker)
         if not quote:
             row["quote_validation_status"] = "unavailable"
             row["quote_provider"] = "unavailable"
+            row["quote_freshness_status"] = "unknown"
+            row["quote_age_seconds"] = None
             continue
         realtime_status = str(quote.get("realtime_status") or "unknown")
+        freshness = classify_quote_freshness(
+            quote_timestamp=quote.get("quote_timestamp"),
+            fetched_at=quote.get("fetched_at"),
+            realtime_status=realtime_status,
+            provider=quote.get("provider") or "etrade",
+            max_age_seconds=max_age,
+        )
         row.update(
             {
                 "quote_validation_status": "passed",
                 "quote_provider": quote.get("provider") or "etrade",
                 "quote_realtime_status": realtime_status,
-                "quote_freshness_status": quote.get("quote_freshness_status") or "fresh",
+                "quote_freshness_status": freshness["quote_freshness_status"],
                 "quote_bid": quote.get("bid"),
                 "quote_ask": quote.get("ask"),
                 "quote_spread_bps": quote.get("spread_bps"),
                 "quote_fetched_at": quote.get("fetched_at"),
+                "quote_timestamp": quote.get("quote_timestamp"),
                 "final_quote_price": quote.get("last_price"),
                 "final_bid": quote.get("bid"),
                 "final_ask": quote.get("ask"),
@@ -700,14 +745,18 @@ def _apply_quote_validation(candidates: list[dict[str, Any]], config: dict[str, 
                 "final_quote_provider": quote.get("provider") or "etrade",
                 "final_quote_status": realtime_status,
                 "final_quote_fetched_at": quote.get("fetched_at"),
-                "quote_age_seconds": 0,
+                "final_quote_timestamp": quote.get("quote_timestamp"),
+                "quote_age_seconds": freshness["quote_age_seconds"],
+                "max_quote_age_seconds": max_age,
             }
         )
         if quote.get("last_price"):
             row["current_price"] = quote.get("last_price")
         _recompute_readiness_after_refresh(row)
         _repair_plan_after_quote_refresh(row, config)
-        if block_delayed and realtime_status != "realtime":
+        if freshness["quote_is_stale"]:
+            row["quote_validation_status"] = "stale"
+        if str(quote.get("provider") or "").lower() == "yfinance" or (block_delayed and realtime_status != "realtime"):
             row["quote_validation_status"] = "delayed_or_unknown"
 
 
@@ -740,7 +789,7 @@ def _fetch_yfinance_quote_snapshots(symbols: list[str]) -> dict[str, dict[str, A
                 "ask": ask,
                 "spread_bps": spread_bps,
                 "realtime_status": "delayed",
-                "quote_freshness_status": "fresh",
+                "quote_freshness_status": "delayed",
                 "fetched_at": fetched_at,
             }
         except Exception:

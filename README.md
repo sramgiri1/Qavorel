@@ -14,9 +14,15 @@ python3 -m projects.alphahunter.dashboard.qavorel_dashboard --generate --real-ar
 python3 -m projects.alphahunter.automation.run_premarket --smart-profile ticker-analysis --ticker NBIS --provider-mode live --ticker-analysis-output-only
 ```
 
-Dependencies vary by workflow. The ticker data loader requires `yfinance`;
-use an isolated Python environment. Existing workflow documentation is under
-`projects/alphahunter/docs/` and the individual package README files.
+Install the pinned runtime and test dependencies from the repository root:
+
+```sh
+python3 -m pip install -e ".[dev]"
+python3 scripts/run_full_pytest.py
+```
+
+Existing workflow documentation is under `projects/alphahunter/docs/` and the
+individual package README files.
 
 ## Secret checks
 

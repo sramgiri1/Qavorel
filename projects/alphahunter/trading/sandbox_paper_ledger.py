@@ -88,7 +88,11 @@ def append_order_rows(order_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "quantity_source": ticket.get("quantity_source") or "user_cli_flag",
             "position_notional": ticket.get("position_notional") or _notional(quantity, limit_price),
             "fill_status": fill_status,
-            "fill_assumption": ticket.get("fill_assumption") or "Sandbox orders are assumed filled locally for paper-performance tracking. E*TRADE sandbox responses may be canned.",
+            "filled_quantity": row.get("filled_quantity") if row.get("filled_quantity") is not None else ticket.get("filled_quantity"),
+            "average_fill_price": row.get("average_fill_price") if row.get("average_fill_price") is not None else ticket.get("average_fill_price"),
+            "broker_status": row.get("broker_status"),
+            "fill_assumption": ticket.get("fill_assumption") or "Sandbox paper P/L is simulated. Positions use broker fill status when available and never treat an unconfirmed place as filled.",
+            "pnl_label": "simulated_sandbox_paper",
             "ticket_snapshot": ticket,
             "placed_at": _now() if row.get("place_status") == "succeeded" else None,
             "canceled_at": _now() if row.get("cancel_status") == "succeeded" else None,
@@ -103,10 +107,20 @@ def append_order_rows(order_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def _fill_status(row: dict[str, Any]) -> str:
     if row.get("cancel_status") == "succeeded":
         return "canceled"
-    if row.get("place_status") == "succeeded":
-        return "assumed_filled"
+    explicit = str(row.get("fill_status") or "").lower()
+    if explicit in {"filled", "partial", "working", "rejected", "canceled", "unknown"}:
+        return explicit
     if row.get("place_status") == "failed" or row.get("preview_status") == "failed":
         return "rejected"
+    if row.get("place_status") == "succeeded":
+        filled = row.get("filled_quantity")
+        try:
+            if filled is not None and float(filled) > 0:
+                requested = float((row.get("ticket") or {}).get("quantity") or filled)
+                return "filled" if float(filled) >= requested else "partial"
+        except (TypeError, ValueError):
+            pass
+        return "working"
     if row.get("preview_status") == "succeeded":
         return "previewed"
     if row.get("place_status") == "not_requested":
@@ -143,7 +157,7 @@ def read_ledger_events(path: str | Path | None = None) -> list[dict[str, Any]]:
     return _bootstrap_events_from_latest_orders()
 
 
-def compute_positions(events: list[dict[str, Any]] | None = None, *, assume_filled: bool = True) -> list[dict[str, Any]]:
+def compute_positions(events: list[dict[str, Any]] | None = None, *, assume_filled: bool = False) -> list[dict[str, Any]]:
     rows = events if events is not None else read_ledger_events()
     positions: dict[str, dict[str, Any]] = {}
     for event in rows:
@@ -151,13 +165,21 @@ def compute_positions(events: list[dict[str, Any]] | None = None, *, assume_fill
             continue
         if event.get("place_status") != "succeeded":
             continue
-        if not assume_filled or event.get("cancel_status") == "succeeded":
+        if event.get("cancel_status") == "succeeded":
+            continue
+        fill_status = str(event.get("fill_status") or "").lower()
+        filled_quantity = event.get("filled_quantity")
+        if fill_status in {"filled", "partial"}:
+            quantity_source = filled_quantity if filled_quantity not in {None, ""} else event.get("quantity")
+        elif assume_filled and fill_status in {"", "assumed_filled"}:
+            quantity_source = event.get("quantity")
+        else:
             continue
         ticker = str(event.get("ticker") or "").upper()
         if not ticker:
             continue
-        quantity = int(float(event.get("quantity") or 0))
-        price = float(event.get("limit_price") or 0)
+        quantity = int(float(quantity_source or 0))
+        price = float(event.get("average_fill_price") or event.get("limit_price") or 0)
         if quantity <= 0 or price <= 0:
             continue
         pos = positions.setdefault(
@@ -187,8 +209,10 @@ def compute_positions(events: list[dict[str, Any]] | None = None, *, assume_fill
                 "quote_status": event.get("quote_status"),
                 "plan_source": event.get("plan_source"),
                 "quantity_mode": event.get("quantity_mode") or "fixed_shares",
-                "fill_status": event.get("fill_status") or "assumed_filled",
+                "fill_status": event.get("fill_status") or "working",
                 "fill_assumption": event.get("fill_assumption"),
+                "pnl_label": "simulated_sandbox_paper",
+                "simulated": True,
                 "target_1": event.get("target_1"),
                 "target_2": event.get("target_2"),
                 "invalidation": event.get("invalidation"),

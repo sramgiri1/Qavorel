@@ -1,0 +1,1 @@
+"""Qavorel project namespace."""

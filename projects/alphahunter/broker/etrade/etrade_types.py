@@ -40,6 +40,7 @@ class ETradeOrderTicket:
     order_term: str = "GOOD_FOR_DAY"
     routing_destination: str = "AUTO"
     client_order_id: str | None = None
+    stop_price: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

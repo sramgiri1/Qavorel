@@ -371,5 +371,8 @@ def _buy_event(ticker):
         "limit_price": 100.0,
         "preview_status": "succeeded",
         "place_status": "succeeded",
+        "fill_status": "filled",
+        "filled_quantity": 10,
+        "average_fill_price": 100.0,
         "cancel_status": "not_requested",
     }

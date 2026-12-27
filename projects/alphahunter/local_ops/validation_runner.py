@@ -43,8 +43,8 @@ def run_validation(
 
     if not skip_tests and (full or not quick):
         steps["tests"] = runner(
-            python_command("-m", "pytest", "projects/alphahunter/nightly/tests", "projects/alphahunter/automation/tests", "projects/alphahunter/ops/tests", "projects/alphahunter/local_ops/tests", "-q"),
-            240,
+            python_command("scripts/run_full_pytest.py"),
+            900,
             None,
         )
     else:

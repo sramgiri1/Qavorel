@@ -1251,7 +1251,7 @@ def _apply_market_data_provider_runtime(args: argparse.Namespace, config: dict[s
             "require_earnings_date": bool(getattr(args, "etrade_require_earnings_date", False) or enabled),
             "batch_size": int(getattr(args, "etrade_quote_batch_size", 25) or 25),
             "max_quote_calls_per_run": int(getattr(args, "max_etrade_quote_calls", 40) or 40),
-            "require_realtime_for_sandbox_eligibility": bool(getattr(args, "require_realtime_quotes", False) or getattr(args, "block_sandbox_if_delayed_quote", False)),
+            "require_realtime_for_sandbox_eligibility": True if getattr(args, "allow_delayed_quotes_for_orders", False) is False else bool(getattr(args, "require_realtime_quotes", True)),
             "allow_delayed_for_analysis": bool(getattr(args, "allow_delayed_quotes_for_analysis", True)),
             "never_use_sandbox_quotes_for_live_selection": True,
         }
@@ -1280,8 +1280,8 @@ def _apply_market_data_provider_runtime(args: argparse.Namespace, config: dict[s
     config["_runtime_provider_config_file"] = str(runtime_path)
     config["etrade_market_data"] = dict(etrade_cfg)
     config["market_data_primary"] = provider_config.get("market_data_primary")
-    config["require_realtime_quotes"] = bool(getattr(args, "require_realtime_quotes", False))
-    config["block_sandbox_if_delayed_quote"] = bool(getattr(args, "block_sandbox_if_delayed_quote", False))
+    config["require_realtime_quotes"] = True if not getattr(args, "allow_delayed_quotes_for_orders", False) else bool(getattr(args, "require_realtime_quotes", False))
+    config["block_sandbox_if_delayed_quote"] = True if not getattr(args, "allow_delayed_quotes_for_orders", False) else bool(getattr(args, "block_sandbox_if_delayed_quote", False))
     config["max_etrade_quote_calls"] = int(getattr(args, "max_etrade_quote_calls", 40) or 40)
     write_quote_provider_routing(provider_config)
     write_provider_usage(

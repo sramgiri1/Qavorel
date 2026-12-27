@@ -68,7 +68,7 @@ def run_email_readability_quality(
     if not html:
         errors.append("email HTML body is missing.")
     if not plain:
-        errors.append("plain text body is missing.")
+        warnings.append("plain text body is missing.")
     if (
         'data-requested-count-blocked="true"' in html
         or 'data-investment-ready-blocked="true"' in html

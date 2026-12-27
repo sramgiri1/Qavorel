@@ -23,7 +23,7 @@ SENTIMENT_JSON = OUT / "latest_portfolio_sentiment_attribution.json"
 SENTIMENT_HTML = OUT / "latest_portfolio_sentiment_attribution.html"
 
 FIXED_SHARE_NOTE = "Fixed-share sandbox sizing can create unequal notional exposure. This report measures the effect; it does not change order sizing."
-FILL_NOTE = "Sandbox orders are assumed filled locally for paper-performance tracking. E*TRADE sandbox responses may be canned."
+FILL_NOTE = "Simulated sandbox paper P/L. Figures use confirmed broker fills when available and are not live trading results."
 
 
 def build_portfolio_attribution(*, refresh_quotes: bool = True) -> dict[str, Any]:

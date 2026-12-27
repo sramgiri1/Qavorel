@@ -94,10 +94,21 @@ def generate_logo_assets(*, write_report: bool = True) -> dict[str, Any]:
 
 def _resize_png(source: Path, target: Path, max_width: int) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
-    command = ["sips", "-Z", str(int(max_width)), str(source), "--out", str(target)]
-    completed = subprocess.run(command, text=True, capture_output=True, check=False)
-    if completed.returncode != 0:
-        raise RuntimeError((completed.stderr or completed.stdout or "sips resize failed").strip())
+    try:
+        command = ["sips", "-Z", str(int(max_width)), str(source), "--out", str(target)]
+        completed = subprocess.run(command, text=True, capture_output=True, check=False)
+        if completed.returncode != 0:
+            raise RuntimeError((completed.stderr or completed.stdout or "sips resize failed").strip())
+    except FileNotFoundError:
+        try:
+            from PIL import Image
+        except Exception as exc:
+            raise RuntimeError("PNG resize requires macOS sips or Pillow.") from exc
+        with Image.open(source) as image:
+            image = image.convert("RGBA")
+            ratio = int(max_width) / float(image.width or 1)
+            size = (int(max_width), max(1, int(round(image.height * ratio))))
+            image.resize(size, Image.Resampling.LANCZOS).save(target, format="PNG")
     _clear_xattrs(target)
 
 
@@ -156,7 +167,10 @@ def _record(role: str, source: Path, target: Path, *, requested_size: int | str)
 
 
 def _clear_xattrs(path: Path) -> None:
-    subprocess.run(["xattr", "-c", str(path)], text=True, capture_output=True, check=False)
+    try:
+        subprocess.run(["xattr", "-c", str(path)], text=True, capture_output=True, check=False)
+    except FileNotFoundError:
+        return
 
 
 def _payload(generated: list[dict[str, Any]], warnings: list[str], errors: list[str]) -> dict[str, Any]:
