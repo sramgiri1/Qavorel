@@ -16,7 +16,7 @@ def test_freshness_checker_detects_fresh_and_stale_files():
         signals = root / "signals.json"
         _write(fresh, {})
         _write(stale, {})
-        _write(signals, {"signals": [{"ticker": "AAPL"}]})
+        _write(signals, {"signals": [{"ticker": "AAPL", "quote_timestamp": "2020-01-01T00:00:00Z"}]})
         old = time.time() - 72 * 3600
         os.utime(stale, (old, old))
         config = {
@@ -68,7 +68,7 @@ def test_news_unknown_does_not_mark_candidate_stale():
         signals = root / "signals.json"
         _write(report, {})
         _write(provider, {})
-        _write(signals, {"signals": [{"ticker": "AAPL"}]})
+        _write(signals, {"signals": [{"ticker": "AAPL", "quote_timestamp": "2099-01-01T00:00:00Z"}]})
         config = {
             "input_files": {
                 "latest_report_json": str(report),

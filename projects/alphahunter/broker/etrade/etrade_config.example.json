@@ -51,6 +51,7 @@
     "max_daily_order_notional": 1000,
     "max_new_positions_per_day": 1,
     "max_open_alphahunter_positions": 5,
+    "max_open_qavorel_positions": 5,
     "max_symbol_position_notional": 1000,
     "max_sector_exposure_increase": 0.15
   },

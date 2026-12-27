@@ -23,8 +23,9 @@ def check_trade_risk_limits(
         failed.append("max_daily_order_notional")
     if new_positions_today >= int(limits.get("max_new_positions_per_day", 1)):
         failed.append("max_new_positions_per_day")
-    if open_position_count >= int(limits.get("max_open_alphahunter_positions", 5)):
-        failed.append("max_open_alphahunter_positions")
+    max_open_positions = limits.get("max_open_qavorel_positions", limits.get("max_open_alphahunter_positions", 5))
+    if open_position_count >= int(max_open_positions):
+        failed.append("max_open_qavorel_positions")
     if symbol_position_notional + ticket.notional > float(limits.get("max_symbol_position_notional", 1000)):
         failed.append("max_symbol_position_notional")
     if sector_exposure_increase > float(limits.get("max_sector_exposure_increase", 0.15)):

@@ -83,7 +83,7 @@ function uiLabel(value){
   return text.replace(new RegExp('\\b' + deprecatedLabel.replace(' ', '\\s+') + '\\b', 'ig'), 'Analysis');
 }
 function readinessBadge(r){
-  if(r==='Sandbox Eligible') return badge('Sandbox Eligible','green');
+  if(['sandbox eligible','sandbox review possible','research setup ready'].includes(String(r || '').toLowerCase())) return badge('Research Setup Ready','green');
   if(String(r || '').toLowerCase() === ['research', 'only'].join(' ')) return badge('Analysis','blue');
   if(r==='Excluded') return badge('Excluded','red');
   return badge(uiLabel(r),'gray');
@@ -511,7 +511,7 @@ SCREENS.research = () => {
     ${summaryCard('Research Ideas', count)}
     ${summaryCard('Entry Ready', summary.entryReady || 0, 'green')}
     ${summaryCard('Watchlist Only', summary.watchlistOnly || 0, 'blue')}
-    ${summaryCard('Sandbox Review Possible', summary.sandboxReviewPossible || 0, 'green')}
+    ${summaryCard('Research Setup Ready', summary.sandboxReviewPossible || 0, 'green')}
     ${summaryCard('Sandbox Blocked', summary.sandboxBlocked || 0, 'red')}
     ${summaryCard('Fresh Quote', summary.freshQuote || `0 / ${count}`)}
     ${summaryCard('Fresh News', summary.freshNews || `0 / ${count}`)}
@@ -726,7 +726,7 @@ SCREENS.sandbox = () => {
           </div>
           <div class="sandbox-button-row">
             <button class="btn btn-dark" style="flex:1" id="sbPreviewBtn"><span class="ico" data-ico="eye"></span> Run Sandbox Preview</button>
-            <button class="btn btn-primary disabled" style="flex:1" id="sbPlaceBtn" disabled title="Run preview first"><span class="ico" data-ico="box"></span> Place Sandbox Batch</button>
+            <button class="btn btn-primary disabled" style="flex:1" id="sbPlaceBtn" disabled title="Place-from-preview is unavailable until the dashboard bridge is supported"><span class="ico" data-ico="box"></span> Place Sandbox Batch</button>
           </div>
           <div class="match-msg no" id="sbBuyState" style="margin-top:8px;">Place is disabled until preview passes, target/partial policy is satisfied, and the confirmation phrase is typed.</div>
         </div>
@@ -1584,16 +1584,18 @@ function wireScreen(name){
     const placeBtn = document.getElementById('sbPlaceBtn');
     const state = document.getElementById('sbBuyState');
     let buyPreviewed = false;
-    previewBtn.addEventListener('click',async ()=>{ buyPreviewed = false; placeBtn.classList.add('disabled'); placeBtn.disabled=true; state.textContent=ACTIONS_ENABLED?'Sandbox preview queued.':'Action server disabled. Preview is not run from the dashboard.'; state.className='match-msg no'; const result = await postDashboardAction('sandbox_preview', buildActionPayload('sandbox_preview'), previewBtn); if(result && result.status === 'completed' && result.preview_manifest_id){ buyPreviewed = true; latestSandboxPreviewId = result.preview_manifest_id; placeBtn.classList.remove('disabled'); placeBtn.disabled=false; state.textContent='Preview completed. Confirmation phrase is required before sandbox place.'; state.className='match-msg ok'; } });
-    placeBtn.addEventListener('click',()=>{ if(!buyPreviewed) return; openModal('sandboxPlace'); });
+    const placeBridgeAvailable = !!(((DATA.sandbox || {}).buyPlace || {}).placeBridgeAvailable);
+    previewBtn.addEventListener('click',async ()=>{ buyPreviewed = false; placeBtn.classList.add('disabled'); placeBtn.disabled=true; state.textContent=ACTIONS_ENABLED?'Sandbox preview queued.':'Action server disabled. Preview is not run from the dashboard.'; state.className='match-msg no'; const result = await postDashboardAction('sandbox_preview', buildActionPayload('sandbox_preview'), previewBtn); if(result && result.status === 'completed' && result.preview_manifest_id){ buyPreviewed = true; latestSandboxPreviewId = result.preview_manifest_id; if(placeBridgeAvailable){ placeBtn.classList.remove('disabled'); placeBtn.disabled=false; state.textContent='Preview completed. Confirmation phrase is required before sandbox place.'; state.className='match-msg ok'; } else { placeBtn.classList.add('disabled'); placeBtn.disabled=true; state.textContent='Preview completed. Place-from-preview stays disabled until the dashboard bridge is supported.'; state.className='match-msg no'; } } });
+    placeBtn.addEventListener('click',()=>{ if(!buyPreviewed || !placeBridgeAvailable) return; openModal('sandboxPlace'); });
 
     // SELL
     const sellPrev = document.getElementById('sellPreviewBtn');
     const sellPlace = document.getElementById('sellPlaceBtn');
     const sellState = document.getElementById('sellState');
     let sellPreviewed = false;
-    sellPrev.addEventListener('click',async ()=>{ sellPreviewed=false; sellPlace.classList.add('disabled'); sellPlace.disabled=true; sellState.textContent=ACTIONS_ENABLED?'Sell preview queued.':'Action server disabled. Sell preview is not run from the dashboard.'; const result = await postDashboardAction('sandbox_sell_preview', buildActionPayload('sandbox_sell_preview'), sellPrev); if(result && result.status === 'completed' && result.preview_manifest_id){ sellPreviewed=true; latestSellPreviewId=result.preview_manifest_id; sellPlace.classList.remove('disabled'); sellPlace.disabled=false; sellState.textContent='Sell preview completed. Confirmation phrase is required before sandbox sell place.'; sellState.className='match-msg ok'; } });
-    sellPlace.addEventListener('click',()=>{ if(!sellPreviewed) return; openModal('sandboxSell'); });
+    const sellBridgeAvailable = !!(((DATA.sandbox || {}).sellPlace || {}).placeBridgeAvailable);
+    sellPrev.addEventListener('click',async ()=>{ sellPreviewed=false; sellPlace.classList.add('disabled'); sellPlace.disabled=true; sellState.textContent=ACTIONS_ENABLED?'Sell preview queued.':'Action server disabled. Sell preview is not run from the dashboard.'; const result = await postDashboardAction('sandbox_sell_preview', buildActionPayload('sandbox_sell_preview'), sellPrev); if(result && result.status === 'completed' && result.preview_manifest_id){ sellPreviewed=true; latestSellPreviewId=result.preview_manifest_id; if(sellBridgeAvailable){ sellPlace.classList.remove('disabled'); sellPlace.disabled=false; sellState.textContent='Sell preview completed. Confirmation phrase is required before sandbox sell place.'; sellState.className='match-msg ok'; } else { sellPlace.classList.add('disabled'); sellPlace.disabled=true; sellState.textContent='Sell preview completed. Place-from-preview stays disabled until the dashboard bridge is supported.'; sellState.className='match-msg no'; } } });
+    sellPlace.addEventListener('click',()=>{ if(!sellPreviewed || !sellBridgeAvailable) return; openModal('sandboxSell'); });
   }
 
   if(name==='providers'){
@@ -1714,10 +1716,17 @@ function wireEarningsWorkbench(){
 /* ============================================================
    Modals
    ============================================================ */
+function expectedConfirmationPhrase(name){
+  const sandbox = DATA.sandbox || {};
+  if(name === 'sandboxPlace') return String((sandbox.buyPlace || {}).confirmationPhrase || 'PLACE SANDBOX ORDERS');
+  if(name === 'sandboxSell') return String((sandbox.sellPlace || {}).confirmationPhrase || 'SELL SANDBOX TICKERS');
+  if(name === 'prodPreview') return 'PREVIEW PRODUCTION 1 ORDER';
+  return '';
+}
 const MODAL_CONFIG = {
-  sandboxPlace:{phrase:'PLACE SANDBOX 10 ORDERS', input:'confirmSandboxPlace', msg:'msgSandboxPlace', go:'doSandboxPlace', toast:'Action server disabled. No sandbox order was placed.'},
-  sandboxSell:{phrase:'SELL SANDBOX GOOGL,V', input:'confirmSandboxSell', msg:'msgSandboxSell', go:'doSandboxSell', toast:'Action server disabled. No sandbox sell was placed.'},
-  prodPreview:{phrase:'PREVIEW PRODUCTION 1 ORDER', input:'confirmProdPreview', msg:'msgProdPreview', go:'doProdPreview', toast:'Action server disabled. No production preview was run.'},
+  sandboxPlace:{input:'confirmSandboxPlace', msg:'msgSandboxPlace', go:'doSandboxPlace', phraseEl:'sandboxPlacePhrase', toast:'Action server disabled. No sandbox order was placed.'},
+  sandboxSell:{input:'confirmSandboxSell', msg:'msgSandboxSell', go:'doSandboxSell', phraseEl:'sandboxSellPhrase', toast:'Action server disabled. No sandbox sell was placed.'},
+  prodPreview:{input:'confirmProdPreview', msg:'msgProdPreview', go:'doProdPreview', toast:'Action server disabled. No production preview was run.'},
   liveLocked:{}
 };
 function openModal(name){
@@ -1726,6 +1735,10 @@ function openModal(name){
   overlay.classList.add('open');
   const cfg = MODAL_CONFIG[name];
   if(cfg && cfg.input){
+    const phrase = expectedConfirmationPhrase(name);
+    cfg.phrase = phrase;
+    const phraseEl = cfg.phraseEl ? document.getElementById(cfg.phraseEl) : overlay.querySelector(`[data-modal="${name}"] .confirm-phrase`);
+    if(phraseEl) phraseEl.textContent = phrase;
     const input = document.getElementById(cfg.input);
     input.value=''; const go = document.getElementById(cfg.go); go.classList.add('disabled'); go.disabled=true;
     const msg = document.getElementById(cfg.msg); msg.textContent='Confirmation required.'; msg.className='match-msg no';
@@ -1746,7 +1759,7 @@ function initModals(){
     const go = document.getElementById(cfg.go);
     const msg = document.getElementById(cfg.msg);
     input.addEventListener('input',()=>{
-      const ok = input.value.trim() === cfg.phrase;
+      const ok = input.value.trim() === (cfg.phrase || expectedConfirmationPhrase(name));
       go.classList.toggle('disabled', !ok); go.disabled = !ok;
       msg.textContent = ok ? (ACTIONS_ENABLED ? 'Confirmation matches. Server preflight still verifies preview manifest.' : 'Confirmation matches, but action server is disabled.') : 'Confirmation required.';
       msg.className = 'match-msg ' + (ok?'ok':'no');

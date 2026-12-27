@@ -9,7 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from projects.alphahunter.automation.automation_config import DEFAULT_CONFIG_PATH, load_config
+from projects.alphahunter.automation.automation_config import load_config
+from projects.alphahunter.trading.runtime_config import resolve_trading_automation_config_path
 from projects.alphahunter.automation.emailer import Emailer
 from projects.alphahunter.automation.smart_profiles.profile_preflight import run_profile_preflight, write_profile_failure
 from projects.alphahunter.broker.broker_audit import write_audit_event
@@ -45,7 +46,7 @@ DEFAULT_DIGEST_JSON = Path("projects/alphahunter/output/automation/digests/lates
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Qavorel production preview-only pipeline")
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH))
+    parser.add_argument("--config", default=None, help="Explicit local automation config. Defaults to automation_config.json or QAVOREL_AUTOMATION_CONFIG.")
     parser.add_argument("--digest-json")
     parser.add_argument("--prod-preview-source", choices=["fresh-run-ready-now", "latest-ready-now"], default="fresh-run-ready-now")
     parser.add_argument("--prod-preview-max-candidates", type=int, default=1)
@@ -56,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--profile-name", default="prod-preview-1")
     parser.add_argument("--allow-prod-preview-with-news-unavailable", action="store_true")
     args = parser.parse_args(argv)
-    config = load_config(args.config)
+    config = load_config(resolve_trading_automation_config_path(args.config))
     payload = run_production_preview_pipeline(
         config,
         digest_json_path=args.digest_json,

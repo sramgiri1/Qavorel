@@ -9,6 +9,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from projects.alphahunter.automation.digest.digest_safety import scan_dashboard_ui_copy
+
 from .dashboard_config import (
     CSS_PATH,
     DASHBOARD_ACTION_AUDIT_JSON,
@@ -107,7 +109,7 @@ def run_dashboard_quality(
     _check(checks, "home_no_later_phase_note", "Later phase" not in home_source)
     _check(checks, "production_place_disabled", data.get("production_place_enabled") is False or not data_text)
     _check(checks, "research_run_button_present", 'data-action-type="run_research"' in js_text and "Run Research" in js_text)
-    _check(checks, "research_ag_grid_present", "ag-grid-community" in html_text and "mountResearchGrid" in js_text and "researchGrid" in js_text)
+    _check(checks, "research_ag_grid_present", "ag-grid-community" in html_text and "integrity=" in html_text and "cdn.jsdelivr.net" not in html_text and "mountResearchGrid" in js_text and "researchGrid" in js_text)
     _check(checks, "research_summary_cards_present", "summaryCards" in data.get("research", {}) and "Research Ideas" in js_text and "Duplicates Merged" in js_text)
     _check(checks, "research_notice_banners_absent", "Research candidates are ideas, not execution tickets" not in js_text and "Many candidates have incomplete freshness data" not in js_text)
     _check(checks, "research_filter_chips_absent", "researchFilterChips" not in js_text and "data-research-filter" not in js_text)
@@ -116,6 +118,8 @@ def run_dashboard_quality(
     _check(checks, "research_duplicate_tickers_merged", _research_duplicates_merged(data))
     _check(checks, "research_next_step_present", _research_next_steps_present(data))
     _check(checks, "research_page_has_no_place_order_button", "Place Sandbox" not in _research_screen_source(js_text) and "Place Live" not in _research_screen_source(js_text))
+    research_copy = _research_screen_source(js_text) + "\n" + json.dumps(data.get("research", {}), sort_keys=True)
+    _check(checks, "research_ui_banned_phrases_absent", not scan_dashboard_ui_copy(research_copy))
     earnings_source = _earnings_screen_source(js_text)
     _check(checks, "earnings_page_has_date_picker", 'id="earningsDate"' in earnings_source and 'type="date"' in earnings_source)
     _check(checks, "earnings_page_has_analyze_button", "Analyze Earnings" in earnings_source and "analyze_earnings_date" in earnings_source)
@@ -363,7 +367,7 @@ def _research_quality_warnings(data: dict[str, Any]) -> list[str]:
             unknown_rows += 1
         if row.get("is_cache_fallback"):
             cache_rows += 1
-        if row.get("execution_readiness") == "Sandbox Review Possible":
+        if row.get("execution_readiness") in {"Sandbox Review Possible", "Research Setup Ready"}:
             sandbox_possible += 1
     if unknown_rows / len(candidates) > 0.5:
         warnings.append("Research candidates have incomplete quote/news/OHLCV freshness.")

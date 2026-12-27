@@ -18,7 +18,7 @@ from projects.alphahunter.branding.brand import PRODUCT_BRAND
 from .etrade_auth_flow import run_auth_flow
 from .etrade_config import credentials_from_env, load_etrade_config
 from .etrade_market_data import run_quote
-from .etrade_oauth_callback_server import wait_for_oauth_verifier
+from .etrade_oauth_callback_server import new_oauth_flow_id, wait_for_oauth_verifier
 from .etrade_token_store import load_token
 
 OUT = Path("projects/alphahunter/output/broker/etrade/auth")
@@ -108,7 +108,10 @@ def run_reauth_assistant(
         payload["next_command"] = f"python3 -m projects.alphahunter.automation.run_premarket --smart-profile broker-reauth-production --broker-verifier CODE" if env == "production" else "python3 -m projects.alphahunter.broker.etrade.etrade_reauth_assistant --sandbox --verifier CODE"
         write_audit_event(f"{env}_reauth_manual_required", environment=env, status="awaiting_verifier")
         if use_local_callback:
-            callback = wait_for_oauth_verifier(port=callback_port, timeout_seconds=timeout_seconds)
+            flow_id = new_oauth_flow_id()
+            payload["oauth_flow_id"] = flow_id
+            payload["oauth_callback_url"] = f"http://127.0.0.1:{int(callback_port)}/callback?flow_id={flow_id}"
+            callback = wait_for_oauth_verifier(port=callback_port, timeout_seconds=timeout_seconds, flow_id=flow_id)
             payload["callback_status"] = {key: value for key, value in callback.items() if key != "verifier"}
             if callback.get("status") == "captured" and callback.get("verifier"):
                 auth = run_auth_flow(cfg, login=True, verifier=str(callback["verifier"]))

@@ -57,6 +57,16 @@ def reconcile_with_broker(client: Any, account_id_key: str, *, ledger_positions:
         result["matched"] = False
         result["status"] = "broker_snapshot_failed"
         result["errors"] = snapshot["errors"]
+    if not result.get("matched"):
+        from projects.alphahunter.broker.broker_alerts import ALERT_RECONCILIATION_FAILURE, emit_broker_alert
+        from projects.alphahunter.broker.broker_audit import write_audit_event
+
+        write_audit_event("position_reconciliation_failed", status="blocked", details={"status": result.get("status"), "mismatches": result.get("mismatches")})
+        emit_broker_alert(
+            ALERT_RECONCILIATION_FAILURE,
+            message="Sandbox ledger and broker positions do not reconcile.",
+            details={"status": result.get("status"), "mismatches": result.get("mismatches"), "errors": result.get("errors")},
+        )
     return result
 
 

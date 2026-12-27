@@ -51,6 +51,9 @@ def trip_kill_switch(reason: str, *, details: dict[str, Any] | None = None) -> d
     }
     KILL_SWITCH_PATH.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     write_audit_event("runtime_kill_switch_tripped", status="blocked", details=payload)
+    from projects.alphahunter.broker.broker_alerts import ALERT_KILL_SWITCH, emit_broker_alert
+
+    emit_broker_alert(ALERT_KILL_SWITCH, message=reason, details=payload)
     return payload
 
 

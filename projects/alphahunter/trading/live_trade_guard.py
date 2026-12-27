@@ -151,9 +151,17 @@ def run_live_guard(
             sentiment_risk_mode="conservative",
             sentiment_check_required=True,
         )
+        if account_snapshot:
+            fill_request.open_order_tickers = [
+                str(item.get("ticker") or item.get("symbol") or "").upper()
+                for item in account_snapshot.get("open_orders") or []
+                if str(item.get("ticker") or item.get("symbol") or "").strip()
+            ]
+            fill_request.open_orders_loaded = True
         fill_result = run_execution_fill(
             fill_request,
             candidate_rows,
+            broker_client=client,
             automation_config={
                 "require_realtime_quotes": True,
                 "block_sandbox_if_delayed_quote": True,

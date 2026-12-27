@@ -782,7 +782,7 @@ def _research_summary(candidates: list[dict[str, Any]], raw_rows: list[Any]) -> 
         "researchIdeas": total,
         "entryReady": sum(1 for row in candidates if row.get("research_action") in {"Entry Ready", "Entry Zone Active"}),
         "watchlistOnly": sum(1 for row in candidates if row.get("research_action") in {"Watchlist Only", "Wait for Pullback", "Wait for Breakout", "Trigger Pending"}),
-        "sandboxReviewPossible": sum(1 for row in candidates if row.get("execution_readiness") == "Sandbox Review Possible"),
+        "sandboxReviewPossible": sum(1 for row in candidates if row.get("execution_readiness") in {"Sandbox Review Possible", "Research Setup Ready"}),
         "sandboxBlocked": sum(1 for row in candidates if row.get("execution_readiness") == "Sandbox Blocked"),
         "freshQuote": f"{sum(1 for row in candidates if _is_freshish(row.get('quote_freshness')))} / {total}",
         "freshNews": f"{sum(1 for row in candidates if _is_freshish(row.get('news_freshness')))} / {total}",
@@ -825,7 +825,7 @@ def _research_candidate_score(row: dict[str, Any]) -> int:
 
 def _research_candidate_view_score(view: ResearchCandidateView) -> int:
     score = 0
-    if view.execution_readiness == "Sandbox Review Possible":
+    if view.execution_readiness in {"Sandbox Review Possible", "Research Setup Ready"}:
         score += 100
     if view.research_action in {"Entry Ready", "Entry Zone Active"}:
         score += 80
@@ -905,9 +905,9 @@ def _research_action(row: dict[str, Any], blockers: list[str], quote: str, news:
 def _execution_readiness(row: dict[str, Any], research_action: str, blockers: list[str]) -> str:
     raw = str(row.get("execution_readiness") or row.get("readiness") or row.get("execution_eligibility") or "").lower()
     if raw == "eligible" or research_action in {"Entry Ready", "Entry Zone Active"} and not blockers:
-        return "Sandbox Review Possible"
-    if raw in {"sandbox eligible", "sandbox review possible"}:
-        return "Sandbox Review Possible"
+        return "Research Setup Ready"
+    if raw in {"sandbox eligible", "sandbox review possible", "research setup ready"}:
+        return "Research Setup Ready"
     if research_action == "Avoid New Entry":
         return "Sandbox Blocked"
     if blockers:
@@ -1364,9 +1364,10 @@ def _build_sandbox(records: dict[str, ArtifactRecord]) -> dict[str, Any]:
         ],
         "buyPlace": {
             "enabled": False,
+            "placeBridgeAvailable": False,
             "releaseStatus": release_status,
             "releaseStatusDisplay": _execution_release_display(release_status),
-            "blockers": list(buy_blockers["messages"]) + ["Confirmation phrase missing"],
+            "blockers": list(buy_blockers["messages"]) + ["Confirmation phrase missing", "Place-from-preview bridge is not available yet"],
             "confirmationPhrase": f"PLACE SANDBOX {eligible or requested or 10} ORDERS" if not buy_blockers.get("partial_batch") else f"PLACE SANDBOX PARTIAL {eligible} OF {requested} ORDERS",
         },
         "sellPositions": _sandbox_sell_positions(positions),
@@ -1384,8 +1385,9 @@ def _build_sandbox(records: dict[str, ArtifactRecord]) -> dict[str, Any]:
         ],
         "sellPlace": {
             "enabled": False,
-            "blockers": ["Positions not selected", "Sell preview not run", "Confirmation phrase missing"],
-            "confirmationPhrase": "SELL SANDBOX {TICKERS}",
+            "placeBridgeAvailable": False,
+            "blockers": ["Positions not selected", "Sell preview not run", "Confirmation phrase missing", "Place-from-preview bridge is not available yet"],
+            "confirmationPhrase": "SELL SANDBOX " + ",".join(str(item.get("ticker") or "") for item in _sandbox_sell_positions(positions) if item.get("ticker")) or "SELL SANDBOX TICKERS",
         },
         "safetyChecklist": [
             _check_item("Environment: Sandbox", True),

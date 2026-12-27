@@ -33,9 +33,9 @@
   },
   "research": {
     "candidates": [
-      {"ticker": "GPN", "trendView": "Bullish", "tradeAction": "Constructive entry", "readiness": "Sandbox Eligible", "source": "Screener", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "new", "sentiment": "Supportive"},
-      {"ticker": "PANW", "trendView": "Bullish", "tradeAction": "Pullback buy zone", "readiness": "Sandbox Eligible", "source": "Screener", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "new", "sentiment": "Supportive"},
-      {"ticker": "UCTT", "trendView": "Neutral Bullish", "tradeAction": "Range breakout watch", "readiness": "Sandbox Eligible", "source": "Earnings", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "repeat", "sentiment": "Mixed"},
+      {"ticker": "GPN", "trendView": "Bullish", "tradeAction": "Constructive entry", "readiness": "Research Setup Ready", "source": "Screener", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "new", "sentiment": "Supportive"},
+      {"ticker": "PANW", "trendView": "Bullish", "tradeAction": "Pullback watch zone", "readiness": "Research Setup Ready", "source": "Screener", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "new", "sentiment": "Supportive"},
+      {"ticker": "UCTT", "trendView": "Neutral Bullish", "tradeAction": "Range breakout watch", "readiness": "Research Setup Ready", "source": "Earnings", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "repeat", "sentiment": "Mixed"},
       {"ticker": "CRDO", "trendView": "Neutral Bullish", "tradeAction": "Weak R/R \u2014 tactical stop", "readiness": "Analysis", "source": "Watchlist", "quote": "fresh", "news": "stale", "ohlcv": "fresh", "repeat": "repeat", "sentiment": "Mixed"},
       {"ticker": "DELL", "trendView": "Neutral", "tradeAction": "No active entry", "readiness": "Analysis", "source": "Screener", "quote": "fresh", "news": "fresh", "ohlcv": "stale", "repeat": "new", "sentiment": "Mixed"},
       {"ticker": "ON", "trendView": "Bearish", "tradeAction": "Severe negative catalyst", "readiness": "Excluded", "source": "Earnings", "quote": "fresh", "news": "fresh", "ohlcv": "fresh", "repeat": "new", "sentiment": "Weak"}
@@ -70,8 +70,18 @@
       "liveOrdersPlaced": 0,
       "previewBeforePlace": "required"
     },
-    "buyConfirmPhrase": "PLACE SANDBOX 10 ORDERS",
+    "buyConfirmPhrase": "PLACE SANDBOX 3 ORDERS",
     "sellConfirmPhrase": "SELL SANDBOX GOOGL,V",
+    "buyPlace": {
+      "enabled": false,
+      "placeBridgeAvailable": false,
+      "confirmationPhrase": "PLACE SANDBOX 3 ORDERS"
+    },
+    "sellPlace": {
+      "enabled": false,
+      "placeBridgeAvailable": false,
+      "confirmationPhrase": "SELL SANDBOX GOOGL,V,NVDA"
+    },
     "positions": [
       {"ticker": "GOOGL", "qty": 12, "avg": "168.40", "last": "176.12"},
       {"ticker": "V", "qty": 8, "avg": "281.10", "last": "289.55"},

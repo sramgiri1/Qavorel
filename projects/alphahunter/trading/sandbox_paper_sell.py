@@ -10,7 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from projects.alphahunter.automation.automation_config import DEFAULT_CONFIG_PATH, load_config
+from projects.alphahunter.automation.automation_config import load_config
+from projects.alphahunter.trading.runtime_config import resolve_trading_automation_config_path
 from projects.alphahunter.automation.email_system.email_cards import order_card
 from projects.alphahunter.automation.email_system.email_contract import build_contract
 from projects.alphahunter.automation.email_system.email_context import report_status_from_payload, safety_from_payload, source_confidence_from_payload
@@ -54,7 +55,7 @@ def run_sandbox_paper_sell(
     dry_run: bool = False,
     client: Any | None = None,
 ) -> dict[str, Any]:
-    cfg = automation_config or load_config(DEFAULT_CONFIG_PATH)
+    cfg = automation_config or load_config(resolve_trading_automation_config_path())
     requested = _tickers(tickers)
     write_audit_event("sandbox_sell_requested", environment="sandbox", status="requested", details={"tickers": requested, "source": source})
     account_id_key = None

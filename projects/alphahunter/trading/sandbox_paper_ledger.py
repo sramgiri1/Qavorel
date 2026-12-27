@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import fcntl
 import html
 import json
+import os
+import tempfile
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from projects.alphahunter.broker.broker_redaction import redact
 from projects.alphahunter.branding.brand import PRODUCT_BRAND, brand_metadata
@@ -18,14 +22,48 @@ LEDGER_JSONL = OUT / "sandbox_paper_ledger.jsonl"
 POSITIONS_JSON = OUT / "sandbox_paper_positions.json"
 POSITIONS_HTML = OUT / "sandbox_paper_positions.html"
 LATEST_ORDERS_JSON = OUT / "latest_sandbox_paper_orders.json"
+LEDGER_LOCK = OUT / "sandbox_paper_ledger.lock"
 
 
 def new_qavorel_order_id() -> str:
     return f"qavorel-sbx-{uuid.uuid4()}"
 
 
+def _lock_path() -> Path:
+    return Path(OUT) / "sandbox_paper_ledger.lock"
+
+
+@contextmanager
+def ledger_lock(*, exclusive: bool = True) -> Iterator[None]:
+    """Serialize ledger readers and writers across dashboard and CLI processes."""
+    Path(OUT).mkdir(parents=True, exist_ok=True)
+    lock_path = _lock_path()
+    with lock_path.open("a+", encoding="utf-8") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_name, path)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
 def append_ledger_event(event: dict[str, Any]) -> dict[str, Any]:
-    OUT.mkdir(parents=True, exist_ok=True)
     payload = {
         "qavorel_order_id": event.get("qavorel_order_id") or new_qavorel_order_id(),
         "created_at": event.get("created_at") or _now(),
@@ -35,12 +73,18 @@ def append_ledger_event(event: dict[str, Any]) -> dict[str, Any]:
         **event,
     }
     safe = redact(payload)
-    rows = read_ledger_events()
-    rows.append(safe)
-    LEDGER_JSON.write_text(json.dumps({"events": rows, **brand_metadata(), "generated_at": _now()}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    with LEDGER_JSONL.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(safe, sort_keys=True) + "\n")
-    write_positions_outputs()
+    with ledger_lock(exclusive=True):
+        rows = _read_ledger_events_unlocked()
+        rows.append(safe)
+        _atomic_write_text(
+            LEDGER_JSON,
+            json.dumps({"events": rows, **brand_metadata(), "generated_at": _now()}, indent=2, sort_keys=True) + "\n",
+        )
+        with LEDGER_JSONL.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(safe, sort_keys=True) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        _write_positions_outputs_unlocked()
     return safe
 
 
@@ -136,6 +180,11 @@ def _notional(quantity: Any, price: Any) -> float | None:
 
 
 def read_ledger_events(path: str | Path | None = None) -> list[dict[str, Any]]:
+    with ledger_lock(exclusive=False):
+        return _read_ledger_events_unlocked(path)
+
+
+def _read_ledger_events_unlocked(path: str | Path | None = None) -> list[dict[str, Any]]:
     ledger_path = Path(path) if path else LEDGER_JSON
     if ledger_path.exists():
         try:
@@ -314,17 +363,25 @@ def _bootstrap_events_from_latest_orders() -> list[dict[str, Any]]:
         )
     if rows:
         OUT.mkdir(parents=True, exist_ok=True)
-        LEDGER_JSON.write_text(json.dumps({"events": redact(rows), **brand_metadata(), "generated_at": _now(), "source": "bootstrap_latest_sandbox_paper_orders"}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        LEDGER_JSONL.write_text("\n".join(json.dumps(redact(row), sort_keys=True) for row in rows) + "\n", encoding="utf-8")
+        _atomic_write_text(
+            LEDGER_JSON,
+            json.dumps({"events": redact(rows), **brand_metadata(), "generated_at": _now(), "source": "bootstrap_latest_sandbox_paper_orders"}, indent=2, sort_keys=True) + "\n",
+        )
+        _atomic_write_text(LEDGER_JSONL, "\n".join(json.dumps(redact(row), sort_keys=True) for row in rows) + "\n")
     return rows
 
 
 def write_positions_outputs() -> dict[str, str]:
+    with ledger_lock(exclusive=True):
+        return _write_positions_outputs_unlocked()
+
+
+def _write_positions_outputs_unlocked() -> dict[str, str]:
     OUT.mkdir(parents=True, exist_ok=True)
-    positions = compute_positions()
+    positions = compute_positions(_read_ledger_events_unlocked())
     payload = {**brand_metadata(), "generated_at": _now(), "positions": positions}
-    POSITIONS_JSON.write_text(json.dumps(redact(payload), indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    POSITIONS_HTML.write_text(render_positions_html(payload), encoding="utf-8")
+    _atomic_write_text(POSITIONS_JSON, json.dumps(redact(payload), indent=2, sort_keys=True) + "\n")
+    _atomic_write_text(POSITIONS_HTML, render_positions_html(payload))
     return {"json": str(POSITIONS_JSON), "html": str(POSITIONS_HTML)}
 
 

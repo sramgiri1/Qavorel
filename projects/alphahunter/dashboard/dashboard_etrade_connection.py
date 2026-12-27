@@ -271,6 +271,9 @@ def submit_oauth_verifier(*, environment: str, flow_id: str, verifier_code: str)
         result = _base_action_result(env, "failed", "Login flow expired. Click Fix E*TRADE Connection again.")
         result["repair_state"] = "token_expired_login_required"
         _write_oauth_flow(result)
+        from projects.alphahunter.broker.broker_alerts import ALERT_OAUTH_TOKEN_EXPIRY, emit_broker_alert
+
+        emit_broker_alert(ALERT_OAUTH_TOKEN_EXPIRY, message="E*TRADE OAuth login flow expired.", environment=env, details={"flow_id": flow_id})
         return result
     verifier = str(verifier_code or "").strip()
     if not VERIFIER_RE.match(verifier):

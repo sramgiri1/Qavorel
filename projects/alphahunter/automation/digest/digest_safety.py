@@ -91,6 +91,25 @@ def find_banned_language(text: str) -> list[str]:
     return found
 
 
+DASHBOARD_RESEARCH_BANNED_PATTERNS = BANNED_PATTERNS + [
+    r"\bsandbox eligible\b",
+    r"\bpullback buy zone\b",
+    r"\bbuy zone\b",
+]
+
+
+def scan_dashboard_ui_copy(text: str) -> list[str]:
+    """Scan dashboard research/UI copy with the digest banned-phrase rules."""
+    found = find_banned_language(text)
+    lowered = text or ""
+    for pattern in DASHBOARD_RESEARCH_BANNED_PATTERNS:
+        if re.search(pattern, lowered, flags=re.IGNORECASE):
+            token = pattern.replace(r"\b", "").replace("\\", "")
+            if token not in found:
+                found.append(token)
+    return found
+
+
 def find_secret_leaks(text: str, *, fake_secret_values: list[str] | None = None) -> list[str]:
     leaks: list[str] = []
     values = list(fake_secret_values or [])
