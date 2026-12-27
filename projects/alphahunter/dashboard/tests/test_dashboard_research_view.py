@@ -45,7 +45,7 @@ def test_research_candidate_view_merges_duplicate_tickers_and_preserves_evidence
     tickers = [row["ticker"] for row in rows]
     assert tickers.count("MSFT") == 1
     msft = next(row for row in rows if row["ticker"] == "MSFT")
-    assert msft["execution_readiness"] == "Sandbox Review Possible"
+    assert msft["execution_readiness"] == "Research Setup Ready"
     assert "live_quote_computed_mover" in msft["source_pools"]
     assert "fresh_quote_refreshed_setup" in msft["source_pools"]
     assert len(msft["raw_evidence"]) == 2

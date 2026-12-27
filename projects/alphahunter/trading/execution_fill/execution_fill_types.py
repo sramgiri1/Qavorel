@@ -38,6 +38,8 @@ class ExecutionFillRequest:
     candidate_universe: str = "digest"
     exclude_existing_holdings: bool = False
     exclude_open_orders: bool = True
+    open_order_tickers: list[str] = field(default_factory=list)
+    open_orders_loaded: bool = False
     exclude_already_tested_tickers: bool = True
     allow_repeat_tickers: bool = False
     allow_partial_execution_batch: bool = False

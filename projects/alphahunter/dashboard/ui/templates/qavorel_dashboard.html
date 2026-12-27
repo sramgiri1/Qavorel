@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Qavorel Dashboard</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/styles/ag-grid.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/styles/ag-theme-quartz.css">
+<link rel="stylesheet" href="vendor/ag-grid/ag-grid.css" integrity="sha384-gIsz6JTVbF5eW0CcuAljKL2kOE400G4TjBH3CBtGXjf8BkjmC5x9jp4Y+bYa7HKA" crossorigin="anonymous">
+<link rel="stylesheet" href="vendor/ag-grid/ag-theme-quartz.css" integrity="sha384-bH6bJyGdKmdCV+hlDWtv+dVLH5shFT5aKgGRKceh40t3vt171XksCejZ5ebqZVn0" crossorigin="anonymous">
 <link rel="stylesheet" href="{{ css_href }}">
 </head>
 <body>
@@ -61,7 +61,7 @@
     <div class="modal-head"><div class="m-title"><span class="ico" data-ico="box"></span> Confirm Sandbox Batch</div></div>
     <div class="modal-body">
       <p>You are about to place a <strong>sandbox</strong> batch. No production endpoint is used and no live orders are placed. Type the confirmation phrase to enable placement.</p>
-      <div class="confirm-phrase">PLACE SANDBOX 10 ORDERS</div>
+      <div class="confirm-phrase" id="sandboxPlacePhrase">PLACE SANDBOX ORDERS</div>
       <input class="input mono" id="confirmSandboxPlace" placeholder="Type confirmation phrase…" autocomplete="off">
       <div class="match-msg no" id="msgSandboxPlace">Confirmation required.</div>
     </div>
@@ -76,7 +76,7 @@
     <div class="modal-head"><div class="m-title"><span class="ico" data-ico="box"></span> Confirm Sandbox Sell</div></div>
     <div class="modal-body">
       <p>Sandbox sell preview confirmed. Type the confirmation phrase to enable the sell order. Sandbox only — no production endpoint.</p>
-      <div class="confirm-phrase">SELL SANDBOX GOOGL,V</div>
+      <div class="confirm-phrase" id="sandboxSellPhrase">SELL SANDBOX TICKERS</div>
       <input class="input mono" id="confirmSandboxSell" placeholder="Type confirmation phrase…" autocomplete="off">
       <div class="match-msg no" id="msgSandboxSell">Confirmation required.</div>
     </div>
@@ -117,7 +117,7 @@
 <div class="toast" id="toast"><span class="ico t-ico" data-ico="check"></span><span id="toastMsg"></span></div>
 
 <script id="qavorel-dashboard-data" type="application/json">{{ dashboard_data_json }}</script>
-<script src="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/dist/ag-grid-community.min.js"></script>
+<script src="vendor/ag-grid/ag-grid-community.min.js" integrity="sha384-OEiOpwgvTUxOUC72SwfU8zDqZrWBwr0YNPNhovPbjCxdaTD0cLxMHBew/o8zuRln" crossorigin="anonymous"></script>
 <script src="{{ js_src }}"></script>
 </body>
 </html>

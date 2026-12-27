@@ -20,11 +20,16 @@ class NoLiveApiRequiredTests(unittest.TestCase):
         self.assertEqual(0, result.reports_failed)
         self.assertGreaterEqual(result.reports_generated, 1)
 
-    def test_no_trading_functionality_is_added(self):
+    def test_agents_do_not_unlock_live_trading(self):
+        from projects.alphahunter.broker.etrade.etrade_config import load_etrade_config
+        from projects.alphahunter.trading.live_readiness import live_lock_status
+
         source = "\n".join(path.read_text(encoding="utf-8") for path in AGENTS_DIR.glob("*.py"))
         self.assertNotIn("place_order", source)
         self.assertNotIn("execute_trade", source)
-        self.assertNotIn("broker", source.lower())
+        status = live_lock_status(load_etrade_config())
+        self.assertTrue(status["live_trading_locked"])
+        self.assertTrue(status["production_place_disabled"])
 
 
 if __name__ == "__main__":

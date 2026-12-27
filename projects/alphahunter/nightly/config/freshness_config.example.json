@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "freshness_name": "alphahunter_m16b_data_freshness",
+  "freshness_name": "qavorel_m16b_data_freshness",
   "enabled": true,
   "local_only_mode": true,
   "input_files": {

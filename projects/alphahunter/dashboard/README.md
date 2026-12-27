@@ -3,15 +3,32 @@
 This module renders the local Qavorel dashboard from source mock data or the
 latest generated Qavorel artifacts.
 
-M29A.2 is read-only:
+The dashboard has two localhost modes:
 
-- No backend action server is enabled.
-- Frontend buttons are placeholders or report links only.
-- No scanner, provider, broker preview, sandbox place, production preview,
-  production place, or live order is launched from the dashboard.
-- Production place does not exist.
-- Live placement remains locked.
-- Dashboard state is display state only, not a source of truth.
+- **Monitor mode (default).** `--serve` binds to `127.0.0.1` and serves generated
+  artifacts. POST/PUT/DELETE return 405. Buttons stay disabled unless the action
+  server is enabled.
+- **Action-server mode.** Restart with `--dashboard-actions-enabled` to expose
+  the local action server. Approved workflows can then run from the dashboard,
+  including research refresh, sandbox preview, production preview, and E*TRADE
+  connection actions.
+
+## Action server, token security, and broker actions
+
+When `--dashboard-actions-enabled` is set:
+
+- The server creates or reuses a localhost session token stored with `0600`
+  permissions.
+- Browser actions must send that bearer token. Status GETs also require it.
+- The token is not written into served dashboard JSON or HTML.
+- Broker actions stay behind confirmation phrases, preview manifests, and the
+  existing live-lock / sandbox gates.
+- Production place does not exist. Live placement remains locked.
+- Place-from-preview stays hidden/disabled until the dashboard place bridge is
+  explicitly supported. Preview can still run.
+
+OAuth authorization URLs are not returned to the browser. The dashboard uses a
+local redirect path bound to a one-time `flow_id`.
 
 ## Real Artifact Dashboard
 
@@ -27,12 +44,21 @@ Outputs:
 
 ## Localhost Viewer
 
+Monitor-only:
+
 ```bash
-python3 -m projects.alphahunter.dashboard.qavorel_dashboard --generate --real-artifacts --serve --port 8766 --open
+python3 -m projects.alphahunter.dashboard.qavorel_dashboard --generate --real-artifacts --serve --port 8766
 ```
 
-The viewer binds to `127.0.0.1` and serves only
-`projects/alphahunter/output`. POST, PUT, and DELETE return 405.
+Action server enabled:
+
+```bash
+python3 -m projects.alphahunter.dashboard.qavorel_dashboard --generate --real-artifacts --serve --port 8766 --dashboard-actions-enabled
+```
+
+The viewer binds to `127.0.0.1` and serves `projects/alphahunter/output`.
+Responses include a strict Content-Security-Policy. AG Grid is vendored locally
+under `dashboard/ui/static/vendor/ag-grid/`.
 
 ## Static Mockup
 

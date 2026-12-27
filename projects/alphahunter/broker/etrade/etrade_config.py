@@ -9,7 +9,13 @@ from projects.alphahunter.branding.brand_migration import get_env
 from projects.alphahunter.broker.broker_config import env_bool, load_json_config
 from projects.alphahunter.broker.broker_redaction import redact
 
-DEFAULT_CONFIG_PATH = Path("projects/alphahunter/broker/etrade/etrade_config.example.json")
+EXAMPLE_CONFIG_PATH = Path("projects/alphahunter/broker/etrade/etrade_config.example.json")
+LOCAL_CONFIG_PATH = Path("projects/alphahunter/broker/etrade/etrade_config.json")
+DEFAULT_CONFIG_PATH = LOCAL_CONFIG_PATH
+
+
+class MissingBrokerConfigError(FileNotFoundError):
+    """Raised when broker/trading runtime cannot find an explicit local config."""
 
 DEFAULT_ETRADE_CONFIG: dict[str, Any] = {
     "schema_version": "1.0.0",
@@ -63,6 +69,7 @@ DEFAULT_ETRADE_CONFIG: dict[str, Any] = {
         "max_daily_order_notional": 1000,
         "max_new_positions_per_day": 1,
         "max_open_alphahunter_positions": 5,
+        "max_open_qavorel_positions": 5,
         "max_symbol_position_notional": 1000,
         "max_sector_exposure_increase": 0.15,
         "max_daily_loss_notional": 200,
@@ -108,8 +115,34 @@ DEFAULT_ETRADE_CONFIG: dict[str, Any] = {
 }
 
 
+def resolve_etrade_config_path(path: str | Path | None = None) -> Path:
+    if path:
+        resolved = Path(path)
+        if not resolved.exists():
+            raise MissingBrokerConfigError(
+                f"E*TRADE config not found at {resolved}. Copy {EXAMPLE_CONFIG_PATH} to {LOCAL_CONFIG_PATH} "
+                "or set QAVOREL_ETRADE_CONFIG to an explicit local config path."
+            )
+        return resolved
+    env_path = get_env("ALPHAHUNTER_ETRADE_CONFIG")
+    if env_path:
+        resolved = Path(env_path)
+        if not resolved.exists():
+            raise MissingBrokerConfigError(
+                f"QAVOREL_ETRADE_CONFIG/ALPHAHUNTER_ETRADE_CONFIG points to missing file {resolved}. "
+                f"Copy {EXAMPLE_CONFIG_PATH} to that path or update the environment variable."
+            )
+        return resolved
+    if LOCAL_CONFIG_PATH.exists():
+        return LOCAL_CONFIG_PATH
+    raise MissingBrokerConfigError(
+        f"E*TRADE runtime requires an explicit local config. Copy {EXAMPLE_CONFIG_PATH} to {LOCAL_CONFIG_PATH} "
+        "or set QAVOREL_ETRADE_CONFIG. Example JSON files are templates only and are not loaded as runtime defaults."
+    )
+
+
 def load_etrade_config(path: str | Path | None = None) -> dict[str, Any]:
-    config = load_json_config(path or DEFAULT_CONFIG_PATH, DEFAULT_ETRADE_CONFIG)
+    config = load_json_config(resolve_etrade_config_path(path), DEFAULT_ETRADE_CONFIG)
     config["enabled"] = env_bool("ALPHAHUNTER_ETRADE_ENABLED", bool(config.get("enabled")))
     config["mode"] = get_env("ALPHAHUNTER_ETRADE_MODE", str(config.get("mode", "disabled")))
     config["environment"] = get_env("ALPHAHUNTER_ETRADE_ENV", str(config.get("environment", "sandbox")))

@@ -10,7 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from projects.alphahunter.automation.automation_config import DEFAULT_CONFIG_PATH, load_config
+from projects.alphahunter.automation.automation_config import load_config
+from projects.alphahunter.trading.runtime_config import resolve_trading_automation_config_path
 from projects.alphahunter.automation.emailer import Emailer
 from projects.alphahunter.broker.broker_audit import write_audit_event
 from projects.alphahunter.broker.broker_errors import BrokerOrderError, BrokerSafetyError
@@ -46,7 +47,7 @@ DEFAULT_DIGEST_JSON = Path("projects/alphahunter/output/automation/digests/lates
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Qavorel sandbox paper trading utilities")
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH))
+    parser.add_argument("--config", default=None, help="Explicit local automation config. Defaults to automation_config.json or QAVOREL_AUTOMATION_CONFIG.")
     parser.add_argument("--sandbox-paper-list-orders", action="store_true")
     parser.add_argument("--sandbox-paper-list-positions", action="store_true")
     parser.add_argument("--sandbox-paper-portfolio-performance", action="store_true")
@@ -65,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--send-sandbox-sell-email", action="store_true")
     parser.add_argument("--cancel-sandbox-sell-after-place", action="store_true")
     args = parser.parse_args(argv)
-    config = load_config(args.config)
+    config = load_config(resolve_trading_automation_config_path(args.config))
     if args.sandbox_paper_list_orders:
         from .sandbox_paper_list import list_sandbox_orders
 
@@ -208,6 +209,22 @@ def run_sandbox_paper_pipeline(
     max_total_candidates = _number(automation_config.get("_fill_max_total_candidates") or automation_config.get("fill_max_total_candidates"))
     if max_total_candidates and max_total_candidates > 0:
         fill_request.max_total_candidates = int(max_total_candidates)
+    account_id_key_for_fill = None
+    try:
+        account_id_key_for_fill = resolve_account_id_key(environment="sandbox", required=False)
+    except Exception:
+        account_id_key_for_fill = None
+    if confirm_place and client is not None and account_id_key_for_fill:
+        try:
+            snapshot = load_account_snapshot(client, str(account_id_key_for_fill))
+            fill_request.open_order_tickers = [
+                str(item.get("ticker") or "").upper()
+                for item in snapshot.get("open_orders") or []
+                if str(item.get("ticker") or "").strip()
+            ]
+            fill_request.open_orders_loaded = True
+        except Exception:
+            fill_request.open_orders_loaded = False
     fill_result = run_execution_fill(
         fill_request,
         candidates,
@@ -216,6 +233,8 @@ def run_sandbox_paper_pipeline(
         news_validator=_execution_news_validator if _sandbox_news_check_enabled(automation_config) else None,
         ticket_builder=_sandbox_execution_ticket_builder,
         account_id_key_source=account_source,
+        broker_client=client if confirm_place else None,
+        account_id_key=str(account_id_key_for_fill) if confirm_place and account_id_key_for_fill else None,
     )
     tickets: list[SandboxPaperTradeTicket] = list(fill_result.tickets_for_broker)
     rejected: list[dict[str, Any]] = list(fill_result.rejections)

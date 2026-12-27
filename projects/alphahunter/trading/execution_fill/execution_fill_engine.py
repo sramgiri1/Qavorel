@@ -34,6 +34,8 @@ def run_execution_fill(
     account_id_key_source: str = "unresolved",
     write_outputs: bool = True,
     producers: list[ExecutionCandidateProducer] | None = None,
+    broker_client: Any | None = None,
+    account_id_key: str | None = None,
 ) -> ExecutionFillResult:
     """Build execution-eligible tickets from candidate pools without weakening gates."""
 
@@ -88,6 +90,7 @@ def run_execution_fill(
     )
     sentiment_rows: list[dict[str, Any]] = []
     open_positions = _open_position_map(request) if request.exclude_existing_holdings else {}
+    open_order_tickers = _open_order_ticker_set(request, broker_client=broker_client, account_id_key=account_id_key) if request.exclude_open_orders else set()
     evidence: list[ExecutionCandidateEvidence] = []
     rejections: list[dict[str, Any]] = []
     skipped_existing: list[dict[str, Any]] = []
@@ -176,6 +179,21 @@ def run_execution_fill(
                     evidence.append(ev)
                     rejections.append(rejection_record(candidate, "existing_holding_excluded"))
                     write_audit_event("execution_candidate_existing_holding_excluded", environment=request.broker_environment, status="blocked", details=item)
+                    continue
+                ev.open_order_status = "not_checked" if not request.exclude_open_orders else "none"
+                if ticker and ticker in open_order_tickers:
+                    item = {
+                        "ticker": ticker,
+                        "source_section": candidate.get("source_section"),
+                        "source_pool": candidate.get("source_pool"),
+                        "producer_name": producer_name,
+                        "reason": "open_order_excluded",
+                    }
+                    ev.open_order_status = "excluded"
+                    mark_skipped(ev, "open_order_excluded")
+                    evidence.append(ev)
+                    rejections.append(rejection_record(candidate, "open_order_excluded"))
+                    write_audit_event("execution_candidate_open_order_excluded", environment=request.broker_environment, status="blocked", details=item)
                     continue
                 if request.strict_live_source_requirement and request.selection_mode == "live-first" and source_pool in {"current_email_section", "latest_artifact_only", "stale_cache"}:
                     reason = "current_email_fallback_not_allowed_as_live_source"
@@ -378,6 +396,68 @@ def _open_position_map(request: ExecutionFillRequest) -> dict[str, dict[str, Any
         for position in positions
         if int(_number(position.get("net_quantity")) or 0) > 0
     }
+
+
+def _open_order_ticker_set(
+    request: ExecutionFillRequest,
+    *,
+    broker_client: Any | None = None,
+    account_id_key: str | None = None,
+) -> set[str]:
+    tickers = {str(item).upper() for item in request.open_order_tickers if str(item).strip()}
+    if request.open_orders_loaded or tickers:
+        request.open_orders_loaded = True
+        request.open_order_tickers = sorted(tickers)
+        return tickers
+    loaded = _fetch_broker_open_order_tickers(broker_client, account_id_key)
+    if loaded is None:
+        loaded = _read_cached_open_order_tickers()
+    request.open_order_tickers = sorted(loaded)
+    request.open_orders_loaded = True
+    return set(loaded)
+
+
+def _fetch_broker_open_order_tickers(broker_client: Any | None, account_id_key: str | None) -> list[str] | None:
+    if broker_client is None or not account_id_key:
+        return None
+    try:
+        from projects.alphahunter.trading.broker_account_state import load_account_snapshot, open_order_tickers
+
+        snapshot = load_account_snapshot(broker_client, str(account_id_key))
+        return [ticker for ticker in open_order_tickers(snapshot.get("open_orders") or []) if ticker]
+    except Exception:
+        return None
+
+
+def _read_cached_open_order_tickers() -> list[str]:
+    from pathlib import Path
+    import json
+
+    candidates = [
+        Path("projects/alphahunter/output/broker/etrade/latest_account_snapshot.json"),
+        Path("projects/alphahunter/output/trading/latest_account_snapshot.json"),
+        Path("projects/alphahunter/output/trading/sandbox_paper/latest_account_snapshot.json"),
+    ]
+    for path in candidates:
+        if not path.exists():
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        orders = payload.get("open_orders") if isinstance(payload, dict) else None
+        if not isinstance(orders, list):
+            continue
+        tickers = []
+        for item in orders:
+            if isinstance(item, dict):
+                ticker = str(item.get("ticker") or item.get("symbol") or "").upper()
+            else:
+                ticker = str(item or "").upper()
+            if ticker:
+                tickers.append(ticker)
+        return tickers
+    return []
 
 
 def _search_terminal_status(

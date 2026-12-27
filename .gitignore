@@ -1,4 +1,7 @@
 # Credentials and local configuration
+projects/alphahunter/broker/etrade/etrade_config.json
+projects/alphahunter/automation/config/automation_config.json
+projects/alphahunter/trading/trade_config.json
 .env
 .env.*
 *.env

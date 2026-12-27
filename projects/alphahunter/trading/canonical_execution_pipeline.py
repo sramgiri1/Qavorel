@@ -68,6 +68,14 @@ def run_canonical_execution_pipeline(
     if stale_rows:
         raise BrokerOrderError("Stale fallback report is non-actionable; order ticket generation is blocked.")
 
+    snapshot = account_snapshot or {"positions": [], "open_orders": [], "buying_power": None, "account_value": None}
+    if request.exclude_open_orders:
+        request.open_order_tickers = [
+            str(item.get("ticker") or item.get("symbol") or "").upper()
+            for item in snapshot.get("open_orders") or []
+            if str(item.get("ticker") or item.get("symbol") or "").strip()
+        ]
+        request.open_orders_loaded = True
     fill_result = run_execution_fill(
         request,
         candidates,
@@ -78,7 +86,6 @@ def run_canonical_execution_pipeline(
         write_outputs=write_outputs,
     )
     payload["execution_fill"] = fill_result.to_dict()
-    snapshot = account_snapshot or {"positions": [], "open_orders": [], "buying_power": None, "account_value": None}
     existing = [str(item.get("ticker") or "").upper() for item in snapshot.get("positions") or []]
     open_orders = [str(item.get("ticker") or item.get("symbol") or "").upper() for item in snapshot.get("open_orders") or []]
     built: list[dict[str, Any]] = []

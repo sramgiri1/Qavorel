@@ -1,8 +1,15 @@
-"""Simple 0-100 MVP scoring for AlphaHunter nightly scanner candidates."""
+"""Simple 0-100 MVP scoring for Qavorel nightly scanner candidates.
+
+This operational scorer is distinct from the phase package in ``scoring/``.
+Both emit records that can be normalized through
+``projects.alphahunter.contracts.research_contracts``.
+"""
 
 from __future__ import annotations
 
 from typing import Any
+
+from projects.alphahunter.contracts.research_contracts import CONTRACT_VERSION
 
 
 def clamp(value: float, low: float, high: float) -> float:
@@ -33,6 +40,8 @@ def score_candidate(signals: dict[str, Any], tailwind: dict[str, Any], risk_pena
         "provider_sources": signals.get("provider_sources", {}),
         "provider_warnings": signals.get("provider_warnings", []),
         "provider_conflicts": signals.get("provider_conflicts", []),
+        "contract_version": CONTRACT_VERSION,
+        "score_source": "nightly_operational",
     }
 
 

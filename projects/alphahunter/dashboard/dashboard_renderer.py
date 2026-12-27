@@ -39,6 +39,17 @@ def _json_for_script_tag(payload: dict[str, Any]) -> str:
     )
 
 
+def _copy_vendor_assets(output_dir: Path) -> None:
+    source = CSS_PATH.parent / "vendor" / "ag-grid"
+    target = Path(output_dir) / "vendor" / "ag-grid"
+    if not source.exists():
+        return
+    target.mkdir(parents=True, exist_ok=True)
+    for path in source.iterdir():
+        if path.is_file():
+            shutil.copyfile(path, target / path.name)
+
+
 def _versioned_asset_name(output_name: str, source_path: Path) -> str:
     version = source_path.stat().st_mtime_ns
     return f"{output_name}?v={version}"
@@ -73,6 +84,7 @@ def generate_dashboard_mockup(*, output_dir: str | Path = OUTPUT_DIR, state: Das
     html_path.write_text(html_text, encoding="utf-8")
     shutil.copyfile(CSS_PATH, css_path)
     shutil.copyfile(JS_PATH, js_path)
+    _copy_vendor_assets(out)
     data_path.write_text(json.dumps(dashboard_state.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return {
         "html": str(html_path),
@@ -110,6 +122,7 @@ def generate_dashboard(
     )
     shutil.copyfile(CSS_PATH, css_path)
     shutil.copyfile(JS_PATH, js_path)
+    _copy_vendor_assets(out)
     data_path.write_text(json.dumps(dashboard_state.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     previews = generate_dashboard_report_previews(artifact_root=artifact_root, output_dir=out / "report_previews")
     return {

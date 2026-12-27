@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import Any
 
 from projects.alphahunter.branding.brand import brand_metadata
-from projects.alphahunter.nightly.earnings_setups.earnings_setup_builder import finalize_earnings_setup_row
-from projects.alphahunter.nightly.earnings_setups.earnings_setup_integration import finalize_earnings_setup_outputs, prepare_earnings_setup_inputs
+from projects.alphahunter.nightly.earnings_setup_refresh.earnings_setup_builder import finalize_earnings_setup_row
+from projects.alphahunter.nightly.earnings_setup_refresh.earnings_setup_integration import finalize_earnings_setup_outputs, prepare_earnings_setup_inputs
 from projects.alphahunter.nightly.config import resolve_path
 from projects.alphahunter.nightly.research_plans.research_plan_builder import _build_card
 

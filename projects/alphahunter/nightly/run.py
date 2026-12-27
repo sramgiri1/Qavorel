@@ -13,8 +13,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, repo_root)
     from projects.alphahunter.nightly.alerts.alert_config import alerts_enabled, load_alert_config
     from projects.alphahunter.nightly.alerts.alert_integration import run_alerts, write_alert_error
-    from projects.alphahunter.nightly.backtest.backtest_config import backtest_enabled, load_backtest_config
-    from projects.alphahunter.nightly.backtest.backtest_integration import run_lightweight_backtest, write_backtest_error
+    from projects.alphahunter.nightly.lightweight_backtest.backtest_config import backtest_enabled, load_backtest_config
+    from projects.alphahunter.nightly.lightweight_backtest.backtest_integration import run_lightweight_backtest, write_backtest_error
     from projects.alphahunter.nightly.calibration.calibration_config import calibration_enabled, load_calibration_config
     from projects.alphahunter.nightly.calibration.calibration_report import run_calibration, write_calibration_error
     from projects.alphahunter.nightly.config import DEFAULT_CONFIG_PATH, load_config
@@ -46,8 +46,8 @@ if __package__ in (None, ""):
 else:
     from .alerts.alert_config import alerts_enabled, load_alert_config
     from .alerts.alert_integration import run_alerts, write_alert_error
-    from .backtest.backtest_config import backtest_enabled, load_backtest_config
-    from .backtest.backtest_integration import run_lightweight_backtest, write_backtest_error
+    from .lightweight_backtest.backtest_config import backtest_enabled, load_backtest_config
+    from .lightweight_backtest.backtest_integration import run_lightweight_backtest, write_backtest_error
     from .calibration.calibration_config import calibration_enabled, load_calibration_config
     from .calibration.calibration_report import run_calibration, write_calibration_error
     from .config import DEFAULT_CONFIG_PATH, load_config

@@ -16,6 +16,7 @@ from .broker_redaction import redact
 AUDIT_DIR = Path("projects/alphahunter/output/trading/audit")
 AUDIT_JSONL = AUDIT_DIR / "trade_audit_events.jsonl"
 AUDIT_HTML = AUDIT_DIR / "latest_trade_audit.html"
+STRUCTURED_BROKER_JSONL = AUDIT_DIR / "broker_events.jsonl"
 
 
 def utc_now() -> str:
@@ -47,6 +48,19 @@ def write_audit_event(
     }
     with jsonl_path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(event, sort_keys=True) + "\n")
+    structured_path = out_dir / STRUCTURED_BROKER_JSONL.name
+    structured = {
+        "schema": "qavorel.broker.event.v1",
+        "event_type": event_type,
+        "timestamp": event["timestamp"],
+        "broker": broker,
+        "environment": environment,
+        "status": status,
+        "message": message,
+        "details": event["safe_details"],
+    }
+    with structured_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(structured, sort_keys=True) + "\n")
     render_latest_audit_report(jsonl_path=jsonl_path, html_path=html_path)
     return event
 
