@@ -52,7 +52,7 @@ def build_mock_dashboard_state(data: dict[str, Any] | None = None) -> DashboardS
         sandbox=_with_section_meta(dict(raw["sandbox"]), status="fresh", source_paths=["dashboard/ui/mock_data/qavorel_dashboard_mockup_data.json"]),
         live=_with_section_meta(dict(raw["live"]), status="fresh", source_paths=["dashboard/ui/mock_data/qavorel_dashboard_mockup_data.json"]),
         portfolio=_with_section_meta(dict(raw["portfolio"]), status="fresh", source_paths=["dashboard/ui/mock_data/qavorel_dashboard_mockup_data.json"]),
-        earnings=_with_section_meta(dict(raw["earnings"]), status="fresh", source_paths=["dashboard/ui/mock_data/qavorel_dashboard_mockup_data.json"]),
+        earnings=_with_section_meta(_normalize_mock_earnings(dict(raw["earnings"])), status="fresh", source_paths=["dashboard/ui/mock_data/qavorel_dashboard_mockup_data.json"]),
         sentiment=_with_section_meta(dict(raw["sentiment"]), status="fresh", source_paths=["dashboard/ui/mock_data/qavorel_dashboard_mockup_data.json"]),
         provider_health=[dict(item) for item in raw["providers"]],
         broker_connections=raw.get("brokerConnections") or _mock_broker_connections(),
@@ -63,6 +63,59 @@ def build_mock_dashboard_state(data: dict[str, Any] | None = None) -> DashboardS
         errors=[],
         artifacts={},
     )
+
+
+def _normalize_mock_earnings(raw: dict[str, Any]) -> dict[str, Any]:
+    """Map static mock earnings keys onto the live workbench shape."""
+
+    payload = dict(raw)
+    if not isinstance(payload.get("analysis_only_candidates"), list):
+        payload["analysis_only_candidates"] = [
+            {
+                "ticker": row.get("ticker") or "--",
+                "company_name": row.get("company_name") or row.get("company") or "",
+                "report_session": row.get("time") or row.get("report_session") or "--",
+                "event_phase": row.get("date") or row.get("event_phase") or "--",
+                "current_price": row.get("current_price") or "",
+                "price_change_pct": row.get("price_change_pct"),
+                "liquidity_status": "Passed" if str(row.get("liquidity") or "").lower() == "pass" else (row.get("liquidity_status") or row.get("liquidity") or "Unknown"),
+                "setup_status": "No setup plan" if str(row.get("setup") or "").lower() in {"", "none"} else (row.get("setup_status") or row.get("setup") or "Unknown"),
+                "news_label": "Checked" if str(row.get("news") or "").lower() == "checked" else (row.get("news_label") or row.get("news") or "Unavailable"),
+                "market_regime": row.get("market_regime") or "Unknown",
+                "sector_regime": row.get("sector_regime") or "Unknown",
+                "final_action": "Analysis only",
+                "reason": "Earnings event risk",
+                "next_step": "Manual review",
+                "sandbox_preview_possible": False,
+                "detail": row.get("detail") or {},
+            }
+            for row in (payload.get("analysisOnly") or [])
+            if isinstance(row, dict)
+        ]
+    if not isinstance(payload.get("setup_candidates"), list):
+        payload["setup_candidates"] = []
+    if not isinstance(payload.get("post_event_watch_candidates"), list):
+        payload["post_event_watch_candidates"] = []
+    if not isinstance(payload.get("blocked_groups"), list):
+        payload["blocked_groups"] = [
+            {
+                "reason": group.get("reason") or "Blocked",
+                "count": group.get("count") or 0,
+                "examples": group.get("examples") or [],
+            }
+            for group in (payload.get("blocked") or [])
+            if isinstance(group, dict)
+        ]
+    payload.setdefault("event_count", payload.get("events") or 0)
+    payload.setdefault("candidate_count", payload.get("candidates") or 0)
+    payload.setdefault("liquidity_passed_count", payload.get("liquidityPassed") or 0)
+    payload.setdefault("setup_plan_count", payload.get("setupPlans") or 0)
+    payload.setdefault("analysis_only_count", len(payload.get("analysis_only_candidates") or []))
+    payload.setdefault("blocked_count", payload.get("blocked_count") or sum(int(group.get("count") or 0) for group in payload.get("blocked_groups") or []))
+    payload.setdefault("live_orders_count", payload.get("liveOrders") or 0)
+    payload.setdefault("selected_date", payload.get("selected_date") or payload.get("targetDate") or "tomorrow")
+    payload.setdefault("no_hold_through", True)
+    return payload
 
 
 def _mock_broker_connections() -> dict[str, Any]:

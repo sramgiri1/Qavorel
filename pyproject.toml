@@ -23,6 +23,10 @@ dashboard = [
   "playwright>=1.40",
   "pillow>=10.0",
 ]
+ui = [
+  "pytest>=8.0",
+  "playwright>=1.40",
+]
 
 [tool.setuptools.packages.find]
 include = ["projects*"]
