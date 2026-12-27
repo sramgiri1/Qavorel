@@ -36,6 +36,7 @@ from .production_preview_email import (
     write_production_preview_email_preview,
 )
 from .production_preview_drill import append_preview_drill_history, write_no_place_enforcement
+from .canonical_execution_pipeline import CANONICAL_STAGES
 from .production_preview_ticket_builder import ProductionPreviewTicket, build_production_preview_ticket
 
 OUT = Path("projects/alphahunter/output/trading/production_preview")
@@ -97,6 +98,7 @@ def run_production_preview_pipeline(
         "environment": "production_preview_only",
         "source": source,
         "quantity": quantity,
+        "canonical_stages": list(CANONICAL_STAGES),
         "production_place_called": False,
         "live_order_placed": False,
         "preview_succeeded_count": 0,
@@ -254,6 +256,9 @@ def _load_candidate_rows(*, digest_json_path: str | Path | None, source: str) ->
     if not path.exists():
         raise BrokerOrderError(f"Production preview source {source} has no digest JSON at {path}.")
     payload = json.loads(path.read_text(encoding="utf-8"))
+    from projects.alphahunter.trading.stale_report_gate import assert_report_actionable
+
+    assert_report_actionable(payload if isinstance(payload, dict) else {}, path=path)
     rows: list[dict[str, Any]] = []
     section_map = {
         "sp500_top5": ("S&P 500 Ready Setup", "fresh_quote_refreshed_setup"),

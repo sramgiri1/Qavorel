@@ -41,6 +41,8 @@ class ETradeOrderTicket:
     routing_destination: str = "AUTO"
     client_order_id: str | None = None
     stop_price: float | None = None
+    run_id: str | None = None
+    attempt: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

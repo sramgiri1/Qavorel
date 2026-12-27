@@ -6,7 +6,10 @@ from typing import Any
 
 
 def run_bias_checks(candidates: list[dict[str, Any]], strategy_results: list[dict[str, Any]], config: dict[str, Any], benchmark_available: bool) -> list[str]:
-    warnings: set[str] = {"potential_survivorship_bias"}
+    warnings: set[str] = set()
+    if not _point_in_time_universe_available(candidates, config):
+        warnings.add("potential_survivorship_bias")
+        warnings.add("point_in_time_universe_absent")
     if not candidates:
         warnings.add("limited_history")
     if not benchmark_available and config.get("benchmark", {}).get("enabled", True):
@@ -27,3 +30,17 @@ def run_bias_checks(candidates: list[dict[str, Any]], strategy_results: list[dic
 
 def _pending_count(result: dict[str, Any]) -> int:
     return sum(int(window.get("pending_candidate_count") or 0) for window in result.get("windows", {}).values())
+
+
+def _point_in_time_universe_available(candidates: list[dict[str, Any]], config: dict[str, Any]) -> bool:
+    universe = config.get("point_in_time_universe") or config.get("investable_universe")
+    if isinstance(universe, dict) and universe:
+        return True
+    if isinstance(universe, list) and universe:
+        return True
+    dated = [
+        candidate
+        for candidate in candidates
+        if candidate.get("universe_as_of") or candidate.get("investable_as_of") or candidate.get("point_in_time_universe")
+    ]
+    return bool(candidates) and len(dated) == len(candidates)

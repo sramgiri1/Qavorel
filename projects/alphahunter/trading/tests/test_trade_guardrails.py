@@ -1,4 +1,4 @@
-from datetime import date
+from projects.alphahunter.trading.market_calendar import trading_date
 
 import pytest
 
@@ -69,7 +69,7 @@ def test_exceptional_watch_can_pass_only_at_high_quality():
 
 
 def test_ticket_builder_and_risk_limits_enforce_notional():
-    candidate = TradeCandidate(ticker="AAPL", current_price=100.0, ideal_entry_low=98, ideal_entry_high=100)
+    candidate = TradeCandidate(ticker="AAPL", current_price=100.0, ideal_entry_low=98, ideal_entry_high=100, invalidation_level=94.0)
     ticket = build_trade_ticket(candidate, DEFAULT_TRADE_CONFIG)
     assert ticket.quantity == 5
     assert ticket.order_type == "LIMIT"
@@ -78,7 +78,7 @@ def test_ticket_builder_and_risk_limits_enforce_notional():
 
 
 def test_same_day_exit_blocked_unless_emergency_confirmed():
-    state = TradeLifecycleState(ticker="AAPL", entry_date=date.today().isoformat())
+    state = TradeLifecycleState(ticker="AAPL", entry_date=trading_date().isoformat())
     ok, errors = can_exit_position(state, config=DEFAULT_TRADE_CONFIG)
     assert not ok
     assert "same_day_exit_blocked" in errors

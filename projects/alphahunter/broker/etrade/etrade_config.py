@@ -68,6 +68,10 @@ DEFAULT_ETRADE_CONFIG: dict[str, Any] = {
         "max_daily_loss_notional": 200,
         "max_drawdown_pct": 0.10,
         "max_quote_age_seconds": 30,
+        "risk_per_trade_pct": 0.01,
+        "account_equity_fallback": 50000,
+        "max_symbol_concentration_pct": 0.20,
+        "max_sector_concentration_pct": 0.40,
     },
     "same_day_exit": {
         "allowed": False,

@@ -74,8 +74,24 @@ def mark_to_market(positions: dict[str, dict[str, Any]], prices: dict[str, float
 
 
 def handle_missing_price(ticker: str, date: str, price_history: dict[str, list[dict[str, Any]]]) -> tuple[float | None, str | None]:
-    records = sorted(price_history.get(ticker, []), key=lambda item: item["date"])
-    for record in records:
-        if record["date"] >= date:
-            return float(record.get("adjusted_close") or record["close"]), record["date"]
+    """Return a same-session price only. Missing or delisted names are not filled from future bars."""
+    for record in price_history.get(ticker, []):
+        if record.get("date") == date:
+            price = record.get("open") or record.get("adjusted_open") or record.get("adjusted_close") or record.get("close")
+            if price is None:
+                return None, None
+            return float(price), record["date"]
     return None, None
+
+
+def next_session_date(date: str, calendar: list[str]) -> str | None:
+    later = [item for item in calendar if item > date]
+    return later[0] if later else None
+
+
+def session_open_price(ticker: str, date: str, price_history: dict[str, list[dict[str, Any]]]) -> float | None:
+    for record in price_history.get(ticker, []):
+        if record.get("date") == date:
+            price = record.get("open") or record.get("adjusted_open") or record.get("adjusted_close") or record.get("close")
+            return float(price) if price is not None else None
+    return None

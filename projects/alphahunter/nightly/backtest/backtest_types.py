@@ -72,6 +72,7 @@ class CandidateForwardReturn:
     benchmark_return: float | None
     excess_return: float | None
     status: str
+    transaction_cost: float | None = None
     warnings: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
 

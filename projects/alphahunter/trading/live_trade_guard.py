@@ -36,6 +36,7 @@ from .risk_halt import evaluate_risk_halt, mark_to_market_equity, runtime_kill_s
 from .trade_config import load_trade_config
 from .trade_eligibility import candidate_from_top_pick, evaluate_trade_candidate
 from .trade_risk_limits import check_trade_risk_limits
+from .canonical_execution_pipeline import CANONICAL_STAGES
 from .trade_ticket_builder import build_trade_ticket
 
 TOP_PICKS_PATH = Path("projects/alphahunter/output/nightly/core_watchlist/latest_sp500_top_picks.json")
@@ -113,6 +114,7 @@ def run_live_guard(
         "errors": [],
         "warnings": [],
         "execution_fill": None,
+        "canonical_stages": list(CANONICAL_STAGES),
         "account_snapshot": None,
         "reconciliation": None,
         "risk_halt": None,
@@ -122,10 +124,16 @@ def run_live_guard(
         payload["status"] = "blocked"
         return payload
     try:
+        from .stale_report_gate import assert_report_actionable, is_stale_report
+
+        if digest_json_path:
+            assert_report_actionable(None, path=digest_json_path)
         candidate_rows = candidates if candidates is not None else _load_live_candidates(
             from_latest_top_picks=from_latest_top_picks,
             digest_json_path=digest_json_path,
         )
+        if any(is_stale_report(item.get("row") if isinstance(item.get("row"), dict) else item) for item in candidate_rows):
+            raise BrokerSafetyError("Stale fallback report is non-actionable; live ticket generation is blocked.")
         fill_request = ExecutionFillRequest(
             run_id=f"live-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
             profile_name="live-trade-guard",
@@ -210,6 +218,8 @@ def run_live_guard(
             existing_positions=position_tickers(snapshot.get("positions") or []),
             open_orders=open_order_tickers(snapshot.get("open_orders") or []),
             buying_power=snapshot.get("buying_power"),
+            current_positions=snapshot.get("positions") or [],
+            account_equity=snapshot.get("account_value"),
         )
         payload["evaluated"].append(eligibility.to_dict())
         if not eligibility.eligible:
@@ -217,7 +227,12 @@ def run_live_guard(
             payload["status"] = "blocked"
             return payload
         candidate = candidate_from_top_pick(pick)
-        ticket = build_trade_ticket(candidate, config)
+        ticket = build_trade_ticket(
+            candidate,
+            config,
+            account_equity=snapshot.get("account_value") or snapshot.get("buying_power"),
+            buying_power=snapshot.get("buying_power"),
+        )
         counters = _risk_counters(snapshot, ticket, pick)
         risk = check_trade_risk_limits(ticket, config, **counters)
         if not risk.passed:

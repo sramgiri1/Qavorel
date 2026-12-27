@@ -19,7 +19,8 @@ class ForwardReturnsTests(unittest.TestCase):
         }
         results = calculate_forward_returns(selection, {"one_week": 5, "one_month": 21})
         self.assertEqual("complete", results[0]["status"])
-        self.assertEqual(0.1, results[0]["forward_return"])
+        self.assertAlmostEqual(0.0988, results[0]["forward_return"])
+        self.assertGreater(results[0]["transaction_cost"], 0)
         self.assertEqual("pending", results[1]["status"])
 
     def test_forward_returns_handle_missing_price(self):

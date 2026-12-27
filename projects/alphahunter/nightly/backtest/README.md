@@ -1,6 +1,6 @@
 # AlphaHunter M11 Lightweight Backtest
 
-M11 tests local AlphaHunter scanner rules against tracked forward outcomes. It is not a trading simulator: it does not model execution, positions, taxes, slippage, leverage, shorts, or portfolio accounting.
+M11 tests local AlphaHunter scanner rules against tracked forward outcomes. It applies realistic round-trip commission and slippage to completed windows and warns about survivorship only when point-in-time investable-universe data is actually absent. It is still not a full portfolio simulator.
 
 Inputs come from M6 outcome tracking, M4 scanner history, and M7 review queue context when available. Strategy selection uses only fields known at selection time, then evaluates completed forward windows after selection.
 

@@ -53,7 +53,7 @@ def build_equity_limit_order_payload(
     validate_equity_limit_ticket(ticket, config)
     order = {
         "orderType": "EQ",
-        "clientOrderId": sanitize_client_order_id(ticket.client_order_id or order_fingerprint(ticket)[:20]),
+        "clientOrderId": sanitize_client_order_id(ticket.client_order_id or _default_client_order_id(ticket)),
         "Order": [
             {
                 "allOrNone": "false",
@@ -103,6 +103,19 @@ def order_fingerprint(ticket: ETradeOrderTicket) -> str:
 def assert_preview_matches(ticket: ETradeOrderTicket, preview_fingerprint: str) -> None:
     if order_fingerprint(ticket) != preview_fingerprint:
         raise BrokerOrderError("Order parameters changed after preview; request a new preview before placement.")
+
+
+def _default_client_order_id(ticket: ETradeOrderTicket) -> str:
+    from .etrade_client_order_ids import build_run_unique_client_order_id
+
+    run_id = str(getattr(ticket, "run_id", None) or datetime_run_id())
+    return build_run_unique_client_order_id(run_id=run_id, ticker=ticket.symbol, side=ticket.order_action, attempt=1)
+
+
+def datetime_run_id() -> str:
+    from datetime import datetime, timezone
+
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
 
 
 def sanitize_client_order_id(value: str) -> str:

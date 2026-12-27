@@ -37,6 +37,7 @@ from .position_reconciliation import reconcile_with_broker
 from .quote_freshness import classify_quote_freshness
 from .risk_halt import evaluate_risk_halt, mark_to_market_equity, runtime_kill_switch_tripped
 from .sandbox_paper_ledger import append_order_rows, compute_positions, new_qavorel_order_id
+from .canonical_execution_pipeline import CANONICAL_STAGES
 from .sandbox_paper_ticket_builder import SandboxPaperTradeTicket, build_sandbox_paper_ticket, sandbox_ticket_blockers
 
 OUT = Path("projects/alphahunter/output/trading/sandbox_paper")
@@ -130,7 +131,7 @@ def run_sandbox_paper_pipeline(
     *,
     digest_json_path: str | Path | None = None,
     run_id: str | None = None,
-    quantity: int = 10,
+    quantity: int | None = None,
     max_orders: int | None = None,
     preview_only: bool = False,
     confirm_place: bool = False,
@@ -149,8 +150,15 @@ def run_sandbox_paper_pipeline(
     selected_sections = _section_set(sections)
     write_audit_event("sandbox_paper_pipeline_started", environment="sandbox", status="started", details={"run_id": run_id, "quantity": quantity, "source": source})
     digest_payload = _load_digest_payload(digest_json_path)
+    from .stale_report_gate import assert_report_actionable
+
+    assert_report_actionable(digest_payload, path=digest_json_path or DEFAULT_DIGEST_JSON)
     selection_mode = str(automation_config.get("_selection_mode") or automation_config.get("selection_mode") or "live-first")
     candidates = order_candidates(candidate_rows_from_digest_payload(digest_payload, selected_sections), selection_mode=selection_mode)
+    if quantity is not None:
+        for candidate in candidates:
+            if isinstance(candidate.get("row"), dict):
+                candidate["row"]["_quantity_override"] = int(quantity)
     automation_config = {
         **automation_config,
         "require_sandbox_quote_validation": True,
@@ -469,7 +477,7 @@ def _summary_payload(
     *,
     run_id: str,
     started_at: str,
-    quantity: int,
+    quantity: int | None,
     preview_only: bool,
     confirm_place: bool,
     cancel_after_place: bool,
@@ -501,7 +509,9 @@ def _summary_payload(
         "live_orders_placed": 0,
         "order_type": "LIMIT",
         "order_action": "BUY",
-        "quantity": int(quantity),
+        "quantity": int(quantity) if quantity is not None else None,
+        "quantity_mode": "fixed_override" if quantity is not None else "risk_per_trade",
+        "canonical_stages": list(CANONICAL_STAGES),
         "ticket_count": len(tickets),
         "preview_succeeded_count": preview_succeeded,
         "placed_count": placed,
@@ -641,12 +651,14 @@ def _sandbox_execution_ticket_builder(
     quantity: int,
     account_id_key_source: str,
 ) -> SandboxPaperTradeTicket:
+    override = row.get("_quantity_override")
     return build_sandbox_paper_ticket(
         row,
         run_id=run_id,
         source_section=source_section,
-        quantity=quantity,
+        quantity=int(override) if override not in {None, ""} else None,
         account_id_key_source=account_id_key_source,
+        account_equity=row.get("account_equity"),
     )
 
 

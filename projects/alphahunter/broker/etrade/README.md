@@ -6,6 +6,8 @@ Migration note: internal imports still use `projects.alphahunter` during the Qav
 
 No `pyetrade` dependency is used, vendored, copied, or imported.
 
+This adapter implements the gated broker execution policy. Research reports do not place orders. HTTP GETs retry transient `429`/5xx errors with bounded exponential backoff and jitter. Order placement persists a run-unique `clientOrderId` before submit and queries broker orders by that id before any retry.
+
 Default posture:
 
 - Broker disabled.

@@ -14,6 +14,8 @@ from portfolio_accounting import (
     calculate_trade_quantity,
     handle_missing_price,
     mark_to_market,
+    next_session_date,
+    session_open_price,
     update_positions,
 )
 from slippage_model import apply_slippage_to_price
@@ -68,6 +70,7 @@ class PortfolioSimulator:
         self.rebalance_dates = rebalance_dates
         self.warnings: list[str] = []
         self.errors: list[str] = []
+        self.calendar = _price_calendar(price_history)
 
     def run(self) -> dict[str, Any]:
         cash = float(self.config["initial_capital"])
@@ -76,8 +79,15 @@ class PortfolioSimulator:
         holdings_by_rebalance: list[dict[str, Any]] = []
         equity_curve: list[dict[str, Any]] = []
         total_transaction_costs = 0.0
+        pending: dict[str, Any] | None = None
 
         for rebalance_date in self.rebalance_dates:
+            if pending is not None:
+                cash, positions, executed = self._execute_pending(pending, cash, positions)
+                trades.extend(executed)
+                total_transaction_costs += sum(trade["cost"] for trade in executed)
+                pending = None
+
             current_tickers = set(positions)
             prices = _prices_for_date(self.price_history, current_tickers, rebalance_date)
             marked_positions = mark_to_market(positions, prices)
@@ -92,27 +102,45 @@ class PortfolioSimulator:
                 "max_position_weight": float(self.config["max_position_weight"]),
             }
             selection = self.registry.run_strategy(self.strategy_name, available_scores, available_signals, available_universe, context)
-            target_weights = selection["weights"]
-            rebalance_trades = self._create_trades(rebalance_date, portfolio_value, positions, target_weights)
-            cash = calculate_cash_after_trades(cash, rebalance_trades)
-            positions = update_positions(positions, rebalance_trades)
-            trades.extend(rebalance_trades)
-            total_transaction_costs += sum(trade["cost"] for trade in rebalance_trades)
+            execution_date = next_session_date(rebalance_date, self.calendar)
+            pending = {
+                "signal_date": rebalance_date,
+                "execution_date": execution_date,
+                "portfolio_value": portfolio_value,
+                "target_weights": selection["weights"],
+                "selected_tickers": selection["selected_tickers"],
+            }
+            holdings_by_rebalance.append(
+                {
+                    "date": rebalance_date,
+                    "positions": marked_positions,
+                    "cash": cash,
+                    "selected_tickers": selection["selected_tickers"],
+                    "execution_date": execution_date,
+                    "execution": "next_session_open",
+                }
+            )
+            equity_curve.append(self._equity_point(rebalance_date, portfolio_value, cash, marked_positions))
 
-            post_prices = _prices_for_date(self.price_history, set(positions), rebalance_date)
-            positions = mark_to_market(positions, post_prices)
-            total_value = calculate_portfolio_value(cash, positions, post_prices)
-            holdings_by_rebalance.append({"date": rebalance_date, "positions": positions, "cash": cash, "selected_tickers": selection["selected_tickers"]})
-            equity_curve.append(self._equity_point(rebalance_date, total_value, cash, positions))
+        if pending is not None:
+            cash, positions, executed = self._execute_pending(pending, cash, positions)
+            trades.extend(executed)
+            total_transaction_costs += sum(trade["cost"] for trade in executed)
 
-        for date in _price_calendar(self.price_history):
-            if self.rebalance_dates and date <= self.rebalance_dates[-1]:
+        recorded = {point["date"] for point in equity_curve}
+        for date in self.calendar:
+            if date in recorded:
+                prices = _prices_for_date(self.price_history, set(positions), date)
+                positions = mark_to_market(positions, prices)
+                continue
+            if self.rebalance_dates and date <= self.rebalance_dates[0]:
                 continue
             prices = _prices_for_date(self.price_history, set(positions), date)
             positions = mark_to_market(positions, prices)
             total_value = calculate_portfolio_value(cash, positions, prices)
             equity_curve.append(self._equity_point(date, total_value, cash, positions))
 
+        equity_curve.sort(key=lambda item: item["date"])
         if not equity_curve:
             equity_curve.append({"date": self.config["start_date"], "value": self.config["initial_capital"], "cash": self.config["initial_capital"], "cash_percentage": 1.0, "exposure": 0.0})
 
@@ -147,11 +175,34 @@ class PortfolioSimulator:
             "annual_returns": annual_returns(equity_curve),
             "warnings": self.warnings,
             "errors": self.errors,
+            "execution_assumption": "next_session_open",
         }
+
+    def _execute_pending(
+        self,
+        pending: dict[str, Any],
+        cash: float,
+        positions: dict[str, dict[str, Any]],
+    ) -> tuple[float, dict[str, dict[str, Any]], list[dict[str, Any]]]:
+        execution_date = pending.get("execution_date")
+        if not execution_date:
+            self.warnings.append(f"No next session after {pending.get('signal_date')}; rebalance held in cash.")
+            return cash, positions, []
+        rebalance_trades = self._create_trades(
+            str(pending["signal_date"]),
+            str(execution_date),
+            float(pending["portfolio_value"]),
+            positions,
+            pending["target_weights"],
+        )
+        cash = calculate_cash_after_trades(cash, rebalance_trades)
+        positions = update_positions(positions, rebalance_trades)
+        return cash, positions, rebalance_trades
 
     def _create_trades(
         self,
-        rebalance_date: str,
+        signal_date: str,
+        execution_date: str,
         portfolio_value: float,
         positions: dict[str, dict[str, Any]],
         target_weights: dict[str, float],
@@ -159,14 +210,38 @@ class PortfolioSimulator:
         trades = []
         target_tickers = set(target_weights)
         for ticker in sorted(set(positions) | target_tickers):
-            price = _price_on_date(self.price_history, ticker, rebalance_date)
-            execution_date = rebalance_date
+            price = session_open_price(ticker, execution_date, self.price_history)
             if price is None:
-                price, execution_date = handle_missing_price(ticker, rebalance_date, self.price_history)
-                if price is None:
-                    self.warnings.append(f"Missing executable price for {ticker} on {rebalance_date}; target skipped.")
+                missing_price, _ = handle_missing_price(ticker, execution_date, self.price_history)
+                if missing_price is None:
+                    current_shares = positions.get(ticker, {}).get("shares", 0.0)
+                    if current_shares:
+                        last_price = float(positions.get(ticker, {}).get("last_price") or 0.0)
+                        if last_price > 0:
+                            action = "close"
+                            execution_price = apply_slippage_to_price(last_price, float(self.config["transaction_costs"].get("slippage_bps", 10)), action)
+                            quantity = -current_shares
+                            notional = quantity * execution_price
+                            costs = calculate_transaction_cost(notional, self.config["transaction_costs"]).total_cost
+                            trades.append(
+                                {
+                                    "timestamp": execution_date,
+                                    "signal_date": signal_date,
+                                    "ticker": ticker,
+                                    "quantity": quantity,
+                                    "price": execution_price,
+                                    "cost": costs,
+                                    "action": "cash_settle_missing",
+                                    "notional": notional,
+                                }
+                            )
+                            self.warnings.append(f"Cash-settled missing/delisted {ticker} on {execution_date} at last known price.")
+                        else:
+                            self.warnings.append(f"Skipped {ticker} on {execution_date}; missing price and no last mark.")
+                    else:
+                        self.warnings.append(f"Skipped {ticker} on {execution_date}; missing executable open and no future-price fill.")
                     continue
-                self.warnings.append(f"Used next available price for {ticker} on {execution_date}.")
+                price = missing_price
             target_value = portfolio_value * target_weights.get(ticker, 0.0)
             target_shares = calculate_target_shares(target_value, price, self.config.get("allow_fractional_shares", True))
             current_shares = positions.get(ticker, {}).get("shares", 0.0)
@@ -180,12 +255,14 @@ class PortfolioSimulator:
             trades.append(
                 {
                     "timestamp": execution_date,
+                    "signal_date": signal_date,
                     "ticker": ticker,
                     "quantity": quantity,
                     "price": execution_price,
                     "cost": costs,
                     "action": action,
                     "notional": notional,
+                    "execution": "next_session_open",
                 }
             )
         return trades

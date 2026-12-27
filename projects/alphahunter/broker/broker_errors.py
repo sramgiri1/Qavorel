@@ -18,6 +18,11 @@ class BrokerAuthError(BrokerError):
 class BrokerHTTPError(BrokerError):
     """Broker HTTP request failed."""
 
+    def __init__(self, message: str, *, status_code: int | None = None, headers: dict | None = None):
+        super().__init__(message)
+        self.status_code = status_code
+        self.headers = headers or {}
+
 
 class BrokerSafetyError(BrokerError):
     """A safety gate blocked broker activity."""

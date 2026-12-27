@@ -37,11 +37,19 @@ def run_trade_quality_backtest(*, latest_top_picks: bool = False, config: dict[s
     no_fill_count = 0
     for pick in picks:
         bars = pick.get("price_history") if isinstance(pick.get("price_history"), list) else []
-        entry = simulate_entry_fill(pick, bars)
+        pick = {**pick, "slippage_bps": cfg.get("slippage_bps"), "transaction_cost": cfg.get("transaction_cost")}
+        entry = simulate_entry_fill(pick, bars, slippage_bps=float(cfg.get("slippage_bps") or 0), commission_per_trade=float(cfg.get("transaction_cost") or 0))
         if not entry.get("filled"):
             no_fill_count += 1
             continue
-        exit_result = simulate_exit(pick, bars, start_index=int(entry.get("fill_index", 0)))
+        exit_result = simulate_exit(
+            pick,
+            bars,
+            start_index=int(entry.get("fill_index", 0)),
+            slippage_bps=float(cfg.get("slippage_bps") or 0),
+            commission_per_trade=float(cfg.get("transaction_cost") or 0),
+            entry_price=float(entry.get("fill_price") or 0) or None,
+        )
         trade = {
             "ticker": pick.get("ticker"),
             "entry_date": entry.get("fill_date"),
