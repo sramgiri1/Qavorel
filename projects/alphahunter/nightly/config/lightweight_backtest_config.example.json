@@ -44,6 +44,11 @@
     "exclude_missing_fundamentals": false,
     "require_price_above_200dma": false
   },
+  "transaction_costs": {
+    "commission_per_trade": 0.0,
+    "commission_bps": 1.0,
+    "slippage_bps": 5.0
+  },
   "sample_size": {
     "minimum_completed_candidates": 10,
     "minimum_completed_cohorts": 3,

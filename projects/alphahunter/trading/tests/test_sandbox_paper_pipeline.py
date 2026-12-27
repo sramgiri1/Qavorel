@@ -199,13 +199,13 @@ class FakeDelayedQuoteProvider(FakeQuoteProvider):
 def test_ready_now_candidate_creates_sandbox_ticket():
     ticket = build_sandbox_paper_ticket(ready_candidate(), run_id="RUN", source_section="S&P 500 Ready Setup", quantity=10)
     assert ticket.ticker == "AAPL"
-    assert ticket.quantity == 10
+    assert ticket.quantity == 5
     assert ticket.order_type == "LIMIT"
     assert ticket.order_action == "BUY"
     assert ticket.limit_price == 100.0
-    assert ticket.quantity_mode == "fixed_shares"
-    assert ticket.requested_quantity == 10
-    assert ticket.position_notional == 1000.0
+    assert ticket.quantity_mode == "fixed_override"
+    assert ticket.requested_quantity == 5
+    assert ticket.position_notional == 500.0
     assert ticket.entry_timing_label in {"Acceptable entry", "Late entry", "Ideal entry"}
     assert "simulated" in ticket.fill_assumption.lower()
 

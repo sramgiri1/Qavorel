@@ -8,7 +8,7 @@ Migration note: Qavorel was previously developed under the AlphaHunter project n
 
 Build an AI-powered stock discovery and research system that identifies evidence-backed public-company research setups.
 
-Qavorel is a research and discovery system. It must never execute trades by default, never promise returns, and never present rankings without supporting evidence.
+Qavorel is a research and discovery system. Research workflows never promise returns and never present rankings without supporting evidence. Broker execution is a separate gated E*TRADE layer that stays locked by default.
 
 ## Phase 0 Scope
 
@@ -23,14 +23,14 @@ In scope:
 - Shared terminology for future agents, services, and reports.
 - Nexus standard alignment.
 
-Out of scope:
+Out of scope for default research:
 
-- Trade execution.
-- Brokerage integration.
-- Portfolio allocation instructions.
+- Unsupervised trade execution.
 - Personalized investment advice.
 - Claims of guaranteed, expected, or implied returns.
 - Unsourced rankings, scoreboards, or leaderboards.
+
+Gated E*TRADE sandbox, production preview, and live paths exist in code and remain disabled until explicitly configured. See `risk_policy.md`.
 
 ## Governing Nexus Standards
 

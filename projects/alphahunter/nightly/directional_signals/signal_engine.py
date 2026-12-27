@@ -10,6 +10,7 @@ from typing import Any
 from ..config import resolve_path
 from ..production_hygiene import filter_fixture_records, write_hygiene_warnings
 from ..signal_calibration.calibration_integration import maybe_calibrate_signal_records
+from ..signal_calibration.outcome_lag import freeze_backtest_summary, lag_outcome_context
 from .signal_config import directional_signals_enabled, env_opt_in, load_signal_config
 from .signal_priority import PRIORITY_ORDER
 from .signal_renderer import build_summary, write_signal_outputs
@@ -275,8 +276,8 @@ class DirectionalSignalEngine:
             negative_drivers=[str(item) for item in _list(brain.get("negative_drivers") or record.get("negative_drivers"))],
             bucket_names=bucket_names,
             alert_context={"alerts": alerts, "review_queue_priority": _number(review.get("priority_score")) or 0, "review_queue_item": review},
-            outcome_context=outcomes,
-            backtest_context=context.get("backtest_summary", {}),
+            outcome_context=_lagged_outcome(outcomes, record),
+            backtest_context=_frozen_backtest(context.get("backtest_summary", {}), ticker, record),
             provider_quality_context=provider_quality,
             news_catalyst_context={"catalysts": catalysts, "news_summary": context.get("news_summary", {})},
             earnings_context=earnings_context,
@@ -307,8 +308,8 @@ class DirectionalSignalEngine:
             negative_drivers=[str(item) for item in _list(review.get("negative_drivers"))],
             bucket_names=bucket_names,
             alert_context={"alerts": alerts, "review_queue_priority": _number(review.get("priority_score")) or 0, "review_queue_item": review},
-            outcome_context=outcomes,
-            backtest_context=context.get("backtest_summary", {}),
+            outcome_context=_lagged_outcome(outcomes, record),
+            backtest_context=_frozen_backtest(context.get("backtest_summary", {}), ticker, record),
             provider_quality_context=_provider_quality_context({}, context.get("provider_validation", {})),
             news_catalyst_context={"catalysts": catalysts, "news_summary": context.get("news_summary", {})},
             source_paths=context.get("source_paths", {}),
@@ -844,6 +845,17 @@ def _int(value: Any) -> int | None:
         return int(float(value))
     except (TypeError, ValueError):
         return None
+
+
+def _lagged_outcome(outcomes: dict[str, Any], record: dict[str, Any]) -> dict[str, Any]:
+    as_of = record.get("as_of") or record.get("selection_date") or record.get("report_date") or record.get("generated_at")
+    return lag_outcome_context(outcomes if isinstance(outcomes, dict) else {}, as_of=as_of)
+
+
+def _frozen_backtest(summary: dict[str, Any], ticker: str, record: dict[str, Any]) -> dict[str, Any]:
+    as_of = record.get("as_of") or record.get("selection_date") or record.get("report_date") or record.get("generated_at")
+    vintage = record.get("vintage") or record.get("selection_date") or as_of
+    return freeze_backtest_summary(summary if isinstance(summary, dict) else {}, ticker=ticker, as_of=as_of, vintage=str(vintage or ""))
 
 
 def _dedupe(items: list[Any]) -> list[str]:

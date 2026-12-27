@@ -37,7 +37,8 @@ class PortfolioSimulatorTests(unittest.TestCase):
         prices = price_history()
         prices["TEST"] = [record for record in prices["TEST"] if record["date"] != "2023-01-31"]
         result = self.simulator(prices).run()
-        self.assertTrue(any("next available price" in warning for warning in result["warnings"]))
+        self.assertTrue(any("missing executable open" in warning or "Cash-settled" in warning or "Skipped" in warning for warning in result["warnings"]))
+        self.assertFalse(any("next available price" in warning for warning in result["warnings"]))
 
 
 if __name__ == "__main__":

@@ -117,7 +117,7 @@ def test_place_order_allows_sandbox_only_in_sandbox():
 
 
 def test_risk_limits_enforce_daily_symbol_and_sector_caps():
-    ticket = build_trade_ticket(TradeCandidate(ticker="AAPL", current_price=100.0, ideal_entry_low=98, ideal_entry_high=100), DEFAULT_TRADE_CONFIG)
+    ticket = build_trade_ticket(TradeCandidate(ticker="AAPL", current_price=100.0, ideal_entry_low=98, ideal_entry_high=100, invalidation_level=94.0), DEFAULT_TRADE_CONFIG)
     assert not check_trade_risk_limits(ticket, DEFAULT_TRADE_CONFIG, daily_notional_used=900).passed
     assert not check_trade_risk_limits(ticket, DEFAULT_TRADE_CONFIG, new_positions_today=1).passed
     assert not check_trade_risk_limits(ticket, DEFAULT_TRADE_CONFIG, symbol_position_notional=600).passed

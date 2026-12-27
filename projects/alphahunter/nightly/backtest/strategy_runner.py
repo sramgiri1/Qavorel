@@ -26,7 +26,7 @@ def run_strategies(candidates: list[dict[str, Any]], config: dict[str, Any], ben
                 selections.append({"strategy_name": definition.strategy_name, "selected_rank": rank, "selection_date": selection_date, "candidate": candidate})
         forward_returns: list[dict[str, Any]] = []
         for selection in selections:
-            forward_returns.extend(calculate_forward_returns(selection, windows, benchmark_provider))
+            forward_returns.extend(calculate_forward_returns(selection, windows, benchmark_provider, config))
         window_results = {
             name: summarize_window(name, int(days), forward_returns, selections, minimum)
             for name, days in windows.items()

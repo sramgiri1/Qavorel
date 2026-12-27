@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import re
-from datetime import date, datetime
 from typing import Any
 
+from .event_risk import event_risk_blockers
+from .market_calendar import trading_date
 from .trade_config import DEFAULT_TRADE_CONFIG
 from .trade_types import TradeCandidate, TradeEligibilityResult
 
@@ -46,6 +47,8 @@ def evaluate_trade_candidate(
     existing_positions: list[str] | None = None,
     open_orders: list[str] | None = None,
     buying_power: float | None = None,
+    current_positions: list[dict[str, Any]] | None = None,
+    account_equity: float | None = None,
 ) -> TradeEligibilityResult:
     cfg = config or DEFAULT_TRADE_CONFIG
     gate = cfg.get("trade_quality_gate", {})
@@ -83,27 +86,28 @@ def evaluate_trade_candidate(
     check(item.ticker not in {symbol.upper() for symbol in open_orders or []}, "no_duplicate_open_order")
     if buying_power is not None and item.current_price is not None:
         check(buying_power >= item.current_price, "buying_power_sufficient_for_minimum_ticket")
-    if "earnings within" in item.event_risk_label.lower():
-        failed.append("blocked_event_risk")
+    source = dict(item.source_record or {})
+    source.setdefault("event_risk_label", item.event_risk_label)
+    source.setdefault("earnings_date", item.earnings_date)
     block_days = int(gate.get("block_event_risk_within_days", 3) or 0)
-    days_until = _days_until(item.earnings_date)
-    if block_days > 0 and days_until is not None and 0 <= days_until <= block_days:
-        failed.append("blocked_event_risk_within_days")
+    for code in event_risk_blockers(source, block_days=block_days, today=trading_date()):
+        failed.append(code)
+    limits = cfg.get("limits", {})
+    positions = current_positions or []
+    equity = float(account_equity or 0) or sum(float(row.get("market_value") or 0) for row in positions)
+    if positions and equity > 0:
+        symbol_value = sum(float(row.get("market_value") or 0) for row in positions if str(row.get("ticker") or "").upper() == item.ticker)
+        sector_value = sum(float(row.get("market_value") or 0) for row in positions if item.sector and str(row.get("sector") or "") == item.sector)
+        max_symbol_pct = float(limits.get("max_symbol_concentration_pct", 0.20) or 0.20)
+        max_sector_pct = float(limits.get("max_sector_concentration_pct", 0.40) or 0.40)
+        if symbol_value / equity >= max_symbol_pct:
+            failed.append("max_symbol_concentration")
+        if item.sector and sector_value / equity >= max_sector_pct:
+            failed.append("max_sector_concentration")
+        max_symbol_notional = float(limits.get("max_symbol_position_notional", 1000) or 1000)
+        if symbol_value >= max_symbol_notional:
+            failed.append("max_symbol_position_notional")
     return TradeEligibilityResult(eligible=not failed, passed=passed, failed=failed, warnings=warnings, candidate=item.to_dict())
-
-
-def _days_until(value: str | None) -> int | None:
-    if not value:
-        return None
-    text = str(value).strip()[:10]
-    try:
-        target = date.fromisoformat(text)
-    except ValueError:
-        try:
-            target = datetime.fromisoformat(str(value).replace("Z", "+00:00")).date()
-        except ValueError:
-            return None
-    return (target - date.today()).days
 
 
 def _float(value: Any) -> float | None:

@@ -208,6 +208,14 @@ def production_preview_blockers(candidate: dict[str, Any], *, quantity: int, all
         blockers.append("severe_negative_catalyst")
     if str(candidate.get("sentiment_gate_status") or "").lower() == "blocked":
         blockers.append("sentiment_gate_blocked")
+    from projects.alphahunter.trading.event_risk import event_risk_blockers
+    from projects.alphahunter.trading.stale_report_gate import is_stale_report
+    from projects.alphahunter.trading.trade_config import DEFAULT_TRADE_CONFIG
+
+    if is_stale_report(candidate):
+        blockers.append("stale_report_non_actionable")
+    block_days = int((DEFAULT_TRADE_CONFIG.get("trade_quality_gate") or {}).get("block_event_risk_within_days", 3) or 0)
+    blockers.extend(event_risk_blockers(candidate, block_days=block_days))
     if str(candidate.get("catalyst_action") or "allow_sandbox").lower() not in {"allow_sandbox", ""}:
         blockers.append("catalyst_action_not_allow_preview")
     rr = _reward_risk(candidate)

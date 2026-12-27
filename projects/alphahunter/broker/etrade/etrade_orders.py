@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from projects.alphahunter.broker.broker_errors import BrokerSafetyError
+from projects.alphahunter.broker.broker_errors import BrokerHTTPError, BrokerSafetyError
 
 from .etrade_account_selection import MISSING_ACCOUNT_ID_KEY_MESSAGE
-from .etrade_order_payloads import assert_preview_matches, build_cancel_order_payload, build_equity_limit_order_payload, order_fingerprint
+from .etrade_client_order_ids import build_run_unique_client_order_id, mark_client_order_status, persist_client_order_id
+from .etrade_order_payloads import assert_preview_matches, build_cancel_order_payload, build_equity_limit_order_payload, order_fingerprint, sanitize_client_order_id
 from .etrade_types import ETradeOrderTicket, ETradePreviewResult
 
 
@@ -72,9 +73,32 @@ def place_order(
         raise BrokerSafetyError("Order placement is disabled by config.")
     assert_place_environment(config)
     assert_preview_matches(ticket, preview_fingerprint)
+    client_order_id = _ensure_client_order_id(ticket)
+    persist_client_order_id(
+        client_order_id,
+        run_id=str(ticket.run_id or "unknown-run"),
+        ticker=ticket.symbol,
+        side=ticket.order_action,
+        attempt=int(ticket.attempt or 1),
+        extra={"account_id_key_suffix": str(account_id_key)[-4:]},
+    )
+    existing = find_order_by_client_order_id(client, account_id_key, client_order_id)
+    if existing:
+        mark_client_order_status(client_order_id, "already_present", extra={"order_id": existing.get("orderId") or existing.get("order_id")})
+        return existing
     payload = build_equity_limit_order_payload(account_id_key, ticket, preview_id=preview_id, config=config)
-    response = client.request("POST", f"/v1/accounts/{account_id_key}/orders/place.json", body=payload)
-    return response.data if isinstance(response.data, dict) else {"response": response.data}
+    try:
+        response = client.request("POST", f"/v1/accounts/{account_id_key}/orders/place.json", body=payload)
+    except (BrokerHTTPError, TimeoutError, OSError) as exc:
+        recovered = find_order_by_client_order_id(client, account_id_key, client_order_id)
+        if recovered:
+            mark_client_order_status(client_order_id, "recovered_after_submit_error", extra={"error": str(exc), "order_id": recovered.get("orderId") or recovered.get("order_id")})
+            return recovered
+        mark_client_order_status(client_order_id, "submit_failed", extra={"error": str(exc)})
+        raise
+    data = response.data if isinstance(response.data, dict) else {"response": response.data}
+    mark_client_order_status(client_order_id, "submitted", extra={"order_id": extract_order_id(data)})
+    return data
 
 
 def cancel_order(client: Any, account_id_key: str, order_id: str, config: dict[str, Any]) -> dict[str, Any]:
@@ -96,6 +120,48 @@ def get_order_status(client: Any, account_id_key: str, order_id: str) -> dict[st
 
 def ticket_preview_fingerprint(ticket: ETradeOrderTicket) -> str:
     return order_fingerprint(ticket)
+
+
+def find_order_by_client_order_id(client: Any, account_id_key: str, client_order_id: str) -> dict[str, Any] | None:
+    _require_account_id_key(account_id_key)
+    wanted = sanitize_client_order_id(client_order_id)
+    try:
+        response = client.request("GET", f"/v1/accounts/{account_id_key}/orders")
+    except Exception:
+        return None
+    payload = getattr(response, "data", response)
+    for item in _walk_orders(payload):
+        found = item.get("clientOrderId") or item.get("client_order_id")
+        if found and sanitize_client_order_id(str(found)) == wanted:
+            return item
+    return None
+
+
+def _ensure_client_order_id(ticket: ETradeOrderTicket) -> str:
+    if ticket.client_order_id:
+        ticket.client_order_id = sanitize_client_order_id(ticket.client_order_id)
+        return ticket.client_order_id
+    ticket.client_order_id = build_run_unique_client_order_id(
+        run_id=str(ticket.run_id or "unknown-run"),
+        ticker=ticket.symbol,
+        side=ticket.order_action,
+        attempt=int(ticket.attempt or 1),
+    )
+    return ticket.client_order_id
+
+
+def _walk_orders(payload: Any) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    stack = [payload]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            if item.get("clientOrderId") or item.get("orderId") or item.get("client_order_id"):
+                found.append(item)
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+    return found
 
 
 def _require_account_id_key(account_id_key: str | None) -> None:

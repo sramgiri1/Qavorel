@@ -7,7 +7,12 @@ from typing import Any
 from .backtest_types import CandidateForwardReturn
 
 
-def calculate_forward_returns(selection: dict[str, Any], windows: dict[str, int], benchmark_provider: Any | None = None) -> list[dict[str, Any]]:
+def calculate_forward_returns(
+    selection: dict[str, Any],
+    windows: dict[str, int],
+    benchmark_provider: Any | None = None,
+    config: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
     candidate = selection.get("candidate") or selection
     outcome = candidate.get("outcome_context") or {}
     outcome_windows = outcome.get("outcome_windows") or {}
@@ -32,6 +37,9 @@ def calculate_forward_returns(selection: dict[str, Any], windows: dict[str, int]
             benchmark_return = benchmark.benchmark_return
             if benchmark.status != "complete":
                 warnings.extend(benchmark.warnings)
+        cost_drag = _cost_drag(selection, candidate, config)
+        if isinstance(forward_return, (int, float)):
+            forward_return = float(forward_return) - cost_drag
         excess_return = (forward_return - benchmark_return) if isinstance(forward_return, (int, float)) and isinstance(benchmark_return, (int, float)) else None
         results.append(CandidateForwardReturn(
             ticker=candidate.get("ticker"),
@@ -42,6 +50,7 @@ def calculate_forward_returns(selection: dict[str, Any], windows: dict[str, int]
             target_price=target_price,
             target_price_date=target_price_date,
             forward_return=forward_return,
+            transaction_cost=cost_drag,
             benchmark_return=benchmark_return,
             excess_return=excess_return,
             status=status,
@@ -49,6 +58,17 @@ def calculate_forward_returns(selection: dict[str, Any], windows: dict[str, int]
             errors=errors,
         ).to_dict())
     return results
+
+
+def _cost_drag(selection: dict[str, Any], candidate: dict[str, Any], config: dict[str, Any] | None) -> float:
+    costs = (config or {}).get("transaction_costs") if isinstance((config or {}).get("transaction_costs"), dict) else {}
+    commission_bps = float(costs.get("commission_bps", 1.0) or 0.0)
+    slippage_bps = float(costs.get("slippage_bps", 5.0) or 0.0)
+    commission_per_trade = float(costs.get("commission_per_trade", 0.0) or 0.0)
+    notional = float(candidate.get("selection_price") or 0.0) or 1.0
+    round_trip_bps = 2.0 * (commission_bps + slippage_bps)
+    commission_drag = (2.0 * commission_per_trade) / notional if notional else 0.0
+    return (round_trip_bps / 10000.0) + commission_drag
 
 
 def _number(value: Any) -> float | None:

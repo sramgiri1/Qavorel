@@ -161,16 +161,16 @@ def build_sandbox_paper_ticket(
     *,
     run_id: str,
     source_section: str,
-    quantity: int = 10,
+    quantity: int | None = None,
     account_id_key_source: str = "unresolved",
+    account_equity: float | None = None,
+    config: dict[str, Any] | None = None,
 ) -> SandboxPaperTradeTicket:
     """Return a sandbox paper LIMIT BUY ticket or raise with a safe blocker."""
 
     blockers = sandbox_ticket_blockers(candidate, source_section=source_section)
     if blockers:
         raise BrokerOrderError("; ".join(blockers))
-    if quantity <= 0:
-        raise BrokerOrderError("Quantity must be positive.")
     ticker = str(candidate.get("ticker") or "").upper().strip()
     current = _number(candidate.get("current_price"))
     entry_low, entry_high = _entry_zone(candidate)
@@ -179,6 +179,19 @@ def build_sandbox_paper_ticket(
     invalidation = _number(candidate.get("invalidation_level") or candidate.get("invalidation"))
     if not ticker or current is None or entry_low is None or entry_high is None or target_1 is None or target_2 is None or invalidation is None:
         raise BrokerOrderError("Missing required plan levels for sandbox paper ticket.")
+    from projects.alphahunter.trading.risk_position_sizing import sizing_from_config
+    from projects.alphahunter.trading.trade_config import DEFAULT_TRADE_CONFIG
+
+    limit_preview = current if "breakout" in _status(candidate).lower() else min(current, entry_high)
+    sizing = sizing_from_config(
+        {**candidate, "limit_price": limit_preview, "current_price": current, "invalidation": invalidation},
+        config or DEFAULT_TRADE_CONFIG,
+        account_equity=account_equity or candidate.get("account_equity"),
+        quantity_override=quantity,
+    )
+    quantity = int(sizing["quantity"])
+    if quantity <= 0:
+        raise BrokerOrderError("Quantity must be positive.")
     readiness = _status(candidate)
     is_breakout = "breakout" in readiness.lower()
     if not is_breakout and current > entry_high + 0.001:
@@ -249,9 +262,9 @@ def build_sandbox_paper_ticket(
         plan_source=_optional_text(candidate.get("plan_source")) or "saved",
         plan_repair_status=_optional_text(candidate.get("plan_repair_status")),
         plan_repair_reason=_optional_text(candidate.get("plan_repair_reason")),
-        quantity_mode="fixed_shares",
+        quantity_mode=str(sizing.get("quantity_mode") or "risk_per_trade"),
         requested_quantity=int(quantity),
-        quantity_source=_optional_text(candidate.get("quantity_source")) or "user_cli_flag",
+        quantity_source=_optional_text(candidate.get("quantity_source")) or ("user_cli_flag" if sizing.get("quantity_override") else "risk_per_trade"),
         position_notional=round(int(quantity) * round(limit_price, 2), 2),
         entry_vs_entry_low=entry_quality["entry_vs_entry_low"],
         entry_vs_entry_high=entry_quality["entry_vs_entry_high"],
@@ -318,6 +331,11 @@ def sandbox_ticket_blockers(candidate: dict[str, Any], *, source_section: str) -
         blockers.append("invalid_plan_geometry")
     if _stale(candidate):
         blockers.append("stale_critical_data")
+    from projects.alphahunter.trading.event_risk import event_risk_blockers
+    from projects.alphahunter.trading.trade_config import DEFAULT_TRADE_CONFIG
+
+    block_days = int((DEFAULT_TRADE_CONFIG.get("trade_quality_gate") or {}).get("block_event_risk_within_days", 3) or 0)
+    blockers.extend(event_risk_blockers(candidate, block_days=block_days))
     for field, value in {
         "current_price": candidate.get("current_price"),
         "entry_zone": candidate.get("entry_zone") or candidate.get("ideal_entry_low"),
@@ -507,7 +525,9 @@ def _reward_risk(candidate: dict[str, Any]) -> float | None:
 
 
 def _stale(candidate: dict[str, Any]) -> bool:
-    if bool(candidate.get("stale_critical_data")):
+    if bool(candidate.get("stale_critical_data") or candidate.get("stale_report") or candidate.get("report_stale")):
+        return True
+    if candidate.get("actionable") is False or str(candidate.get("actionability") or "").lower() in {"non_actionable", "stale"}:
         return True
     text = " ".join(str(candidate.get(key) or "") for key in ("price_freshness", "data_freshness", "freshness_status")).lower()
     return "stale critical" in text or "critical stale" in text

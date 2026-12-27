@@ -2257,6 +2257,7 @@ def _maybe_send_stale_digest(
         "- Scanner did not complete.\n"
         f"- Reason: {reason}\n"
         "- This email uses the latest available Qavorel report.\n"
+        "- This report is STALE and NON-ACTIONABLE. Do not generate order tickets from it.\n"
         "- Review provider runtime logs before relying on freshness.\n\n"
     )
     html_warning = (
@@ -2265,6 +2266,7 @@ def _maybe_send_stale_digest(
         "<ul><li>Scanner did not complete.</li>"
         f"<li>Reason: {reason}</li>"
         "<li>This email uses the latest available Qavorel report.</li>"
+        "<li>This report is STALE and NON-ACTIONABLE. Do not generate order tickets from it.</li>"
         "<li>Review provider runtime logs before relying on freshness.</li></ul></div>"
     )
     subject = f"{MARKET_BRIEF_NAME} - STALE REPORT - {started_at[:10]}"
@@ -2278,6 +2280,15 @@ def _maybe_send_stale_digest(
     )
     digest_info["stale_report_email_sent"] = bool(email_result.get("success"))
     digest_info["latest_report_reused"] = True
+    digest_info["stale_report"] = True
+    digest_info["actionable"] = False
+    digest_info["actionability"] = "non_actionable"
+    digest_info["order_tickets_allowed"] = False
+    from projects.alphahunter.trading.stale_report_gate import mark_digest_artifacts_stale, stale_digest_warning_text
+
+    digest_dir = resolve_path(config.get("automation_output_dir") or "projects/alphahunter/output/automation") / "digests"
+    mark_digest_artifacts_stale(digest_dir, reason=reason)
+    digest_info["stale_warning"] = stale_digest_warning_text()
     return {"attempted": True, "email_result": email_result, "digest_info": digest_info}
 
 

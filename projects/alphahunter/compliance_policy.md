@@ -4,7 +4,7 @@
 
 This policy defines the compliance posture for Nexus AlphaHunter.
 
-AlphaHunter is a research and discovery system for public-company analysis. It is not a trade execution system, broker, investment adviser, or portfolio manager.
+AlphaHunter research is a research and discovery system for public-company analysis. It is not an investment adviser or portfolio manager. A separate gated E*TRADE adapter exists for sandbox, production preview, and explicitly unlocked live LIMIT orders; that adapter is disabled by default and is not authorized by research outputs alone.
 
 ## Required Disclosures
 

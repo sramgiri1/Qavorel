@@ -5,10 +5,15 @@ from projects.alphahunter.backtesting.strategy_validation.trade_quality_backtest
 
 
 def test_entry_and_exit_simulators_use_local_bars_only():
-    plan = {"ideal_entry_low": 99, "ideal_entry_high": 101, "ideal_entry_mid": 100, "target_1": 105, "target_2": 110, "invalidation_level": 95}
-    bars = [{"date": "2026-01-01", "low": 100, "high": 102}, {"date": "2026-01-02", "low": 101, "high": 106}]
+    plan = {"ideal_entry_low": 99, "ideal_entry_high": 101, "ideal_entry_mid": 100, "target_1": 105, "target_2": 110, "invalidation_level": 95, "plan_timestamp": "2026-01-01"}
+    bars = [
+        {"date": "2026-01-01", "low": 100, "high": 102},
+        {"date": "2026-01-02", "low": 100, "high": 102},
+        {"date": "2026-01-03", "low": 101, "high": 106},
+    ]
     entry = simulate_entry_fill(plan, bars)
     assert entry["filled"]
+    assert entry["fill_index"] != 0
     exit_result = simulate_exit(plan, bars, start_index=entry["fill_index"])
     assert exit_result["completed"]
     assert exit_result["outcome"] == "target_1"

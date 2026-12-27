@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import date
-
 from projects.alphahunter.broker.broker_audit import write_audit_event
 
 from .emergency_exit_policy import validate_emergency_exit
+from .market_calendar import trading_date_iso
 from .trade_types import EmergencyExitRequest, TradeLifecycleState
 
 
@@ -18,7 +17,7 @@ def can_exit_position(
     config: dict | None = None,
 ) -> tuple[bool, list[str]]:
     cfg = config or {}
-    today_value = today or date.today().isoformat()
+    today_value = today or trading_date_iso()
     if state.entry_date == today_value and not cfg.get("same_day_exit", {}).get("allowed", False):
         if not emergency_request:
             write_audit_event("exit_blocked_same_day", status="blocked", details={"ticker": state.ticker, "entry_date": state.entry_date})

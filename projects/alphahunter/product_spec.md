@@ -22,14 +22,15 @@ AlphaHunter may:
 - Produce research summaries with citations and visible uncertainty.
 - Alert analysts when defined research conditions are met.
 
-AlphaHunter must not:
+Research workflows must not:
 
-- Execute trades.
-- Generate orders, allocations, position sizes, or timing instructions.
 - Promise or imply future returns.
 - Present rankings without evidence packages.
 - Hide material risks.
 - Publish high-conviction labels without human approval.
+- Present research plans as unsupervised order tickets.
+
+Gated broker execution, when explicitly enabled, may generate LIMIT tickets through the canonical trading pipeline. That path is locked by default and is documented in `risk_policy.md` and `trading/README.md`.
 
 ## Core Workflow
 

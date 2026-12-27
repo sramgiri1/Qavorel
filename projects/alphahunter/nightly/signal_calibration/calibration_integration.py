@@ -15,6 +15,7 @@ from .evidence_scoring import score_evidence
 from .risk_severity import classify_risk_severity
 from .signal_decision_model import decide_signal
 from .signal_distribution import analyze_distribution
+from .outcome_lag import freeze_backtest_summary, lag_outcome_context
 from .threshold_optimizer import suggest_threshold_adjustments
 
 
@@ -36,7 +37,19 @@ def maybe_calibrate_signal_records(
 
 def calibrate_signal_records(records: list[dict[str, Any]], config: dict[str, Any], *, generated_at: str | None = None) -> dict[str, Any]:
     generated_at = generated_at or utc_now()
-    enriched_records = _attach_local_context(records, config)
+    as_of = str(config.get("calibration_as_of") or generated_at)[:10]
+    lagged_records = []
+    for record in records:
+        updated = dict(record)
+        updated["outcome_context"] = lag_outcome_context(updated.get("outcome_context") if isinstance(updated.get("outcome_context"), dict) else {}, as_of=as_of)
+        updated["backtest_context"] = freeze_backtest_summary(
+            updated.get("backtest_context") if isinstance(updated.get("backtest_context"), dict) else {},
+            ticker=str(updated.get("ticker") or ""),
+            as_of=as_of,
+            vintage=str(updated.get("vintage") or updated.get("selection_date") or as_of),
+        )
+        lagged_records.append(updated)
+    enriched_records = _attach_local_context(lagged_records, config)
     calibrated_records: list[dict[str, Any]] = []
     directional_records: list[dict[str, Any]] = []
     warnings: list[str] = []
