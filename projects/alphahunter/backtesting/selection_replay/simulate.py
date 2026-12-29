@@ -96,7 +96,7 @@ def simulate_trade(
         return None
     raw_entry = float(fill["raw_price"])
     if not plan_is_valid(plan, raw_entry):
-        return None
+        return {"rejected": True, "reject_reason": "invalid_geometry", "ticker": plan.get("ticker"), "signal_date": as_of}
     invalidation = _num(plan.get("invalidation_level") or plan.get("invalidation"))
     target = _num(plan.get("target_2") or plan.get("target_1"))
     horizon = horizon_days if horizon_days is not None else plan_horizon_days(plan)
@@ -111,7 +111,7 @@ def simulate_trade(
         opn = _num(bar.get("open")) or _num(bar.get("close"))
         low = _num(bar.get("low"))
         high = _num(bar.get("high"))
-        close = _num(bar.get("adjusted_close") or bar.get("close"))
+        close = _num(bar.get("close") or bar.get("adjusted_close"))
         if not started:
             started = True
             # Include the entry bar: a same-bar stop or gap through the stop exits immediately.
@@ -162,7 +162,7 @@ def simulate_trade(
         if not future:
             return None
         last = future[-1]
-        close = _num(last.get("adjusted_close") or last.get("close"))
+        close = _num(last.get("close") or last.get("adjusted_close"))
         if close is None:
             return None
         exit_price = apply_costs(close, side="sell")

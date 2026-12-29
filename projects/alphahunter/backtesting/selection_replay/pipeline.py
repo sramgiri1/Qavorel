@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from projects.alphahunter.nightly.config import set_output_root
+from projects.alphahunter.nightly.config import REPO_ROOT, set_output_root
 from projects.alphahunter.nightly.core_watchlist.core_watchlist_integration import run_sp500_top5
 from projects.alphahunter.nightly.core_watchlist.nightly_bootstrap import bootstrap_sp500_nightly_inputs
 from projects.alphahunter.nightly.core_watchlist.provider_cache_loader import clear_provider_cache_memo
@@ -18,7 +18,8 @@ from projects.alphahunter.nightly.replay_clock import pin_clock
 from .constituents import constituents_as_of
 from .prices import load_actions, pit_history
 
-LIVE_CACHE = Path("/agent/repos/Qavorel/projects/alphahunter/output/nightly/provider_cache")
+LIVE_CACHE = REPO_ROOT / "projects/alphahunter/output/nightly/provider_cache"
+FUNDAMENTALS_SNAPSHOT = "fundamentals_snapshot.json"
 FUNDAMENTAL_FIELDS = (
     "market_cap",
     "shares_outstanding",
@@ -37,18 +38,23 @@ FUNDAMENTAL_FIELDS = (
 )
 
 
-def load_live_fundamentals() -> dict[str, dict]:
+def load_live_fundamentals(cache_dir: Path | None = None) -> dict[str, dict]:
+    snapshot = Path(cache_dir) / FUNDAMENTALS_SNAPSHOT if cache_dir else None
+    if snapshot and snapshot.exists():
+        payload = json.loads(snapshot.read_text(encoding="utf-8"))
+        return payload if isinstance(payload, dict) else {}
     from projects.alphahunter.nightly.core_watchlist.provider_cache_loader import load_provider_cache
 
-    # Read today's live cache by absolute path so replay remapping cannot hide it.
     result = {}
-    if not LIVE_CACHE.exists():
-        return result
-    for path in LIVE_CACHE.glob("canonical_*_all.json"):
-        ticker = path.name[len("canonical_") : -len("_all.json")].upper()
-        data, _ = load_provider_cache(ticker, LIVE_CACHE)
-        if data:
-            result[ticker] = data
+    if LIVE_CACHE.exists():
+        for path in LIVE_CACHE.glob("canonical_*_all.json"):
+            ticker = path.name[len("canonical_") : -len("_all.json")].upper()
+            data, _ = load_provider_cache(ticker, LIVE_CACHE)
+            if data:
+                result[ticker] = data
+    if snapshot:
+        snapshot.parent.mkdir(parents=True, exist_ok=True)
+        snapshot.write_text(json.dumps(result) + "\n", encoding="utf-8")
     return result
 
 
@@ -68,6 +74,7 @@ def write_pit_inputs(
     provider_dir = output_root / "nightly" / "provider_cache"
     provider_dir.mkdir(parents=True, exist_ok=True)
     members = constituents_as_of(as_of)
+    bundled = _bundled_meta()
     constituents = []
     for ticker, payload in histories.items():
         actions = load_actions(cache_dir, ticker)
@@ -86,12 +93,18 @@ def write_pit_inputs(
         live_price = live.get("latest_price")
         live_cap = live.get("market_cap")
         pit_cap = None
-        if live_cap not in {None, ""} and live_price not in {None, "", 0} and latest:
-            pit_cap = float(live_cap) * (float(latest) / float(live_price))
+        # Put the as-of price on the same split basis as today's price before scaling cap.
+        split_factor = 1.0
+        for event in actions.get("splits") or []:
+            if str(event.get("date") or "") > as_of and event.get("ratio"):
+                split_factor *= float(event["ratio"])
+        as_of_on_today_basis = None if latest in {None, ""} else float(latest) / (split_factor or 1.0)
+        if live_cap not in {None, ""} and live_price not in {None, "", 0} and as_of_on_today_basis:
+            pit_cap = float(live_cap) * (as_of_on_today_basis / float(live_price))
         data = {
             "ticker": ticker,
             "company_name": live.get("company_name") or payload.get("company_name") or ticker,
-            "sector": live.get("sector") or payload.get("sector") or "Unknown",
+            "sector": live.get("sector") or payload.get("sector") or (bundled.get(ticker) or {}).get("sector") or "Unknown",
             "industry": live.get("industry") or payload.get("industry") or "",
             "latest_price": latest,
             "market_cap": pit_cap,
@@ -114,9 +127,9 @@ def write_pit_inputs(
             constituents.append(
                 {
                     "symbol": ticker,
-                    "name": payload.get("company_name") or ticker,
-                    "sector": payload.get("sector") or "Unknown",
-                    "industry": payload.get("industry") or "",
+                    "name": live.get("company_name") or payload.get("company_name") or ticker,
+                    "sector": live.get("sector") or payload.get("sector") or (bundled.get(ticker) or {}).get("sector") or "Unknown",
+                    "industry": live.get("industry") or payload.get("industry") or "",
                 }
             )
     core_dir = output_root / "nightly" / "core_watchlist"
@@ -150,6 +163,13 @@ def run_nightly_pipeline_as_of(output_root: Path) -> dict[str, Any]:
     finally:
         set_output_root(None)
         pin_clock_reset()
+
+
+def _bundled_meta() -> dict[str, dict[str, Any]]:
+    from projects.alphahunter.nightly.core_watchlist.sp500_constituents import BUNDLED_SP500_PATH
+
+    payload = json.loads(BUNDLED_SP500_PATH.read_text(encoding="utf-8"))
+    return {str(row.get("symbol") or "").upper(): row for row in payload.get("constituents", []) if row.get("symbol")}
 
 
 def pin_clock_reset() -> None:

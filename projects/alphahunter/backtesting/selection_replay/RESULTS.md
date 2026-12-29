@@ -1,40 +1,53 @@
 # Selection-path replay results
 
-Replay of the nightly bootstrap pipeline with the clock pinned to each as-of date. Selection is replayed every 21 sessions after a 756-session warmup, from 2020-01-02 through 2026-12-28. Equity is marked every session. Runtime was about 51 minutes.
+Replay of the nightly bootstrap pipeline with the clock pinned to each as-of date. Selection is replayed every 21 sessions after a 756-session warmup, from 2020-01-02 through 2026-12-28. Equity is marked every session on the same split-continuous price series used for entries, stops, targets, and horizon exits. Dividends are not folded into those prices, so a flat price does not book later dividends as a loss.
+
+The previous checkpoint was not reused. Recovering price history for 74 formerly missing S&P members changed historical picks, including the 2020-01-02 Top 5.
 
 ## Metrics
 
 | Sleeve | Total return | CAGR | Max DD | Sharpe | Win rate | Avg win | Avg loss | Trades | Exposure | Sampled turnover |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Core Top 5 | -26.84% | -4.37% | -40.29% | -0.06 | 36.08% | 6.61% | -4.34% | 352 | 35.28% | 90.70% |
-| Emerging Leaders | -55.18% | -10.85% | -74.14% | -0.35 | 36.31% | 10.51% | -7.61% | 325 | 21.28% | 93.66% |
-| SPY | 162.54% | 14.81% | -38.28% | 0.74 | n/a | n/a | n/a | 0 | 100% | 0% |
-| Equal-weight universe | 245.87% | 19.43% | -43.40% | 0.82 | n/a | n/a | n/a | 0 | 100% | 0% |
+| Core Top 5 | 46.45% | 5.61% | -29.02% | 0.49 | 43.57% | 6.54% | -4.10% | 420 | 42.59% | 84.60% |
+| Emerging Leaders | 121.67% | 12.07% | -35.28% | 0.76 | 44.25% | 9.34% | -5.04% | 348 | 22.41% | 90.65% |
+| SPY | 127.35% | 12.47% | -34.10% | 0.69 | n/a | n/a | n/a | 0 | 100% | 0% |
+| Equal-weight universe | 144.39% | 13.64% | -39.57% | 0.68 | n/a | n/a | n/a | 0 | 100% | 0% |
 
-Sharpe, drawdown, and exposure use daily marks. Exposure is the average share of capital invested. SPY Sharpe is 0.74 on daily returns, not the earlier 2.25 from 10-session samples annualized by 252.
+Sharpe, drawdown, and exposure use daily marks. SPY and the equal-weight universe are price returns on the same split-continuous closes.
 
-Consecutive-session turnover on 2026-12-11 through 2026-12-24: Core 60.23%, Emerging 61.77%.
+## Sanity checks
 
-## Method
+Forward close-to-close returns with no stops or targets:
 
-- Prices are continuous as of each date. The latest close is the traded price. Earlier bars are adjusted only for splits and dividends through that date.
-- The replay calls the nightly bootstrap builders: core watchlist, analysis universe, directional signals, technical signals, freshness, and research plans. Output paths are remapped so loaders cannot read today's news, catalysts, or sector files.
-- On identical frozen inputs for 2026-12-28, the replay pipeline and the live pipeline both selected Top 5 `PWR, KMI, MO, MCK, RSG` and Emerging `VRNS, TENB, RBLX, CPNG, TTD`.
-- Two independent runs from empty directories on that frozen cache produced the same picks.
-- Market cap is a point-in-time approximation: today's market cap scaled by the as-of traded price divided by today's price.
-- S&P membership is reconstructed from `chinobing/historical_sp500_constituents` change history.
-- Trades require stop < entry < target. The entry bar can stop out. A gap through the stop fills at the open. Positions are capped at 5 names and 100% of capital. The final holding window ends on SPY's last session, 2026-12-28.
-- Rank retention uses a pre-declared 0.50 score band. A previous pick is kept unless a challenger beats it by at least 0.50.
+| Sleeve | 5 sessions | 21 sessions |
+| --- | ---: | ---: |
+| Core Top 5 | 0.75% | 0.38% |
+| Emerging Leaders | 1.17% | 2.99% |
+| SPY | 0.63% | 1.12% |
+| Universe | 0.71% | 1.25% |
 
-## Why the live Top 5 changed
+Exit reasons:
 
-The earlier Dec 28 list was `NTAP, KMI, TXN, PWR, LNG`. The frozen Dec 28 cache now ranks `PWR, KMI, MO, MCK, RSG`. NTAP is still close (59.06 versus RSG 60.03). LNG scores 53.41 and TXN scores 49.12, so they are no longer in the top five. The change is a rescoring from the later provider cache and the full signal/plan path, not an unstable sort. Two empty-directory runs on the frozen cache matched exactly.
+- Core: stop 182, target 137, horizon 62, gap stop 37, end of window 2
+- Emerging: horizon 196, stop 108, target 26, gap stop 18
+
+Rejected plans with invalid stop/entry/target geometry: Core 0, Emerging 504.
+
+On 2020-01-02, the pinned replay produced 150 research plans, all marked fresh, with targets present.
+
+## Coverage and method
+
+- Removed S&P members in the sample window: 147. Price history is available for 80; 67 remain unavailable or delisted, including ABMD, ATVI, CERN, CTXS, and XLNX.
+- Market cap is today's market cap scaled by the as-of price on the same split basis as today's price.
+- Fundamentals come from a snapshot stored in the replay cache.
+- Plan levels built on as-of traded prices are rescaled onto the end-of-window split series before simulation.
+- Consecutive-session turnover from the prior run, 2026-12-11 through 2026-12-24: Core 60.23%, Emerging 61.77%.
 
 ## Remaining biases
 
-- Emerging seeds are today's lists, so that sleeve is survivorship-biased. The equal-weight universe is the control.
-- Fundamentals used in quality scores are today's provider snapshot.
-- Historical news, earnings calendars, and filings are missing.
-- Some historical emerging seeds have no cached prices.
-- Selection is sampled every 21 sessions. Daily marks follow the resulting holdings.
+- Emerging seeds are today's lists.
+- 67 removed S&P members still have no price history.
+- Fundamentals are today's snapshot, not historical filings.
+- Historical news and earnings calendars are missing.
+- Selection is sampled every 21 sessions.
 - Parameters were not tuned to improve these results.

@@ -64,3 +64,32 @@ def retain_within_band(
             used.add(ticker)
     selected.sort(key=lambda row: score_rank_key(row.get(score_key), row.get("ticker")))
     return selected[:top_n]
+
+
+def apply_top_n_retention(
+    candidates: list[dict[str, Any]],
+    previous_tickers: list[str],
+    *,
+    score_key: str,
+    top_n: int,
+    selected: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Keep a previous top-n name unless a current selection beats it by the declared band."""
+    current = list(selected or candidates[:top_n])[:top_n]
+    if not previous_tickers or not candidates:
+        return current
+    by_ticker = {str(item.get("ticker") or "").upper(): item for item in candidates}
+    selected_tickers = {str(item.get("ticker") or "").upper() for item in current}
+    for ticker in previous_tickers:
+        key = str(ticker).upper()
+        previous = by_ticker.get(key)
+        if previous is None or key in selected_tickers or not current:
+            continue
+        weakest = min(current, key=lambda row: (rounded_score(row.get(score_key)), str(row.get("ticker") or "")))
+        if rounded_score(weakest.get(score_key)) - rounded_score(previous.get(score_key)) < RANK_BAND:
+            current.remove(weakest)
+            current.append(previous)
+            selected_tickers.discard(str(weakest.get("ticker") or "").upper())
+            selected_tickers.add(key)
+    current.sort(key=lambda row: score_rank_key(row.get(score_key), row.get("ticker")))
+    return current[:top_n]

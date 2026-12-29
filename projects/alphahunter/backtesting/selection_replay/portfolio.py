@@ -25,6 +25,7 @@ def run_sleeve(
     curve: list[dict[str, Any]] = []
     exposures: list[float] = []
     pending: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
 
     for session in sessions:
         # Realize exits due today.
@@ -54,6 +55,9 @@ def run_sleeve(
                     continue
                 history = histories.get(ticker) or []
                 trade = simulate_trade(plan, history, as_of=plan.get("signal_date") or session, until_date=end_date)
+                if trade and trade.get("rejected"):
+                    rejected.append(trade)
+                    continue
                 if not trade or trade["entry_date"] != session:
                     continue
                 price = float(trade["entry_price"])
@@ -92,7 +96,7 @@ def run_sleeve(
         trades.append(pos["trade"])
     if curve:
         curve[-1]["value"] = round(cash, 4)
-    return {"equity_curve": curve, "trades": trades, "exposures": exposures, "end_value": cash}
+    return {"equity_curve": curve, "trades": trades, "exposures": exposures, "end_value": cash, "rejected": rejected}
 
 
 def buy_and_hold_curve(history: list[dict[str, Any]], sessions: list[str], start_value: float) -> list[dict[str, Any]]:
@@ -103,7 +107,7 @@ def buy_and_hold_curve(history: list[dict[str, Any]], sessions: list[str], start
         row = by_date.get(session)
         if not row:
             continue
-        px = float(row.get("adjusted_close") or row.get("close") or 0)
+        px = float(row.get("close") or row.get("adjusted_close") or 0)
         if not px:
             continue
         if start_px is None:
@@ -153,5 +157,5 @@ def _price_on(history: list[dict[str, Any]], session: str) -> float | None:
         date = str(row.get("date") or "")[:10]
         if date > session:
             break
-        last = row.get("adjusted_close") or row.get("close")
+        last = row.get("close") or row.get("adjusted_close")
     return None if last is None else float(last)

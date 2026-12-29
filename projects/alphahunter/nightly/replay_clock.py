@@ -22,5 +22,9 @@ def utc_now() -> datetime:
     return _PINNED_UTC or datetime.now(timezone.utc)
 
 
+def utc_now_iso() -> str:
+    return utc_now().replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
 def pinned() -> bool:
     return _PINNED_UTC is not None

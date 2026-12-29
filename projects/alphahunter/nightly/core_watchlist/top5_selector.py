@@ -143,12 +143,12 @@ def select_sp500_top5(
         ranked.pop("eligible", None)
         ranked.pop("exclusion_reason", None)
         ranked_candidates.append(ranked)
+    selected, diversification_notes = _select_with_sector_balance(candidates, top_n)
     previous_tickers = _previous_top5_tickers(output_dir)
     if previous_tickers:
-        from projects.alphahunter.nightly.ranking import retain_within_band
+        from projects.alphahunter.nightly.ranking import apply_top_n_retention
 
-        candidates = retain_within_band(candidates, previous_tickers, score_key="top5_score", top_n=max(top_n, len(candidates)))
-    selected, diversification_notes = _select_with_sector_balance(candidates, top_n)
+        selected = apply_top_n_retention(candidates, previous_tickers, score_key="top5_score", top_n=top_n, selected=selected)
     warnings.extend(diversification_notes)
     if len(selected) < top_n:
         warnings.append(f"Only {len(selected)} complete S&P 500 setup(s) were available from saved outputs; requested {top_n}.")

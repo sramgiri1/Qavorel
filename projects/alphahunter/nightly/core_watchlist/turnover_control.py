@@ -12,7 +12,9 @@ from .core_watchlist_types import CoreWatchlistRecord, TurnoverDecision
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    from ..replay_clock import utc_now_iso
+
+    return utc_now_iso()
 
 
 def apply_turnover_control(records: list[CoreWatchlistRecord], selected_tickers: list[str], config: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:

@@ -69,12 +69,12 @@ def select_emerging_leaders(config: dict[str, Any] | None = None, *, top_n: int 
         ranked["rank"] = index
         ranked["rank_before_sector_balance"] = index
         ranked_candidates.append(ranked)
+    selected, sector_notes = _select_emerging_final(candidates, top_n, universe=universe, config=config)
     previous_tickers = _previous_emerging_tickers(config)
     if previous_tickers:
-        from projects.alphahunter.nightly.ranking import retain_within_band
+        from projects.alphahunter.nightly.ranking import apply_top_n_retention
 
-        candidates = retain_within_band(candidates, previous_tickers, score_key="emerging_score", top_n=max(top_n, len(candidates)))
-    selected, sector_notes = _select_emerging_final(candidates, top_n, universe=universe, config=config)
+        selected = apply_top_n_retention(candidates, previous_tickers, score_key="emerging_score", top_n=top_n, selected=selected)
     for index, item in enumerate(selected, start=1):
         item["rank"] = index
     pending = sorted(

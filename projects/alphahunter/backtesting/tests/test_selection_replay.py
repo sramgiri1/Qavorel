@@ -89,7 +89,8 @@ def test_invalid_plan_geometry_is_rejected():
         "target_2": 90,
         "invalidation": 95,
     }
-    assert simulate_trade(plan, history, as_of=history[0]["date"]) is None
+    rejected = simulate_trade(plan, history, as_of=history[0]["date"])
+    assert rejected and rejected.get("reject_reason") == "invalid_geometry"
 
 
 def test_historical_constituents_and_rank_band_and_slots():
@@ -103,6 +104,12 @@ def test_historical_constituents_and_rank_band_and_slots():
     ]
     kept = retain_within_band(ranked, ["OLD"], score_key="top5_score", top_n=1)
     assert kept[0]["ticker"] == "OLD"
+    from projects.alphahunter.nightly.ranking import apply_top_n_retention
+
+    selected = apply_top_n_retention(ranked, ["OLD"], score_key="top5_score", top_n=1, selected=[ranked[0]])
+    assert selected[0]["ticker"] == "OLD"
+    again = apply_top_n_retention(ranked, ["OLD"], score_key="top5_score", top_n=1, selected=selected)
+    assert [row["ticker"] for row in again] == [row["ticker"] for row in selected]
     slots = remaining_batch_slots(
         new_positions_today=2,
         remaining_candidates=8,
@@ -111,6 +118,42 @@ def test_historical_constituents_and_rank_band_and_slots():
         orders_placed_this_run=1,
     )
     assert slots == 2
+
+
+def test_flat_price_with_dividends_is_not_a_fake_loss():
+    history = []
+    for idx in range(6):
+        history.append({"date": f"2024-01-0{idx+2}", "open": 100.0, "high": 100.0, "low": 100.0, "close": 100.0, "adjusted_close": 90.0, "volume": 1000})
+    plan = {"ticker": "AAA", "plan_status": "Entry Zone Active", "target_2": 130, "invalidation": 90}
+    trade = simulate_trade(plan, history, as_of=history[0]["date"], horizon_days=3)
+    assert trade is not None
+    assert trade["exit_reason"] == "horizon"
+    assert -0.01 < trade["return_pct"] < 0
+
+
+def test_plan_after_split_is_rescaled_onto_trade_series():
+    from projects.alphahunter.backtesting.selection_replay.prices import rescale_plan_to_trade_series
+
+    # As-of traded prices are 4x the later split-adjusted series.
+    history = [
+        {"date": "2021-07-19", "open": 700.0, "high": 700.0, "low": 700.0, "close": 700.0, "volume": 1000},
+        {"date": "2021-07-20", "open": 180.0, "high": 190.0, "low": 175.0, "close": 185.0, "volume": 4000},
+        {"date": "2021-07-21", "open": 186.0, "high": 200.0, "low": 180.0, "close": 198.0, "volume": 4000},
+    ]
+    plan = {
+        "ticker": "NVDA",
+        "plan_status": "Entry Zone Active",
+        "invalidation": 680.0,
+        "target_2": 900.0,
+    }
+    scaled = rescale_plan_to_trade_series(plan, split_factor=4.0)
+    assert scaled["invalidation"] == 170.0
+    assert scaled["target_2"] == 225.0
+    trade = simulate_trade(scaled, history, as_of="2021-07-19", horizon_days=2)
+    assert trade is not None
+    assert trade.get("rejected") is not True
+    assert 170.0 < trade["entry_price"] < 200.0
+    assert trade["exit_price"] < 250.0
 
 
 def test_turnover_and_metrics_are_computed():

@@ -15,7 +15,9 @@ from .research_plan_renderer import write_research_plan_outputs
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    from ..replay_clock import utc_now_iso
+
+    return utc_now_iso()
 
 
 def run_research_plans(config_path: str | Path | None = None) -> dict[str, Any]:

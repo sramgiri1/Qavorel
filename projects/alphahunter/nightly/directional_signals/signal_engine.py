@@ -20,7 +20,9 @@ from .signal_types import DirectionalSignalCandidate, DirectionalSignalRecord, D
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    from ..replay_clock import utc_now_iso
+
+    return utc_now_iso()
 
 
 SCORE_ALIASES = ["brain_v2_score", "score", "final_score", "total_score", "brain_score", "base_score"]

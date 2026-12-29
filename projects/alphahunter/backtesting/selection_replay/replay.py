@@ -13,7 +13,7 @@ from .constituents import constituents_as_of
 from .metrics import sleeve_metrics, turnover_rate
 from .pipeline import load_live_fundamentals, pin_as_of, plans_from_pipeline, run_nightly_pipeline_as_of, write_pit_inputs
 from .portfolio import buy_and_hold_curve, equal_weight_curve, run_sleeve
-from .prices import load_actions, pit_history
+from .prices import load_actions, pit_history, rescale_plan_to_trade_series, split_factor_after, trade_history
 
 
 def sample_session_dates(spy_history: list[dict[str, Any]], *, warmup_days: int = 756, step: int = 21) -> list[str]:
@@ -52,7 +52,13 @@ def run_selection_replay(
     )
     sample_dates = sample_session_dates(spy_history_full, warmup_days=warmup_days, step=sample_step)
     histories = _load_all_histories(cache_dir, universe["all"])
-    fundamentals = load_live_fundamentals()
+    for path in sorted(cache_dir.glob("*.json")):
+        ticker = path.stem.upper()
+        if ticker not in histories:
+            payload = load_cached_history(cache_dir, ticker)
+            if payload.get("price_history"):
+                histories[ticker] = payload
+    fundamentals = load_live_fundamentals(cache_dir)
     end_date = str(spy_history_full[-1]["date"])[:10]
     sessions = [str(row.get("date"))[:10] for row in spy_history_full if sample_dates and str(row.get("date"))[:10] >= sample_dates[0] and str(row.get("date"))[:10] <= end_date]
 
@@ -86,8 +92,11 @@ def run_selection_replay(
             encoding="utf-8",
         )
 
-    # Daily marks use the end-of-window continuous series so trade prices stay consistent.
-    trade_histories = _pit_histories(cache_dir, histories, as_of=end_date)
+    # Trades and marks use one split-continuous series through the end date.
+    # Plan levels were built on as-of traded prices and are rescaled onto that series.
+    trade_histories = _trade_histories(cache_dir, histories, end_date=end_date)
+    core_samples = _rescale_samples(core_samples, cache_dir, end_date)
+    emerging_samples = _rescale_samples(emerging_samples, cache_dir, end_date)
     core = run_sleeve(sample_picks=core_samples, histories=trade_histories, sessions=sessions, start_value=start_value, end_date=end_date)
     emerging = run_sleeve(sample_picks=emerging_samples, histories=trade_histories, sessions=sessions, start_value=start_value, end_date=end_date)
     spy_curve = buy_and_hold_curve(trade_histories.get("SPY") or spy_history_full, sessions, start_value)
@@ -101,14 +110,22 @@ def run_selection_replay(
         filled_members[session] = last_members
     ew_curve = equal_weight_curve(trade_histories, filled_members, sessions, start_value)
 
-    consecutive = _consecutive_turnover(
-        cache_dir=cache_dir,
-        work_dir=work_dir / "consecutive",
-        histories=histories,
-        spy_history=spy_history_full,
-        count=consecutive_turnover_sessions,
-        fundamentals=fundamentals,
-    )
+    previous_result = work_dir.parent / "latest_selection_replay.json"
+    consecutive = None
+    if previous_result.exists():
+        try:
+            consecutive = json.loads(previous_result.read_text(encoding="utf-8")).get("consecutive_turnover")
+        except Exception:
+            consecutive = None
+    if not consecutive or not consecutive.get("sessions"):
+        consecutive = _consecutive_turnover(
+            cache_dir=cache_dir,
+            work_dir=work_dir / "consecutive",
+            histories=histories,
+            spy_history=spy_history_full,
+            count=consecutive_turnover_sessions,
+            fundamentals=fundamentals,
+        )
 
     core_turnovers = [turnover_rate(prev["tickers"], curr["tickers"]) for prev, curr in zip(core_picks_log, core_picks_log[1:])]
     emerging_turnovers = [turnover_rate(prev["tickers"], curr["tickers"]) for prev, curr in zip(emerging_picks_log, emerging_picks_log[1:])]
@@ -121,7 +138,22 @@ def run_selection_replay(
         "sample_count": len(sample_dates),
         "end_date": end_date,
         "rank_band": 0.50,
-        "market_cap_policy": "dropped",
+        "market_cap_policy": "pit_scaled_same_split_basis",
+        "selection_source": "checkpoint" if resume and len(done_dates) >= len(sample_dates) else "pipeline",
+        "forward_returns": {
+            "core_top5": _forward_return_summary(core_picks_log, trade_histories, sessions),
+            "emerging_leaders": _forward_return_summary(emerging_picks_log, trade_histories, sessions),
+            "spy": _forward_return_summary([{"date": row["date"], "tickers": ["SPY"]} for row in core_picks_log], trade_histories, sessions),
+            "universe": _universe_forward_returns(trade_histories, filled_members, core_picks_log, sessions),
+        },
+        "exit_reasons": {
+            "core_top5": _exit_reasons(core["trades"]),
+            "emerging_leaders": _exit_reasons(emerging["trades"]),
+        },
+        "rejected_plans": {
+            "core_top5": len(core.get("rejected") or []),
+            "emerging_leaders": len(emerging.get("rejected") or []),
+        },
         "biases": [
             "Survivorship remains for emerging seeds: today's seed list is used on historical dates.",
             "S&P membership is reconstructed from chinobing/historical_sp500_constituents change history.",
@@ -158,18 +190,75 @@ def _load_all_histories(cache_dir: Path, tickers: list[str]) -> dict[str, dict[s
     return loaded
 
 
-def _pit_histories(cache_dir: Path, histories: dict[str, dict[str, Any]], *, as_of: str) -> dict[str, list[dict[str, Any]]]:
+def _trade_histories(cache_dir: Path, histories: dict[str, dict[str, Any]], *, end_date: str) -> dict[str, list[dict[str, Any]]]:
     out = {}
     for ticker, payload in histories.items():
         actions = load_actions(cache_dir, ticker)
-        out[ticker] = pit_history(
+        out[ticker] = trade_history(
             payload.get("price_history") or [],
-            as_of=as_of,
+            end_date=end_date,
             splits=actions.get("splits") or [],
-            dividends=actions.get("dividends") or [],
             already_unadjusted=bool(payload.get("split_unadjusted")),
         )
     return out
+
+
+def _rescale_samples(samples: list[dict[str, Any]], cache_dir: Path, end_date: str) -> list[dict[str, Any]]:
+    scaled = []
+    for sample in samples:
+        plans = []
+        for plan in sample.get("plans") or []:
+            ticker = str(plan.get("ticker") or "").upper()
+            actions = load_actions(cache_dir, ticker)
+            factor = split_factor_after(actions.get("splits") or [], str(sample.get("date") or ""), end_date)
+            plans.append(rescale_plan_to_trade_series(plan, split_factor=factor))
+        scaled.append({"date": sample.get("date"), "plans": plans})
+    return scaled
+
+
+def _forward_return_summary(picks: list[dict[str, Any]], histories: dict[str, list[dict[str, Any]]], sessions: list[str]) -> dict[str, Any]:
+    return {f"hold_{horizon}": _average_forward(picks, histories, sessions, horizon) for horizon in (5, 21)}
+
+
+def _universe_forward_returns(histories, members_by_date, picks, sessions) -> dict[str, Any]:
+    rows = [{"date": row["date"], "tickers": members_by_date.get(row["date"]) or []} for row in picks]
+    return _forward_return_summary(rows, histories, sessions)
+
+
+def _average_forward(picks, histories, sessions, horizon: int) -> float | None:
+    index = {day: idx for idx, day in enumerate(sessions)}
+    values = []
+    for row in picks:
+        start = index.get(str(row.get("date")))
+        if start is None or start + horizon >= len(sessions):
+            continue
+        end = sessions[start + horizon]
+        rets = []
+        for ticker in row.get("tickers") or []:
+            start_px = _close_on(histories.get(str(ticker).upper()) or [], sessions[start])
+            end_px = _close_on(histories.get(str(ticker).upper()) or [], end)
+            if start_px and end_px:
+                rets.append(end_px / start_px - 1.0)
+        if rets:
+            values.append(sum(rets) / len(rets))
+    return None if not values else round(sum(values) / len(values), 6)
+
+
+def _close_on(history: list[dict[str, Any]], session: str) -> float | None:
+    last = None
+    for row in history:
+        if str(row.get("date") or "")[:10] > session:
+            break
+        last = row.get("close")
+    return None if last is None else float(last)
+
+
+def _exit_reasons(trades: list[dict[str, Any]]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for trade in trades:
+        reason = str(trade.get("exit_reason") or "unknown")
+        counts[reason] = counts.get(reason, 0) + 1
+    return counts
 
 
 def _consecutive_turnover(
