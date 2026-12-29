@@ -24,18 +24,73 @@ from projects.alphahunter.trading.sandbox_paper_pipeline import run_sandbox_pape
 
 NY = ZoneInfo("America/New_York")
 SESSION_NOW = datetime(2026, 12, 29, 11, 0, tzinfo=NY)
+REPO_OUTPUT = Path("projects/alphahunter/output")
+
+
+def _output_fingerprint(root: Path) -> dict[str, tuple[int, int]]:
+    files: dict[str, tuple[int, int]] = {}
+    if not root.exists():
+        return files
+    for path in root.rglob("*"):
+        if path.is_file():
+            stat = path.stat()
+            files[str(path)] = (stat.st_mtime_ns, stat.st_size)
+    return files
 
 
 @pytest.fixture(autouse=True)
 def isolate_paper(monkeypatch, tmp_path):
+    before = _output_fingerprint(REPO_OUTPUT)
     out = tmp_path / "finnhub_paper"
+    fill_out = tmp_path / "execution_fill"
+    audit_out = tmp_path / "audit"
+    sandbox_out = tmp_path / "sandbox_paper"
     monkeypatch.setattr(ledger, "OUT", out)
     monkeypatch.setattr(ledger, "LEDGER_JSON", out / "finnhub_paper_ledger.json")
     monkeypatch.setattr(ledger, "LEDGER_JSONL", out / "finnhub_paper_ledger.jsonl")
     monkeypatch.setattr(ledger, "POSITIONS_JSON", out / "finnhub_paper_positions.json")
     monkeypatch.setattr(ledger, "META_JSON", out / "finnhub_paper_meta.json")
     monkeypatch.setattr(pipeline, "OUT", out)
+    monkeypatch.setattr(pipeline, "DEFAULT_DIGEST_JSON", tmp_path / "missing_digest.json")
     monkeypatch.setattr(report, "OUT", out)
+    monkeypatch.setattr("projects.alphahunter.trading.execution_fill.execution_fill_diagnostics.OUT", fill_out)
+    monkeypatch.setattr("projects.alphahunter.broker.broker_audit.AUDIT_DIR", audit_out)
+    monkeypatch.setattr("projects.alphahunter.broker.broker_audit.AUDIT_JSONL", audit_out / "trade_audit_events.jsonl")
+    monkeypatch.setattr("projects.alphahunter.broker.broker_audit.AUDIT_HTML", audit_out / "latest_trade_audit.html")
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_pipeline.OUT", sandbox_out)
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_email.OUT", sandbox_out)
+    monkeypatch.setattr("projects.alphahunter.trading.risk_halt.OUT", tmp_path / "risk")
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_pipeline.DEFAULT_DIGEST_JSON", tmp_path / "missing_digest.json")
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_ledger.OUT", sandbox_out)
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_ledger.LEDGER_JSON", sandbox_out / "sandbox_paper_ledger.json")
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_ledger.LEDGER_JSONL", sandbox_out / "sandbox_paper_ledger.jsonl")
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_paper_ledger.POSITIONS_JSON", sandbox_out / "sandbox_paper_positions.json")
+    from projects.alphahunter.nightly.core_watchlist.sp500_constituents import load_bundled_sp500_constituents
+    from projects.alphahunter.trading.execution_fill.execution_candidate_producers import (
+        build_default_candidate_producers as real_build_producers,
+    )
+
+    def isolated_producers(static_candidates, **kwargs):
+        producers = real_build_producers(static_candidates, **kwargs)
+        kept = []
+        for producer in producers:
+            if getattr(producer, "path", None) is None:
+                kept.append(producer)
+                continue
+            producer.skipped = True
+            producer.skip_reason = "isolated_from_repo_output"
+            producer.exhausted = True
+            producer.exhaustion_reason = producer.skip_reason
+        return kept
+
+    monkeypatch.setattr(
+        "projects.alphahunter.trading.execution_fill.execution_fill_engine.build_default_candidate_producers",
+        isolated_producers,
+    )
+    monkeypatch.setattr(
+        "projects.alphahunter.trading.finnhub_paper_eligibility.load_sp500_constituents",
+        lambda _config=None: load_bundled_sp500_constituents(),
+    )
     monkeypatch.setattr(
         "projects.alphahunter.trading.execution_fill.execution_fill_engine.SentimentRuntime",
         lambda *args, **kwargs: type("S", (), {"attach": staticmethod(lambda row, execution_mode=None: row)})(),
@@ -43,7 +98,9 @@ def isolate_paper(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(pipeline, "is_regular_session_open", lambda now=None: (True, None))
     monkeypatch.setattr("projects.alphahunter.trading.finnhub_paper_exits.is_regular_session_open", lambda now=None: (True, None))
-    return out
+    yield out
+    after = _output_fingerprint(REPO_OUTPUT)
+    assert after == before, "paper tests must not read-modify or write the repo output directory"
 
 
 def ready_candidate(**overrides):
@@ -84,8 +141,8 @@ def ready_candidate(**overrides):
     return row
 
 
-def digest_file(tmp_path, *items):
-    payload = {"sections": [{"section_id": "sp500_top5", "title": "S&P 500 Top 5 Setups", "items": list(items)}]}
+def digest_file(tmp_path, *items, section_id="sp500_top5", title="S&P 500 Top 5 Setups"):
+    payload = {"sections": [{"section_id": section_id, "title": title, "items": list(items)}]}
     path = tmp_path / "digest.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
     return path
@@ -199,10 +256,9 @@ def test_paper_pipeline_records_simulated_buy_without_etrade(monkeypatch, tmp_pa
     assert positions[0]["ticker"] == "AAPL"
     assert positions[0]["average_buy_price"] == 100.1
     assert positions[0]["net_quantity"] * positions[0]["average_buy_price"] <= 500.001
-    sandbox_ledger = Path("projects/alphahunter/output/trading/sandbox_paper/sandbox_paper_ledger.json")
-    assert not (tmp_path / "sandbox_paper_ledger.json").exists()
+    assert Path(result["output_paths"]["performance_json"]).is_relative_to(tmp_path)
     assert result["output_paths"]["performance_json"].endswith("latest_finnhub_paper_performance.json")
-    assert sandbox_ledger.name == "sandbox_paper_ledger.json"
+    assert not (tmp_path / "sandbox_paper" / "sandbox_paper_ledger.json").exists()
 
 
 def test_stale_quote_does_not_fill(monkeypatch, tmp_path):
@@ -465,3 +521,72 @@ def test_core_eligibility_rejects_ford_below_twenty():
         market_data_present=True,
     )
     assert "price_below_minimum" in reasons
+
+
+def _ford_ready_setup(**overrides):
+    row = ready_candidate(
+        ticker="F",
+        company_name="Ford Motor Company",
+        source_section="Market Ready Setup",
+        current_price=12.54,
+        ideal_entry_low=12.20,
+        ideal_entry_high=12.80,
+        target_1=13.80,
+        target_2=15.20,
+        invalidation=11.70,
+        rr_from_current_price_to_target_2=3.0,
+    )
+    row.update(overrides)
+    return row
+
+
+def test_paper_path_rejects_sp500_ford_from_market_ready_setup(tmp_path):
+    digest = digest_file(
+        tmp_path,
+        _ford_ready_setup(),
+        section_id="research_plans",
+        title="Market Ready Setup",
+    )
+    result = run_finnhub_paper_pipeline(
+        {"email": {"enabled": False}, "_news_provider": "finnhub"},
+        digest_json_path=digest,
+        quote_fetcher=quote_fetcher_factory({"F": 12.54, "SPY": 500.0}),
+        now=SESSION_NOW,
+        max_orders=1,
+    )
+    assert result["placed_count"] == 0
+    assert open_positions() == []
+    reasons = " ".join(str(item.get("reason") or item.get("rejection_reason") or item) for item in result["rejected_candidates"])
+    fill_reasons = " ".join(
+        str(item.get("reason") or item.get("rejection_reason") or item)
+        for item in (result.get("execution_fill") or {}).get("rejections") or []
+    )
+    assert "price_below_minimum" in f"{reasons} {fill_reasons}"
+
+
+def test_paper_path_allows_non_sp500_name_below_twenty(tmp_path):
+    digest = digest_file(
+        tmp_path,
+        ready_candidate(
+            ticker="EMRG",
+            company_name="Emerging Example",
+            source_section="Emerging Ready Entry",
+            current_price=12.54,
+            ideal_entry_low=12.20,
+            ideal_entry_high=12.80,
+            target_1=13.80,
+            target_2=15.20,
+            invalidation=11.70,
+        ),
+        section_id="emerging_leaders",
+        title="Emerging Ready Entry",
+    )
+    result = run_finnhub_paper_pipeline(
+        {"email": {"enabled": False}, "_news_provider": "finnhub"},
+        digest_json_path=digest,
+        quote_fetcher=quote_fetcher_factory({"EMRG": 12.54, "SPY": 500.0}),
+        now=SESSION_NOW,
+        max_orders=1,
+    )
+    assert result["placed_count"] == 1
+    assert open_positions()[0]["ticker"] == "EMRG"

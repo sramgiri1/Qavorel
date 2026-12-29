@@ -24,6 +24,7 @@ from projects.alphahunter.trading.execution_fill.execution_candidate_loader impo
 )
 from projects.alphahunter.trading.execution_fill.execution_fill_engine import run_execution_fill
 from projects.alphahunter.trading.finnhub_paper_config import apply_slippage, load_finnhub_paper_config
+from projects.alphahunter.trading.finnhub_paper_eligibility import paper_order_price_blockers
 from projects.alphahunter.trading.finnhub_paper_exits import refresh_and_manage_positions
 from projects.alphahunter.trading.finnhub_paper_ledger import append_ledger_event, open_positions, save_meta
 from projects.alphahunter.trading.finnhub_paper_quotes import apply_finnhub_quote_validation
@@ -272,12 +273,13 @@ def _paper_ticket_builder(
     blockers = list(row.get("quote_blockers") or [])
     if str(row.get("quote_provider") or "").lower() != "finnhub":
         blockers.append("finnhub_quote_required")
-    price = row.get("current_price")
+    price = row.get("current_price") if row.get("current_price") not in {None, ""} else row.get("final_quote_price")
     try:
         if price is None or float(price) <= 0:
             blockers.append("zero_or_negative_quote")
     except (TypeError, ValueError):
         blockers.append("missing_quote")
+    blockers.extend(paper_order_price_blockers(str(row.get("ticker") or ""), price))
     if blockers:
         raise BrokerOrderError("; ".join(dict.fromkeys(blockers)))
     row["require_realtime_quotes"] = False
@@ -332,6 +334,11 @@ def _simulate_buy(
         row["quote"] = {k: quote.get(k) for k in ("ticker", "last_price", "quote_timestamp", "blockers", "fetched_at")}
         return row
     last = float(quote["last_price"])
+    price_blockers = paper_order_price_blockers(ticker, last)
+    if price_blockers:
+        row["error"] = ",".join(price_blockers)
+        row["quote"] = {k: quote.get(k) for k in ("ticker", "last_price", "quote_timestamp", "blockers", "fetched_at")}
+        return row
     fill_price = apply_slippage(last, side="BUY", slippage_bps=float(paper.get("slippage_bps") or 0))
     quantity = int(getattr(ticket, "quantity", 0) or 0)
     max_single = float((paper.get("limits") or {}).get("max_single_order_notional") or 500)
