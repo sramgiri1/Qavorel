@@ -90,6 +90,15 @@ def test_next_open_entry_and_stop_exit_include_costs():
     assert trade["exit_reason"] == "stop"
     assert trade["entry_price"] > history[1]["open"]
     assert trade["return_pct"] < 0
+    held = simulate_trade(
+        {**plan, "invalidation": 1, "target_2": 1000, "plan_status": "Entry Zone Active"},
+        history,
+        as_of=history[0]["date"],
+        horizon_days=21,
+        until_date=history[5]["date"],
+    )
+    assert held["exit_reason"] == "rebalance"
+    assert held["exit_date"] == history[5]["date"]
 
 
 def test_turnover_and_metrics_are_computed():

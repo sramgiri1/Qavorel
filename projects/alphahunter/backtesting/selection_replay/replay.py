@@ -69,7 +69,8 @@ def run_selection_replay(
     spy_value = start_value
     spy_by_date = {str(row.get("date"))[:10]: row for row in spy_history}
 
-    for as_of in sample_dates:
+    for index, as_of in enumerate(sample_dates):
+        next_sample = sample_dates[index + 1] if index + 1 < len(sample_dates) else None
         pit_dir = work_dir / as_of
         _write_pit_caches(pit_dir, histories, as_of, universe)
         core_picks, emerging_picks = _select_as_of(pit_dir, as_of)
@@ -83,18 +84,14 @@ def run_selection_replay(
             emerging_turnovers.append(turnover_rate(previous_emerging, emerging_tickers))
         previous_core = core_tickers
         previous_emerging = emerging_tickers
-        core_value, core_trade_batch, core_exposure = _apply_sleeve(core_value, core_picks, histories, as_of)
-        emerging_value, emerging_trade_batch, emerging_exposure = _apply_sleeve(emerging_value, emerging_picks, histories, as_of)
+        core_value, core_trade_batch, core_exposure = _apply_sleeve(core_value, core_picks, histories, as_of, until_date=next_sample)
+        emerging_value, emerging_trade_batch, emerging_exposure = _apply_sleeve(emerging_value, emerging_picks, histories, as_of, until_date=next_sample)
         core_trades.extend(core_trade_batch)
         emerging_trades.extend(emerging_trade_batch)
         core_exposures.append(core_exposure)
         emerging_exposures.append(emerging_exposure)
-        next_spy = _next_spy_close(spy_history, as_of)
-        if next_spy and spy_by_date.get(as_of):
-            prev_close = float(spy_by_date[as_of].get("adjusted_close") or spy_by_date[as_of].get("close") or 0)
-            if prev_close:
-                spy_value *= next_spy / prev_close
-        mark_date = _next_session_date(spy_history, as_of) or as_of
+        mark_date = next_sample or _next_session_date(spy_history, as_of) or as_of
+        spy_value = _spy_mark(spy_value, spy_by_date, as_of, mark_date)
         core_curve.append({"date": mark_date, "value": round(core_value, 4)})
         emerging_curve.append({"date": mark_date, "value": round(emerging_value, 4)})
         spy_curve.append({"date": mark_date, "value": round(spy_value, 4)})
@@ -268,13 +265,15 @@ def _apply_sleeve(
     picks: list[dict[str, Any]],
     histories: dict[str, dict[str, Any]],
     as_of: str,
+    *,
+    until_date: str | None = None,
 ) -> tuple[float, list[dict[str, Any]], float]:
     trades = []
     returns = []
     for pick in picks:
         ticker = str(pick.get("ticker") or "").upper()
-        history = (histories.get(ticker) or {}).get("price_history") or []
-        trade = simulate_trade(pick, history, as_of=as_of)
+        history = _unadjusted_history((histories.get(ticker) or {}).get("price_history") or [])
+        trade = simulate_trade(pick, history, as_of=as_of, until_date=until_date)
         if not trade:
             continue
         trades.append(trade)
@@ -285,11 +284,24 @@ def _apply_sleeve(
     return value * (1.0 + sleeve_return), trades, len(returns) / max(len(picks), 1)
 
 
-def _next_spy_close(history: list[dict[str, Any]], as_of: str) -> float | None:
+def _unadjusted_history(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rows = []
     for row in history:
-        if str(row.get("date") or "")[:10] > as_of:
-            return float(row.get("adjusted_close") or row.get("close") or 0) or None
-    return None
+        item = dict(row)
+        if item.get("close") is not None:
+            item["adjusted_close"] = item["close"]
+        rows.append(item)
+    return rows
+
+
+def _spy_mark(value: float, spy_by_date: dict[str, dict[str, Any]], start: str, end: str) -> float:
+    start_row = spy_by_date.get(start) or {}
+    end_row = spy_by_date.get(end) or {}
+    start_px = float(start_row.get("close") or start_row.get("adjusted_close") or 0)
+    end_px = float(end_row.get("close") or end_row.get("adjusted_close") or 0)
+    if start_px and end_px:
+        return value * (end_px / start_px)
+    return value
 
 
 def _next_session_date(history: list[dict[str, Any]], as_of: str) -> str | None:

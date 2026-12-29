@@ -70,8 +70,11 @@ def simulate_trade(
     *,
     as_of: str,
     horizon_days: int = 21,
+    until_date: str | None = None,
 ) -> dict[str, Any] | None:
     future = bars_after(history, as_of)
+    if until_date:
+        future = [row for row in future if str(row.get("date") or "")[:10] <= until_date]
     fill = plan_entry_fill(plan, future)
     if not fill:
         return None
@@ -106,6 +109,11 @@ def simulate_trade(
             exit_price = apply_costs(close, side="sell")
             exit_date = bar["date"]
             exit_reason = "horizon"
+            break
+        if until_date and str(bar.get("date") or "")[:10] >= until_date and close is not None:
+            exit_price = apply_costs(close, side="sell")
+            exit_date = bar["date"]
+            exit_reason = "rebalance"
             break
     if exit_price is None:
         last = future[-1]
