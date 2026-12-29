@@ -28,7 +28,9 @@ def test_dashboard_prefers_finnhub_paper_positions(tmp_path: Path) -> None:
     state = build_dashboard_state(data_mode="real_artifacts", artifact_root=root)
     payload = state.to_dict()
     tickers = [item["ticker"] for item in payload["portfolio"]["positions"]]
+    sandbox_tickers = [item["ticker"] for item in payload["portfolio"]["sandboxPositions"]]
     assert "NVDA" in tickers
-    assert "ABC" not in tickers
+    assert "ABC" in sandbox_tickers
     assert payload["portfolio"]["source"] == "finnhub_paper"
+    assert payload["portfolio"]["sandboxAvailable"] is True
     assert payload["home"]["open_positions"] == 1

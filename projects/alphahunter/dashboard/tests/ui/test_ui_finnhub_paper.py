@@ -45,4 +45,6 @@ def test_command_center_shows_finnhub_paper_positions(command_center_factory) ->
     text = center.workspace_text()
     assert "NVDA" in text
     assert "Finnhub paper holdings" in text
+    assert "Sandbox positions" in text
+    assert "MSFT" in text
     center.diagnostics.assert_clean(center.page)

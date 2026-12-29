@@ -826,7 +826,8 @@ SCREENS.portfolio = () => {
       <div id="portfolioGrid" class="ag-theme-quartz qavorel-ag research-grid"></div>
       <div id="portfolioGridFallback" class="grid-fallback tbl-wrap"></div>
     </div>
-  </div>`;
+  </div>
+  ${p.sandboxAvailable && p.source === 'finnhub_paper' ? `<div class="card" id="sandboxPortfolioPanel"><div class="card-head"><h3>Sandbox positions</h3><div class="right"><span class="muted">${(p.sandboxPositions || []).length} positions</span></div></div><div class="card-body"><p class="muted">Sandbox holdings remain available beside Finnhub paper positions.</p><div class="tbl-wrap"><table><thead><tr><th>Ticker</th><th>Qty</th><th>P/L</th></tr></thead><tbody>${(p.sandboxPositions || []).map(row => `<tr><td class="tick">${escapeHtml(row.ticker || '--')}</td><td>${escapeHtml(String(row.qty ?? '--'))}</td><td>${escapeHtml(row.pl || '$0.00')}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No sandbox positions found.</td></tr>'}</tbody></table></div></div></div>` : ''}`;
 };
 
 function portfolioDisplayMoney(value){

@@ -147,6 +147,18 @@ def test_missing_and_zero_quotes_are_rejected():
     assert "zero_or_negative_quote" in quote_blockers({"last_price": 0, "quote_timestamp": datetime.now(timezone.utc).timestamp()})
 
 
+def test_finnhub_quote_without_timestamp_is_rejected_even_if_just_fetched():
+    blockers = quote_blockers(
+        {
+            "last_price": 100,
+            "quote_timestamp": None,
+            "t": None,
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    assert "quote_timestamp_missing" in blockers
+
+
 def test_slippage_is_modest_and_configurable():
     assert apply_slippage(100.0, side="BUY", slippage_bps=10) == 100.1
     assert apply_slippage(100.0, side="SELL", slippage_bps=10) == 99.9
@@ -406,3 +418,50 @@ def test_sandbox_pipeline_still_requires_etrade_quotes(monkeypatch, tmp_path):
     except Exception:
         pass
     assert called["etrade"] is True
+
+
+def test_http_error_status_is_recorded_and_429_is_retried(monkeypatch):
+    import urllib.error
+    from io import BytesIO
+
+    calls = {"count": 0}
+
+    def opener(url, timeout=10):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise urllib.error.HTTPError(url, 429, "Too Many Requests", hdrs=None, fp=BytesIO(b""))
+        class FakeResponse:
+            def read(self):
+                return json.dumps({"c": 12.54, "t": int(datetime.now(timezone.utc).timestamp())}).encode()
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+        return FakeResponse()
+
+    monkeypatch.setattr("projects.alphahunter.trading.finnhub_http.time.sleep", lambda *_args, **_kwargs: None)
+    quote = fetch_finnhub_quote("F", api_key="test-key", opener=opener)
+    assert calls["count"] == 2
+    assert quote["ok"] is True
+
+    def always_429(url, timeout=10):
+        raise urllib.error.HTTPError(url, 429, "Too Many Requests", hdrs=None, fp=BytesIO(b""))
+
+    failed = fetch_finnhub_quote("F", api_key="test-key", opener=always_429)
+    assert failed["ok"] is False
+    assert "HTTPError:429" in ",".join(failed.get("blockers") or [])
+
+
+def test_core_eligibility_rejects_ford_below_twenty():
+    from projects.alphahunter.nightly.core_watchlist.eligibility import evaluate_core_eligibility
+
+    reasons = evaluate_core_eligibility(
+        latest_price=12.54,
+        market_cap=50_000_000_000,
+        price_history_days=800,
+        median_dollar_volume_63d=300_000_000,
+        median_dollar_volume_252d=200_000_000,
+        average_volume_63d=10_000_000,
+        market_data_present=True,
+    )
+    assert "price_below_minimum" in reasons

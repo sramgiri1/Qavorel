@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 from projects.alphahunter.nightly.news_catalysts.finnhub_company_news_provider import resolve_finnhub_api_key
-from projects.alphahunter.trading.finnhub_rate_limiter import acquire_finnhub_slot
+from projects.alphahunter.trading.finnhub_http import FinnhubHTTPError, finnhub_get_json, http_status_from_exception
 from projects.alphahunter.trading.quote_freshness import classify_quote_freshness, parse_quote_timestamp
 
 FINNHUB_QUOTE_URL = "https://finnhub.io/api/v1/quote"
@@ -57,15 +57,17 @@ def fetch_finnhub_quote(
     if not key:
         payload["blockers"] = ["missing_finnhub_api_key"]
         return payload
-    acquire_finnhub_slot()
     query = urllib.parse.urlencode({"symbol": symbol, "token": key})
     url = f"{FINNHUB_QUOTE_URL}?{query}"
-    open_url = opener or urllib.request.urlopen
     try:
-        with open_url(url, timeout=timeout_seconds) as response:
-            raw = json.loads(response.read().decode("utf-8"))
+        raw = finnhub_get_json(url, timeout_seconds=timeout_seconds, opener=opener)
     except Exception as exc:
-        payload["blockers"] = [f"finnhub_quote_failed:{type(exc).__name__}"]
+        status = http_status_from_exception(exc)
+        reason = f"finnhub_quote_failed:{type(exc).__name__}"
+        if isinstance(exc, FinnhubHTTPError) or status is not None:
+            reason = f"finnhub_quote_failed:HTTPError:{status or 'unknown'}"
+        payload["blockers"] = [reason]
+        payload["http_status"] = status
         payload["error"] = _sanitize(f"{type(exc).__name__}: {exc}", key)
         return payload
     if not isinstance(raw, dict):
@@ -89,7 +91,7 @@ def fetch_finnhub_quote(
     payload["ok"] = not payload["blockers"]
     freshness = classify_quote_freshness(
         quote_timestamp=payload.get("quote_timestamp"),
-        fetched_at=fetched_at,
+        fetched_at=None,
         realtime_status="finnhub",
         provider="finnhub",
         max_age_seconds=max_age_seconds,
@@ -124,10 +126,13 @@ def quote_blockers(
         blockers.append("missing_quote")
     elif price <= 0:
         blockers.append("zero_or_negative_quote")
-    stamp = quote.get("quote_timestamp") or quote.get("t")
+    stamp = quote.get("quote_timestamp") if quote.get("quote_timestamp") not in {None, ""} else quote.get("t")
+    if parse_quote_timestamp(stamp) is None:
+        blockers.append("quote_timestamp_missing")
+        return blockers
     freshness = classify_quote_freshness(
         quote_timestamp=stamp,
-        fetched_at=quote.get("fetched_at"),
+        fetched_at=None,
         realtime_status="finnhub",
         provider="finnhub",
         max_age_seconds=max_age_seconds,

@@ -64,14 +64,23 @@ class FinnhubCompanyNewsProvider:
             return [], diagnostics
         url = self.base_url + "?" + urllib.parse.urlencode(params)
         try:
-            from projects.alphahunter.trading.finnhub_rate_limiter import acquire_finnhub_slot
+            from projects.alphahunter.trading.finnhub_http import FinnhubHTTPError, finnhub_get_json
 
-            acquire_finnhub_slot()
-            with urllib.request.urlopen(url, timeout=self.timeout) as response:
-                status_code = getattr(response, "status", None) or getattr(response, "code", None)
-                content_type = response.headers.get("content-type") if getattr(response, "headers", None) else ""
-                body = response.read().decode("utf-8")
-                data = json.loads(body)
+            data = finnhub_get_json(url, timeout_seconds=self.timeout, opener=urllib.request.urlopen)
+            status_code = 200
+            content_type = "application/json"
+        except FinnhubHTTPError as exc:
+            diagnostics.update(
+                {
+                    "success": False,
+                    "provider_status": _http_status(int(exc.status_code or 0), {}),
+                    "status_code": exc.status_code,
+                    "error_type": "HTTPError",
+                    "error_message": f"HTTPError:{exc.status_code}",
+                }
+            )
+            self._record(ticker, None, [], diagnostics)
+            return [], diagnostics
         except HTTPError as exc:
             body = ""
             try:

@@ -9,6 +9,23 @@ from projects.alphahunter.automation.smart_profiles.profile_registry import get_
 from projects.alphahunter.automation.smart_profiles.profile_resolver import load_dotenv_for_smart_profile, resolve_smart_profile
 
 
+def test_paper_5_research_scan_does_not_use_finnhub_as_universe_primary(tmp_path, monkeypatch):
+    from projects.alphahunter.automation._runner_impl import _apply_market_data_provider_runtime
+
+    args = _args("paper-5")
+    resolve_smart_profile(args)
+    config = {}
+    monkeypatch.chdir(tmp_path)
+    _apply_market_data_provider_runtime(args, config, "live")
+    runtime = config.get("provider_config_file")
+    assert runtime
+    payload = __import__("json").loads(Path(runtime).read_text(encoding="utf-8"))
+    assert payload["primary_provider"] == "yfinance"
+    assert "finnhub" not in payload.get("fallback_providers", [])
+    assert payload["enabled_providers"]["finnhub"]["enabled"] is False
+    assert payload["etrade_market_data"]["enabled"] is False
+
+
 def test_research_5_expands_core_flags():
     args = _args("research-5")
     resolution = resolve_smart_profile(args)

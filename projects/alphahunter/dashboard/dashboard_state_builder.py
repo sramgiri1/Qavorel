@@ -1628,12 +1628,11 @@ def _portfolio_snapshot_record(records: dict[str, ArtifactRecord]) -> tuple[str,
     return "portfolio_snapshot", _data(records, "portfolio_snapshot")
 
 
-def _build_portfolio(records: dict[str, ArtifactRecord]) -> dict[str, Any]:
-    snapshot_key, snap = _portfolio_snapshot_record(records)
-    portfolio = snap.get("portfolio") if isinstance(snap.get("portfolio"), dict) else {}
-    raw_positions = snap.get("positions") if isinstance(snap.get("positions"), list) else []
+def _normalize_portfolio_positions(raw_positions: list[Any]) -> list[dict[str, Any]]:
     positions = []
     for item in raw_positions[:30]:
+        if not isinstance(item, dict):
+            continue
         positions.append(
             {
                 "ticker": item.get("ticker", "--"),
@@ -1646,7 +1645,20 @@ def _build_portfolio(records: dict[str, ArtifactRecord]) -> dict[str, Any]:
                 "sentiment": item.get("sector_regime_label") or item.get("market_regime_label") or "Mixed",
             }
         )
+    return positions
+
+
+def _build_portfolio(records: dict[str, ArtifactRecord]) -> dict[str, Any]:
+    snapshot_key, snap = _portfolio_snapshot_record(records)
+    portfolio = snap.get("portfolio") if isinstance(snap.get("portfolio"), dict) else {}
+    raw_positions = snap.get("positions") if isinstance(snap.get("positions"), list) else []
+    positions = _normalize_portfolio_positions(raw_positions)
+    sandbox_record = records.get("portfolio_snapshot")
+    sandbox_snap = _data(records, "portfolio_snapshot") if sandbox_record is not None and sandbox_record.exists else {}
+    sandbox_portfolio = sandbox_snap.get("portfolio") if isinstance(sandbox_snap.get("portfolio"), dict) else {}
+    sandbox_positions = _normalize_portfolio_positions(sandbox_snap.get("positions") if isinstance(sandbox_snap.get("positions"), list) else [])
     sector = portfolio.get("top_sector_exposure") if isinstance(portfolio.get("top_sector_exposure"), dict) else {}
+    paper_active = snapshot_key == "finnhub_paper_snapshot"
     payload = {
         "costBasis": _money(portfolio.get("total_cost_basis")),
         "currentValue": _money(portfolio.get("total_current_value")),
@@ -1657,19 +1669,31 @@ def _build_portfolio(records: dict[str, ArtifactRecord]) -> dict[str, Any]:
         "positions": positions,
         "sectorExposure": [{"sector": sector.get("sector", "Unknown"), "pct": round(float(sector.get("weight_pct") or 0), 2)}],
         "learningNotes": [
-            portfolio.get("fill_assumption_note") or ("Finnhub paper fills are simulated from last price plus slippage." if snapshot_key == "finnhub_paper_snapshot" else "Sandbox fills are paper-tracking assumptions."),
+            portfolio.get("fill_assumption_note") or ("Finnhub paper fills are simulated from last price plus slippage." if paper_active else "Sandbox fills are paper-tracking assumptions."),
             portfolio.get("fixed_share_exposure_note") or "Fixed-share exposure can skew notional concentration.",
         ],
-        "source": "finnhub_paper" if snapshot_key == "finnhub_paper_snapshot" else "sandbox",
-        "heading": "Finnhub paper holdings and performance." if snapshot_key == "finnhub_paper_snapshot" else "Sandbox holdings and performance.",
+        "source": "finnhub_paper" if paper_active else "sandbox",
+        "heading": "Finnhub paper holdings and performance." if paper_active else "Sandbox holdings and performance.",
+        "sandboxAvailable": bool(sandbox_record is not None and sandbox_record.exists),
+        "sandboxPositions": sandbox_positions if paper_active else [],
+        "sandboxPortfolio": {
+            "costBasis": _money(sandbox_portfolio.get("total_cost_basis")),
+            "currentValue": _money(sandbox_portfolio.get("total_current_value")),
+            "pl": _money(sandbox_portfolio.get("total_unrealized_pnl")),
+            "returnPct": _pct(sandbox_portfolio.get("total_return_pct")),
+            "positions": sandbox_positions,
+        } if paper_active and sandbox_record is not None and sandbox_record.exists else {},
     }
     snapshot_record = records.get(snapshot_key, _missing(snapshot_key))
     next_command = (
         "python3 -m projects.alphahunter.automation.run_premarket --smart-profile paper-performance"
-        if snapshot_key == "finnhub_paper_snapshot"
+        if paper_active
         else "python3 -m projects.alphahunter.automation.run_premarket --smart-profile portfolio"
     )
-    return _with_section_meta(payload, status=snapshot_record.status, source_paths=_paths(records, [snapshot_key, "portfolio_attribution", "portfolio_learning_html", "portfolio_sentiment", "finnhub_paper_performance"]), next_command=next_command)
+    source_keys = [snapshot_key, "portfolio_attribution", "portfolio_learning_html", "portfolio_sentiment", "finnhub_paper_performance"]
+    if paper_active:
+        source_keys.append("portfolio_snapshot")
+    return _with_section_meta(payload, status=snapshot_record.status, source_paths=_paths(records, source_keys), next_command=next_command)
 
 
 def _build_earnings(records: dict[str, ArtifactRecord]) -> dict[str, Any]:

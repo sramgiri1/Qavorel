@@ -1297,10 +1297,17 @@ def _apply_market_data_provider_runtime(args: argparse.Namespace, config: dict[s
         provider_config["primary_provider"] = primary
         provider_config["fallback_providers"] = [name for name in ["yfinance", "fmp", "finnhub"] if name != primary]
     elif not enabled and bool(getattr(args, "finnhub_paper_ready_now", False) or getattr(args, "finnhub_paper_refresh", False) or getattr(args, "finnhub_paper_performance", False)):
-        provider_config["primary_provider"] = "finnhub"
-        provider_config["fallback_providers"] = ["yfinance", "fmp"]
+        # Universe research should not spend the Finnhub free-tier budget.
+        # Finnhub is reserved for company news and final paper-trading quotes.
+        provider_config["primary_provider"] = "yfinance"
+        provider_config["fallback_providers"] = ["fmp"]
+        provider_config.setdefault("enabled_providers", {}).setdefault("finnhub", {"enabled": True})
+        provider_config["enabled_providers"]["finnhub"]["enabled"] = False
         provider_config.setdefault("field_preference", {}).setdefault("latest_price", [])
-        provider_config["field_preference"]["latest_price"] = _prefer_first(provider_config["field_preference"]["latest_price"], "finnhub")
+        provider_config["field_preference"]["latest_price"] = _prefer_first(
+            [name for name in provider_config["field_preference"]["latest_price"] if name != "finnhub"],
+            "yfinance",
+        )
     if getattr(args, "max_fmp_calls", None) is not None:
         provider_config.setdefault("fmp_budget", {})["max_live_calls_per_run"] = int(args.max_fmp_calls)
     out = resolve_path("projects/alphahunter/output/nightly/provider_logs")
