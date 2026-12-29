@@ -43,7 +43,16 @@ class YFinanceProvider(NightlyDataProvider):
                 info_warning = f"info unavailable: {type(exc).__name__}"
             else:
                 info_warning = ""
-            history = [_history_row(index, row) for index, row in history_df.iterrows()]
+            from projects.alphahunter.nightly.daily_bar_freshness import sanitize_price_history
+
+            raw_history = [_history_row(index, row) for index, row in history_df.iterrows()]
+            quote_close = None
+            try:
+                fast = getattr(yf_ticker, "fast_info", None)
+                quote_close = _number(getattr(fast, "last_price", None) if fast is not None else None)
+            except Exception:
+                quote_close = None
+            history = sanitize_price_history(raw_history, fallback_close=quote_close)
             latest_price = next((row.get("adjusted_close") or row.get("close") for row in reversed(history) if row.get("adjusted_close") or row.get("close")), None)
             normalized_info = _normalize_info(info)
             data = TickerData(

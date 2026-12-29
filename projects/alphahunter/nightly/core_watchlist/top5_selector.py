@@ -105,7 +105,7 @@ def select_sp500_top5(
                 repair_success += 1
                 fallback_context = repaired.pop("_fallback_context", {})
                 if plan:
-                    merged = {**repaired, **{key: value for key, value in plan.items() if value not in {None, ""}}}
+                    merged = {**repaired, **{key: value for key, value in plan.items() if value not in (None, "", [], {})}}
                     for required in _REPAIR_REQUIRED_FIELDS:
                         if _missing_value(merged.get(required)) and not _missing_value(repaired.get(required)):
                             merged[required] = repaired[required]

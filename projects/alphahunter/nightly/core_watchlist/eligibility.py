@@ -10,7 +10,7 @@ CORE_DEFAULTS = {
     "minimum_price_history_days": 756,
     "minimum_median_dollar_volume_63d": 250_000_000.0,
     "minimum_median_dollar_volume_252d": 150_000_000.0,
-    "minimum_average_daily_volume_63d": 1_500_000.0,
+    "minimum_average_daily_volume_63d": 0.0,
 }
 
 EMERGING_DEFAULTS = {
@@ -61,8 +61,7 @@ def evaluate_core_eligibility(
         reasons.append("median_dollar_volume_63d_below_minimum")
     if median_dollar_volume_252d is not None and min_dv252 and median_dollar_volume_252d < float(min_dv252):
         reasons.append("median_dollar_volume_252d_below_minimum")
-    if average_volume_63d is not None and min_adv and average_volume_63d < float(min_adv):
-        reasons.append("average_daily_volume_63d_below_minimum")
+    # Share-count ADV is a scoring factor only; dollar volume is the hard liquidity gate.
     return reasons
 
 

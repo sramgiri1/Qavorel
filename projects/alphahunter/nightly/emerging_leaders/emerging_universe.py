@@ -203,12 +203,20 @@ def by_ticker(rows: Any) -> dict[str, dict[str, Any]]:
 
 
 def freshness_by_ticker(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    rows = payload.get("freshness", payload.get("items", [])) if isinstance(payload, dict) else []
+    if not isinstance(payload, dict):
+        return {}
+    rows = payload.get("candidate_freshness") or payload.get("freshness") or payload.get("items") or []
     return by_ticker(rows)
 
 
 def price_history_from_core(row: dict[str, Any]) -> list[dict[str, Any]]:
+    ticker = str(row.get("ticker") or "").upper()
     path_text = str((row.get("source_paths") or {}).get("provider_cache") or "")
+    cache_dir = str(Path(path_text).parent) if path_text else None
+    data, _path = load_provider_cache(ticker, cache_dir)
+    history = data.get("price_history") if isinstance(data.get("price_history"), list) else []
+    if history:
+        return sorted([item for item in history if isinstance(item, dict)], key=lambda item: str(item.get("date", "")))
     if not path_text:
         return []
     path = resolve_path(path_text)

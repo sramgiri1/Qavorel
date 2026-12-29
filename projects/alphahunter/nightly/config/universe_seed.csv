@@ -29,7 +29,6 @@ SMCI,Super Micro Computer
 DELL,Dell Technologies
 HPE,Hewlett Packard Enterprise
 NTAP,NetApp
-PSTG,Pure Storage
 VRT,Vertiv
 ETN,Eaton
 PWR,Quanta Services
@@ -52,7 +51,6 @@ FTNT,Fortinet
 OKTA,Okta
 S,SentinelOne
 TENB,Tenable
-CYBR,CyberArk
 MDB,MongoDB
 ESTC,Elastic
 GTLB,GitLab
@@ -70,7 +68,6 @@ HIMS,Hims & Hers Health
 TEM,Tempus AI
 RXRX,Recursion Pharmaceuticals
 SDGR,Schrodinger
-EXAI,Exscientia
 TWST,Twist Bioscience
 PACB,Pacific Biosciences
 TMDX,TransMedics
@@ -96,8 +93,6 @@ EMR,Emerson Electric
 CGNX,Cognex
 ZBRA,Zebra Technologies
 STRL,Sterling Infrastructure
-FARO,FARO Technologies
-OLO,Olo
 TOST,Toast
 SHOP,Shopify
 MELI,MercadoLibre
@@ -118,7 +113,6 @@ SOFI,SoFi Technologies
 AFRM,Affirm
 UPST,Upstart
 NU,Nu Holdings
-TOI,The Oncology Institute
 OSCR,Oscar Health
 CLOV,Clover Health
 LMND,Lemonade

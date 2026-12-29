@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from ..config import resolve_path
 from ..directional_signals.signal_integration import run_directional_signals
 from ..emerging_leaders.emerging_universe import load_emerging_context
+from ..freshness.analysis_freshness import write_analysis_freshness
 from ..research_plans.research_plan_integration import run_research_plans
 from ..technical_indicators.technical_integration import run_technical_indicators
 from .analysis_universe import DEFAULT_ANALYSIS_CAP, write_analysis_universe
@@ -232,6 +233,11 @@ def bootstrap_sp500_nightly_inputs(
             _stamp_watchlist(mapping["technical_signals"], controls)
         except Exception as exc:
             errors.append(f"technical_signals bootstrap failed: {type(exc).__name__}: {exc}")
+    try:
+        write_analysis_freshness(cache_dir=(core_config.get("input_files") or {}).get("provider_cache_dir"))
+        rebuilt.append("freshness")
+    except Exception as exc:
+        errors.append(f"freshness bootstrap failed: {type(exc).__name__}: {exc}")
     if analysis_needed or "research_plans" in missing or "research_plans" in stale:
         try:
             run_research_plans()
@@ -244,6 +250,17 @@ def bootstrap_sp500_nightly_inputs(
     selected_after = int((core_after.get("summary") or {}).get("selected_count") or len(core_after.get("selected") or []) or 0)
     if selected_after <= 0:
         errors.append("Core watchlist is empty after refresh.")
+    plans_after = _payload(mapping["research_plans"])
+    cards = plans_after.get("cards") if isinstance(plans_after.get("cards"), list) else []
+    valid_plans = [
+        card
+        for card in cards
+        if isinstance(card, dict)
+        and str(card.get("plan_status") or "") == "generated"
+        and str(card.get("plan_geometry_status") or card.get("plan_validation_status") or "").lower() in {"valid", "valid_with_warnings"}
+    ]
+    if cards and not valid_plans:
+        errors.append("All research plans failed; no tradeable setups were produced.")
     if still_missing or errors:
         detail = "; ".join(errors) if errors else "required files still missing"
         raise NightlyBootstrapError(f"{ACTIONABLE_HINT} Missing: {', '.join(still_missing) or 'none'}. {detail}")

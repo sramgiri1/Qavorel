@@ -9,9 +9,44 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from ..config import resolve_path
+from ..daily_bar_freshness import sanitize_price_history
 
 DEFAULT_CACHE_DIR = "projects/alphahunter/output/nightly/provider_cache"
 DEFAULT_TTL_SECONDS = 12 * 3600
+_CACHE_INDEX: dict[str, dict[str, list[Path]]] = {}
+_CACHE_MEMO: dict[tuple[str, str, bool], tuple[dict[str, Any], str]] = {}
+
+
+def clear_provider_cache_memo() -> None:
+    _CACHE_INDEX.clear()
+    _CACHE_MEMO.clear()
+
+
+def _ticker_from_cache_name(name: str) -> str:
+    stem = name[:-5] if name.endswith(".json") else name
+    if stem.startswith("canonical_") and stem.endswith("_all"):
+        return stem[len("canonical_") : -len("_all")].upper()
+    parts = stem.split("_")
+    if len(parts) >= 2:
+        return parts[1].upper()
+    if stem and stem.replace("-", "").replace(".", "").isalnum():
+        return stem.upper()
+    return ""
+
+
+def _index_cache_dir(directory: Path) -> dict[str, list[Path]]:
+    key = str(directory)
+    cached = _CACHE_INDEX.get(key)
+    if cached is not None:
+        return cached
+    index: dict[str, list[Path]] = {}
+    if directory.exists():
+        for path in directory.glob("*.json"):
+            ticker = _ticker_from_cache_name(path.name)
+            if ticker:
+                index.setdefault(ticker, []).append(path)
+    _CACHE_INDEX[key] = index
+    return index
 
 
 def trading_session_date() -> str:
@@ -63,40 +98,44 @@ def load_provider_cache(
     if not directory.exists():
         return {}, ""
     symbol = str(ticker or "").upper().replace(".", "-")
+    memo_key = (str(directory), symbol, bool(prefer_fresh))
+    if memo_key in _CACHE_MEMO:
+        data, path = _CACHE_MEMO[memo_key]
+        return dict(data), path
     candidates: list[tuple[int, float, Path, dict[str, Any], dict[str, Any]]] = []
-    patterns = [f"canonical_{symbol}_*.json", f"*_{symbol}_*.json", f"*_{ticker}_*.json"]
+    index = _index_cache_dir(directory)
+    paths = list(index.get(symbol, [])) + list(index.get(str(ticker or "").upper(), []))
     seen: set[Path] = set()
     session = trading_session_date()
-    for pattern in patterns:
-        for path in directory.glob(pattern):
-            if path in seen or not path.exists():
-                continue
-            seen.add(path)
-            try:
-                payload = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                continue
-            if not isinstance(payload, dict):
-                continue
-            data = payload.get("data", payload) if isinstance(payload.get("data", payload), dict) else {}
-            if not isinstance(data, dict):
-                continue
-            history = data.get("price_history") if isinstance(data.get("price_history"), list) else []
-            score = 0
-            if history:
-                score += 100 + min(len(history), 2000)
-            if data.get("market_cap") not in {None, ""}:
-                score += 20
-            if data.get("latest_price") not in {None, ""}:
-                score += 10
-            if path.name.startswith("canonical_"):
-                score += 50
-            fresh = cache_payload_is_fresh(payload, ttl_seconds=ttl_seconds, session_date=session)
-            if prefer_fresh and fresh:
-                score += 500
-            elif payload.get("stale") or data.get("stale"):
-                score -= 200
-            candidates.append((score, path.stat().st_mtime, path, data, payload))
+    for path in paths:
+        if path in seen or not path.exists():
+            continue
+        seen.add(path)
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        data = payload.get("data", payload) if isinstance(payload.get("data", payload), dict) else {}
+        if not isinstance(data, dict):
+            continue
+        history = data.get("price_history") if isinstance(data.get("price_history"), list) else []
+        score = 0
+        if history:
+            score += 100 + min(len(history), 2000)
+        if data.get("market_cap") not in {None, ""}:
+            score += 20
+        if data.get("latest_price") not in {None, ""}:
+            score += 10
+        if path.name.startswith("canonical_"):
+            score += 50
+        fresh = cache_payload_is_fresh(payload, ttl_seconds=ttl_seconds, session_date=session)
+        if prefer_fresh and fresh:
+            score += 500
+        elif payload.get("stale") or data.get("stale"):
+            score -= 200
+        candidates.append((score, path.stat().st_mtime, path, data, payload))
     if not candidates:
         return {}, ""
     candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
@@ -110,6 +149,12 @@ def load_provider_cache(
     data["stale"] = bool(payload.get("stale") or data.get("stale") or expired)
     if payload.get("stale_reason"):
         data["stale_reason"] = payload.get("stale_reason")
+    history = data.get("price_history") if isinstance(data.get("price_history"), list) else []
+    data["price_history"] = sanitize_price_history(history, fallback_close=_float(data.get("latest_price")))
+    if data["price_history"]:
+        last = data["price_history"][-1]
+        data["latest_price"] = data.get("latest_price") or last.get("adjusted_close") or last.get("close")
+    _CACHE_MEMO[memo_key] = (dict(data), str(best[2]))
     return data, str(best[2])
 
 
@@ -126,7 +171,10 @@ def write_canonical_provider_cache(
     symbol = str(ticker or "").upper().replace(".", "-")
     path = directory / f"canonical_{symbol}_all.json"
     payload_data = dict(data)
+    history = payload_data.get("price_history") if isinstance(payload_data.get("price_history"), list) else []
+    payload_data["price_history"] = sanitize_price_history(history, fallback_close=_float(payload_data.get("latest_price")))
     payload_data["stale"] = bool(stale)
+    clear_provider_cache_memo()
     payload = {
         "cached_at": utc_now(),
         "session_date": trading_session_date(),
@@ -140,6 +188,7 @@ def write_canonical_provider_cache(
         payload["stale_reason"] = stale_reason
         payload_data["stale_reason"] = stale_reason
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    clear_provider_cache_memo()
     return path
 
 
@@ -165,4 +214,14 @@ def mark_canonical_cache_stale(ticker: str, cache_dir: str | Path | None = None,
     data["stale_reason"] = reason
     payload["data"] = data
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    clear_provider_cache_memo()
     return path
+
+
+def _float(value: Any) -> float | None:
+    try:
+        if value in {None, ""}:
+            return None
+        return float(value)
+    except (TypeError, ValueError):
+        return None

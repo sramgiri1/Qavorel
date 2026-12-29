@@ -24,7 +24,7 @@ CORE_HISTORY_PERIOD = "5y"
 DEFAULT_BATCH_SIZE = 40
 DEFAULT_THROTTLE_SECONDS = 0.05
 DEFAULT_MAX_TICKERS = 900
-DEFAULT_WORKERS = 8
+DEFAULT_WORKERS = 3
 DEFAULT_RUNTIME_SECONDS = 1200
 DEFAULT_COVERAGE_FAIL = 0.70
 DEFAULT_COVERAGE_WARN = 0.90
@@ -119,6 +119,7 @@ def refresh_universe_provider_data(
     universe = universe[: max(0, int(max_tickers))]
     live_allowed = provider_mode not in {"cache-only", "local-outputs-only"}
     active_router = router
+    injected_fetch = fetch_ticker is not None
     if fetch_ticker is None:
         if active_router is None:
             active_router = _build_refresh_router(config, provider_mode if live_allowed else "cache-only")
@@ -145,16 +146,31 @@ def refresh_universe_provider_data(
             continue
         to_fetch.append(ticker)
 
+    batched_history = {}
+    if to_fetch and live_allowed and not injected_fetch:
+        batched_history = _batch_download_history(to_fetch, period, batch_size=batch_size)
+
     def _fetch_one(ticker: str) -> tuple[str, dict[str, Any] | None, str | None]:
-        try:
-            data = fetch_ticker(ticker, period)
-            payload = data.to_dict() if hasattr(data, "to_dict") else dict(data)
-            return ticker, payload, None
-        except Exception as exc:
-            return ticker, None, f"{type(exc).__name__}: {exc}"
+        last_error = None
+        for attempt in range(4):
+            try:
+                data = fetch_ticker(ticker, period)
+                payload = data.to_dict() if hasattr(data, "to_dict") else dict(data)
+                if batched_history.get(ticker) and not payload.get("price_history"):
+                    payload["price_history"] = batched_history[ticker]
+                return ticker, payload, None
+            except Exception as exc:
+                last_error = f"{type(exc).__name__}: {exc}"
+                if not _is_rate_limit(exc) or attempt == 3:
+                    break
+                time.sleep(1.5 * (2 ** attempt))
+        if batched_history.get(ticker):
+            history = batched_history[ticker]
+            return ticker, {"ticker": ticker, "price_history": history, "latest_price": history[-1].get("close"), "primary_provider": "yfinance_batch"}, None
+        return ticker, None, last_error
 
     fetched = 0
-    workers = 1 if fetch_ticker is not None and max_workers <= 1 else max(1, int(max_workers))
+    workers = 1 if injected_fetch and max_workers <= 1 else max(1, min(int(max_workers), 4))
     if to_fetch:
         if workers == 1 or len(to_fetch) == 1:
             results = [_fetch_one(ticker) for ticker in to_fetch]
@@ -185,11 +201,27 @@ def refresh_universe_provider_data(
             pass
 
     usable = 0
+    sp500_tickers = set()
+    try:
+        constituents, _meta = load_sp500_constituents(config)
+        sp500_tickers = {normalize_ticker(item.ticker) for item in constituents}
+    except Exception:
+        sp500_tickers = set()
+    coverage_by_universe = {
+        "sp500": {"requested": 0, "usable": 0},
+        "emerging": {"requested": 0, "usable": 0},
+    }
     for ticker in universe:
+        bucket = "sp500" if ticker in sp500_tickers else "emerging"
+        coverage_by_universe[bucket]["requested"] += 1
         data, path = load_provider_cache(ticker, cache_dir, prefer_fresh=True)
         history = data.get("price_history") if isinstance(data.get("price_history"), list) else []
         if path and history and not data.get("stale"):
             usable += 1
+            coverage_by_universe[bucket]["usable"] += 1
+    for bucket, stats in coverage_by_universe.items():
+        requested_bucket = stats["requested"]
+        stats["coverage"] = round((stats["usable"] / requested_bucket), 4) if requested_bucket else 0.0
     requested = len(universe)
     coverage = (usable / requested) if requested else 0.0
     warnings: list[str] = []
@@ -200,6 +232,9 @@ def refresh_universe_provider_data(
     elif requested and coverage < float(coverage_warn):
         status = "warning"
         warnings.append(f"Provider refresh coverage {coverage:.1%} is below the {float(coverage_warn):.0%} warning threshold.")
+    for bucket, stats in coverage_by_universe.items():
+        if stats["requested"] and stats["coverage"] < float(coverage_warn):
+            warnings.append(f"{bucket} coverage {stats['coverage']:.1%} ({stats['usable']}/{stats['requested']}).")
     return {
         "requested": requested,
         "refreshed": len(refreshed),
@@ -210,6 +245,7 @@ def refresh_universe_provider_data(
         "stale_kept": stale_kept,
         "usable": usable,
         "coverage": round(coverage, 4),
+        "coverage_by_universe": coverage_by_universe,
         "coverage_status": status,
         "warnings": warnings,
         "period": period,
@@ -220,3 +256,70 @@ def refresh_universe_provider_data(
         "ttl_seconds": ttl_seconds,
         "watchlist_restricted": bool(load_watchlist_controls(config).get("watchlist_restricted")),
     }
+
+
+def _is_rate_limit(exc: Exception) -> bool:
+    text = f"{type(exc).__name__} {exc}".lower()
+    return "ratelimit" in text or "rate limit" in text or "too many requests" in text or "429" in text
+
+
+def _batch_download_history(tickers: list[str], period: str, *, batch_size: int = 40) -> dict[str, list[dict[str, Any]]]:
+    try:
+        import yfinance as yf
+    except Exception:
+        return {}
+    from ..daily_bar_freshness import sanitize_price_history
+
+    output: dict[str, list[dict[str, Any]]] = {}
+    for start in range(0, len(tickers), max(1, int(batch_size))):
+        batch = tickers[start : start + max(1, int(batch_size))]
+        try:
+            frame = yf.download(
+                batch,
+                period=period,
+                group_by="ticker",
+                auto_adjust=False,
+                threads=False,
+                progress=False,
+            )
+        except Exception:
+            time.sleep(2)
+            continue
+        if frame is None or getattr(frame, "empty", True):
+            time.sleep(1)
+            continue
+        for ticker in batch:
+            try:
+                ticker_frame = frame[ticker] if len(batch) > 1 else frame
+            except Exception:
+                continue
+            if ticker_frame is None or getattr(ticker_frame, "empty", True):
+                continue
+            rows = []
+            for index, row in ticker_frame.iterrows():
+                rows.append(
+                    {
+                        "date": str(getattr(index, "date", lambda: index)()),
+                        "open": _num(row.get("Open")),
+                        "high": _num(row.get("High")),
+                        "low": _num(row.get("Low")),
+                        "close": _num(row.get("Close")),
+                        "adjusted_close": _num(row.get("Adj Close")) or _num(row.get("Close")),
+                        "volume": _num(row.get("Volume")),
+                    }
+                )
+            cleaned = sanitize_price_history(rows)
+            if cleaned:
+                output[ticker] = cleaned
+        time.sleep(0.4)
+    return output
+
+
+def _num(value: Any) -> float | None:
+    try:
+        if value in {None, ""}:
+            return None
+        number = float(value)
+        return None if number != number else number
+    except (TypeError, ValueError):
+        return None

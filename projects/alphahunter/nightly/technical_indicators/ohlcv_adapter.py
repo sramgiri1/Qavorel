@@ -168,6 +168,12 @@ def _freshness_status(ticker: str, config: dict[str, Any]) -> str:
             if row.get("stale_critical_data") or "price_stale" in row.get("stale_flags", []):
                 return "stale"
             return "fresh"
+    from ..daily_bar_freshness import daily_bar_is_fresh
+
+    cached = _load_cached_price_history(ticker, config)
+    if cached:
+        latest = sorted(cached, key=lambda item: str(item.get("date") or ""))[-1]
+        return "fresh" if daily_bar_is_fresh(latest.get("date")) else "stale"
     return "unknown"
 
 

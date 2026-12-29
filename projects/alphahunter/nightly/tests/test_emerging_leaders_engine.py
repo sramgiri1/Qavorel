@@ -38,7 +38,7 @@ def test_emerging_selector_returns_complete_candidates_without_provider_calls(tm
     config = {
         "input_files": {"core_watchlist_json": str(core_path)},
         "selection": {"top_n": 5, "candidate_pool_size": 5, "max_candidate_pool_size": 7},
-        "universe": {"minimum_price": 3, "minimum_market_cap": 500_000_000},
+        "universe": {"minimum_price": 3, "minimum_market_cap": 500_000_000, "include_existing_broad_universe": False, "primary": "core50"},
     }
 
     payload = select_emerging_leaders(config, top_n=5)

@@ -493,6 +493,12 @@ def test_research_plans_include_merged_emerging_name(tmp_path):
     cache_dir = tmp_path / "provider_cache"
     cache_dir.mkdir()
     history = price_history(days=200, start=40.0, volume=3_000_000)
+    from datetime import date, timedelta
+    from projects.alphahunter.nightly.daily_bar_freshness import latest_completed_session
+    last_session = latest_completed_session()
+    recent_start = last_session - timedelta(days=199)
+    for idx, row in enumerate(history):
+        row["date"] = (recent_start + timedelta(days=idx)).isoformat()
     for ticker in ("AAA", "GROW"):
         (cache_dir / f"canonical_{ticker}_all.json").write_text(
             json.dumps({"cached_at": "2099-01-01T00:00:00Z", "session_date": "2099-01-01", "data": {"ticker": ticker, "latest_price": history[-1]["close"], "market_cap": 2e10, "price_history": history}}),
@@ -556,4 +562,52 @@ def test_research_plans_include_merged_emerging_name(tmp_path):
     assert "AAA" in signal_tickers
     assert "GROW" in signal_tickers
     assert "GROW" in plan_tickers
+    grow_plan = next(row for row in plans.get("cards", []) if row.get("ticker") == "GROW")
+    assert grow_plan.get("plan_status") == "generated"
+    assert grow_plan.get("price_freshness") == "fresh"
+
+
+def test_daily_bar_freshness_uses_completed_trading_session():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from projects.alphahunter.nightly.daily_bar_freshness import daily_bar_is_fresh, latest_completed_session, sanitize_price_history
+
+    monday_premarket = datetime(2026, 12, 28, 8, 30, tzinfo=ZoneInfo("America/New_York"))
+    assert latest_completed_session(monday_premarket).isoformat() == "2026-12-24"
+    assert daily_bar_is_fresh("2026-12-24", now=monday_premarket) is True
+    monday_evening = datetime(2026, 12, 28, 21, 25, tzinfo=ZoneInfo("America/New_York"))
+    assert latest_completed_session(monday_evening).isoformat() == "2026-12-28"
+    assert daily_bar_is_fresh("2026-12-28", now=monday_evening) is True
+    cleaned = sanitize_price_history(
+        [
+            {"date": "2026-12-24", "open": 10, "high": 11, "low": 9, "close": 10.5, "volume": 1000},
+            {"date": "2026-12-28", "open": 10.6, "high": 11.2, "low": 10.4, "close": None, "volume": 1100},
+        ],
+        fallback_close=10.8,
+    )
+    assert cleaned[-1]["close"] == 10.8
+    incomplete = sanitize_price_history(
+        [
+            {"date": "2026-12-24", "open": 10, "high": 11, "low": 9, "close": 10.5, "volume": 1000},
+            {"date": "2026-12-28", "open": None, "high": None, "low": None, "close": None, "volume": 1100},
+        ]
+    )
+    assert incomplete[-1]["date"] == "2026-12-28"
+    assert incomplete[-1]["close"] == 10.5
+
+
+def test_share_count_adv_is_not_a_hard_gate(tmp_path):
+    fixture = make_core_config(tmp_path)
+    cache_dir = Path(fixture["config"]["input_files"]["provider_cache_dir"])
+    payload = json.loads((cache_dir / "yfinance_AAA_all_1y.json").read_text(encoding="utf-8"))
+    for row in payload["data"]["price_history"]:
+        row["volume"] = 200_000
+        row["close"] = 2000.0
+        row["adjusted_close"] = 2000.0
+    payload["data"]["latest_price"] = 2000.0
+    (cache_dir / "yfinance_AAA_all_1y.json").write_text(json.dumps(payload), encoding="utf-8")
+    result = build_core_watchlist(fixture["config"])
+    aaa = next(row for row in result["records"] if row["ticker"] == "AAA")
+    assert aaa["eligible"] is True
+    assert "average_daily_volume_63d_below_minimum" not in aaa.get("exclusion_reasons", [])
 
