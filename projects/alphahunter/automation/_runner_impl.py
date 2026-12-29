@@ -175,6 +175,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--emerging-leaders-only", action="store_true")
     parser.add_argument("--emerging-top-n", type=int)
     parser.add_argument("--emerging-universe", choices=["market", "sp500", "core50", "all"])
+    parser.add_argument("--watchlist", help="Comma-separated tickers that restrict candidate selection.")
+    parser.add_argument("--watchlist-file", help="Path to a watchlist file with one ticker per line or a ticker column.")
     parser.add_argument("--emerging-require-complete-plan", action="store_true")
     parser.add_argument("--emerging-allow-watch-stage", action="store_true")
     parser.add_argument("--sp500-full", action="store_true")
@@ -263,6 +265,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow-partial-email", action="store_true")
     parser.add_argument("--allow-partial-execution-batch", action="store_true")
     parser.add_argument("--allow-partial-preview-batch", action="store_true")
+    parser.add_argument("--require-full-execution-batch", action="store_true", help="Require a full sandbox batch; disable the default partial-batch release.")
+    parser.add_argument("--allow-unscored-fallback-pools", action="store_true", help="Opt in to raw unscored saved-file fallback pools during execution fill.")
     parser.add_argument("--send-fill-failure-alert", action="store_true")
     parser.add_argument("--include-fill-diagnostics-in-alert", action="store_true")
     parser.add_argument("--continue-until-filled", action="store_true")
@@ -314,7 +318,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--earnings-provider-verify-save-raw", action="store_true")
     parser.add_argument("--earnings-provider-verify-no-email", action="store_true")
     parser.add_argument("--sandbox-paper-ready-now", action="store_true")
-    parser.add_argument("--sandbox-paper-quantity", type=int, default=10)
+    parser.add_argument("--sandbox-paper-quantity", type=int, default=None, help="Optional fixed share quantity. Omit to use risk-based sizing.")
     parser.add_argument("--sandbox-paper-max-orders", type=int)
     parser.add_argument("--sandbox-paper-preview-only", action="store_true")
     parser.add_argument("--sandbox-paper-exclude-existing-positions", action="store_true")
@@ -1570,7 +1574,7 @@ def _maybe_run_sandbox_paper_pipeline(config: dict[str, Any], args: argparse.Nam
         pipeline_config,
         digest_json_path=digest_json_path,
         run_id=run_id,
-        quantity=int(getattr(args, "sandbox_paper_quantity", 10) or 10),
+        quantity=getattr(args, "sandbox_paper_quantity", None),
         max_orders=getattr(args, "sandbox_paper_max_orders", None),
         preview_only=bool(getattr(args, "sandbox_paper_preview_only", False)),
         confirm_place=bool(getattr(args, "confirm_sandbox_batch_place", False)),
@@ -1580,7 +1584,11 @@ def _maybe_run_sandbox_paper_pipeline(config: dict[str, Any], args: argparse.Nam
         source=getattr(args, "sandbox_paper_source", "fresh-run-ready-now"),
         dry_run=bool(getattr(args, "dry_run", False)),
         exclude_existing_positions=bool(getattr(args, "sandbox_paper_exclude_existing_positions", False)),
-        allow_partial_execution_batch=bool(getattr(args, "allow_partial_execution_batch", False) or getattr(args, "allow_partial_preview_batch", False)),
+        allow_partial_execution_batch=not bool(getattr(args, "require_full_execution_batch", False)),
+        require_full_execution_batch=bool(getattr(args, "require_full_execution_batch", False)),
+        allow_unscored_fallback_pools=bool(getattr(args, "allow_unscored_fallback_pools", False)),
+        watchlist=getattr(args, "watchlist", None) or config.get("watchlist"),
+        watchlist_file=getattr(args, "watchlist_file", None) or config.get("watchlist_file"),
     )
     return payload
 
@@ -1786,6 +1794,8 @@ def _ensure_sp500_top5_outputs(args: argparse.Namespace, config: dict[str, Any],
                 progress=bool(getattr(args, "progress", False)),
                 news_catalyst_config=_news_catalyst_config(args, str(getattr(args, "provider_mode", None) or config.get("_provider_mode") or "cache-first")),
                 provider_config=config,
+                watchlist=getattr(args, "watchlist", None) or config.get("watchlist"),
+                watchlist_file=getattr(args, "watchlist_file", None) or config.get("watchlist_file"),
             )
         else:
             result = run_sp500_top5(
@@ -1795,6 +1805,10 @@ def _ensure_sp500_top5_outputs(args: argparse.Namespace, config: dict[str, Any],
             )
         _ensure_supporting_html_reports()
     except Exception as exc:
+        from projects.alphahunter.nightly.core_watchlist.nightly_bootstrap import NightlyBootstrapError
+
+        if isinstance(exc, NightlyBootstrapError):
+            raise
         warnings.append(f"S&P 500 selection failed: {type(exc).__name__}: {exc}")
         return {}
     summary = result.get("summary", {}) if isinstance(result.get("summary"), dict) else {}

@@ -202,30 +202,35 @@ def build_default_candidate_producers(
     static_candidates: list[dict[str, Any]],
     *,
     selection_mode: str = "live-first",
+    selected_sections: set[str] | list[str] | str | None = None,
+    allow_unscored_fallback_pools: bool = False,
 ) -> list[ExecutionCandidateProducer]:
     """Return producer order for the current selection mode."""
 
     if selection_mode == "latest-only":
-        return _latest_only_producers(static_candidates)
-    if selection_mode == "cache-first":
-        return _cache_first_producers(static_candidates)
-    return _live_first_producers(static_candidates)
+        producers = _latest_only_producers(static_candidates)
+        allow_unscored_fallback_pools = True
+    elif selection_mode == "cache-first":
+        producers = _cache_first_producers(static_candidates)
+    else:
+        producers = _live_first_producers(static_candidates)
+    return _filter_producers(producers, selected_sections=selected_sections, allow_unscored_fallback_pools=allow_unscored_fallback_pools)
 
 
 def _live_first_producers(static_candidates: list[dict[str, Any]]) -> list[ExecutionCandidateProducer]:
     return [
         _static_producer(static_candidates, name="artifact_ready_now_candidates", source_pool="artifact_ready_now_candidates", source_type="artifact_ready_now_candidates"),
-        _json("live_quote_computed_mover", "projects/alphahunter/output/nightly/sp500_movers/latest_sp500_movers.json", ("movers",), "live_quote_computed_mover", "live_quote_computed_mover", "S&P 500 Mover"),
-        _json("full_sp500_quote_computed_mover_expanded", "projects/alphahunter/output/nightly/universe/enriched_candidates.json", ("candidates", "records", "universe", "enriched_candidates"), "full_sp500_quote_computed_mover_expanded", "live_quote_computed_mover_expanded", "Expanded S&P 500 Mover"),
         _json("fresh_quote_refreshed_setup", "projects/alphahunter/output/nightly/core_watchlist/latest_sp500_top_picks.json", ("top5", "ranked_candidates"), "fresh_quote_refreshed_setup", "live_quote_refreshed_setup", "S&P 500 Ready Setup"),
+        _json("fresh_emerging_ranked", "projects/alphahunter/output/nightly/emerging_leaders/latest_emerging_leaders.json", ("emerging_leaders", "ranked_candidates"), "fresh_emerging_ranked", "fresh_emerging_ranked", "Emerging Ready Entry"),
         _json("full_sp500_quote_refreshed_setup_expanded", "projects/alphahunter/output/nightly/core_watchlist/latest_sp500_top_picks.json", ("ranked_candidates", "gate_diagnostics", "pending_candidates"), "full_sp500_quote_refreshed_setup_expanded", "live_quote_refreshed_setup_expanded", "Expanded S&P 500 Setup"),
         _json("live_ohlcv_rebuilt_setup", "projects/alphahunter/output/nightly/research_plans/latest_research_plans.json", ("cards",), "live_ohlcv_rebuilt_setup", "live_ohlcv_rebuilt_setup", "OHLCV Rebuilt Setup"),
-        _json("full_sp500_ohlcv_rebuilt_setup_expanded", "projects/alphahunter/output/nightly/requested_count_fill/latest_fill_diagnostics.json", ("diagnostics",), "full_sp500_ohlcv_rebuilt_setup_expanded", "live_ohlcv_rebuilt_setup_expanded", "Expanded OHLCV Setup"),
         _json("repaired_research_plan", "projects/alphahunter/output/nightly/research_plans/latest_research_plans.json", ("cards",), "repaired_research_plan", "repaired_research_plan", "Market Ready Setup"),
-        _json("research_plan_repair_expanded", "projects/alphahunter/output/nightly/requested_count_fill/latest_fill_diagnostics.json", ("diagnostics",), "research_plan_repair_expanded", "research_plan_repair_expanded", "Expanded Research Plan Repair"),
         _json("fresh_technical_composite", "projects/alphahunter/output/nightly/technical_indicators/latest_technical_signals.json", ("composites", "signals"), "fresh_technical_composite", "fresh_technical_composite", "Technical Composite"),
+        _json("live_quote_computed_mover", "projects/alphahunter/output/nightly/sp500_movers/latest_sp500_movers.json", ("movers",), "live_quote_computed_mover", "live_quote_computed_mover", "S&P 500 Mover"),
+        _json("full_sp500_quote_computed_mover_expanded", "projects/alphahunter/output/nightly/universe/enriched_candidates.json", ("candidates", "records", "universe", "enriched_candidates"), "full_sp500_quote_computed_mover_expanded", "live_quote_computed_mover_expanded", "Expanded S&P 500 Mover"),
+        _json("full_sp500_ohlcv_rebuilt_setup_expanded", "projects/alphahunter/output/nightly/requested_count_fill/latest_fill_diagnostics.json", ("diagnostics",), "full_sp500_ohlcv_rebuilt_setup_expanded", "live_ohlcv_rebuilt_setup_expanded", "Expanded OHLCV Setup"),
+        _json("research_plan_repair_expanded", "projects/alphahunter/output/nightly/requested_count_fill/latest_fill_diagnostics.json", ("diagnostics",), "research_plan_repair_expanded", "research_plan_repair_expanded", "Expanded Research Plan Repair"),
         _json("technical_composite_expanded", "projects/alphahunter/output/nightly/requested_count_fill/latest_fill_diagnostics.json", ("diagnostics",), "technical_composite_expanded", "technical_composite_expanded", "Expanded Technical Composite"),
-        _json("fresh_emerging_ranked", "projects/alphahunter/output/nightly/emerging_leaders/latest_emerging_leaders.json", ("emerging_leaders", "ranked_candidates"), "fresh_emerging_ranked", "fresh_emerging_ranked", "Emerging Ready Entry"),
         _json("live_market_gainers_json", "projects/alphahunter/output/nightly/live_gainers/latest_market_gainers.json", ("market_gainers", "gainers", "ranked"), "live_market_gainers_json", "live_market_gainers", "Live Market Gainer"),
         _json("broad_market_gainers_expanded", "projects/alphahunter/output/nightly/live_gainers/etrade_computed_market_gainers.json", ("market_gainers", "gainers", "ranked"), "broad_market_gainers_expanded", "broad_market_gainers", "Expanded Market Gainer"),
         _json("emerging_diagnostics_expanded", "projects/alphahunter/output/nightly/emerging_leaders/emerging_leader_diagnostics.json", ("diagnostics",), "emerging_diagnostics_expanded", "emerging_diagnostics_expanded", "Expanded Emerging Diagnostic"),
@@ -241,14 +246,36 @@ def _cache_first_producers(static_candidates: list[dict[str, Any]]) -> list[Exec
     order = {
         "artifact_ready_now_candidates": 0,
         "fresh_quote_refreshed_setup": 1,
-        "repaired_research_plan": 2,
-        "fresh_emerging_ranked": 3,
-        "core_watchlist": 4,
-        "latest_artifact_only": 5,
-        "live_quote_computed_mover": 6,
+        "fresh_emerging_ranked": 2,
+        "repaired_research_plan": 3,
+        "live_quote_computed_mover": 4,
+        "core_watchlist": 5,
+        "latest_artifact_only": 6,
         "current_email_section_last_resort": 99,
     }
     return sorted(producers, key=lambda item: order.get(item.name, 50))
+
+
+def _filter_producers(
+    producers: list[ExecutionCandidateProducer],
+    *,
+    selected_sections: set[str] | list[str] | str | None,
+    allow_unscored_fallback_pools: bool,
+) -> list[ExecutionCandidateProducer]:
+    from .execution_candidate_loader import normalize_section_groups, pool_allowed_for_sections
+
+    section_set = None if selected_sections is None else normalize_section_groups(selected_sections)
+    kept: list[ExecutionCandidateProducer] = []
+    for producer in producers:
+        pool = str(getattr(producer, "source_pool", "") or "")
+        if pool_allowed_for_sections(pool, section_set, allow_unscored_fallback_pools=allow_unscored_fallback_pools):
+            kept.append(producer)
+            continue
+        producer.skipped = True
+        producer.skip_reason = "section_or_unscored_pool_not_requested"
+        producer.exhausted = True
+        producer.exhaustion_reason = producer.skip_reason
+    return kept
 
 
 def _latest_only_producers(static_candidates: list[dict[str, Any]]) -> list[ExecutionCandidateProducer]:

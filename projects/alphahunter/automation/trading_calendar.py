@@ -30,15 +30,18 @@ def now_in_timezone(config: dict[str, Any]) -> datetime:
 
 
 def load_holidays(config: dict[str, Any]) -> set[str]:
+    holidays: set[str] = set()
     holiday_file = config.get("holiday_calendar_file")
-    if not holiday_file:
-        return set()
-    path = resolve_path(holiday_file)
-    if not path.exists():
-        return set()
-    with path.open("r", encoding="utf-8") as handle:
-        payload = json.load(handle)
-    return set(payload.get("holidays", []))
+    if holiday_file:
+        path = resolve_path(holiday_file)
+        if path.exists():
+            with path.open("r", encoding="utf-8") as handle:
+                payload = json.load(handle)
+            holidays.update(str(item) for item in payload.get("holidays", []))
+    from projects.alphahunter.nightly.daily_bar_freshness import load_market_holidays
+
+    holidays.update(load_market_holidays())
+    return holidays
 
 
 def is_trading_day(day: date, config: dict[str, Any], *, force: bool = False) -> tuple[bool, str | None]:

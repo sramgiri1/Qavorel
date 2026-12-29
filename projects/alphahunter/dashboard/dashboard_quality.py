@@ -145,7 +145,7 @@ def run_dashboard_quality(
     _check(checks, "sandbox_workflow_steppers_absent", "workflowStepper" not in sandbox_source and "Select Positions" not in sandbox_source and "Place Sell" not in sandbox_source)
     _check(checks, "sandbox_sell_filter_chips_absent", all(text not in sandbox_source for text in ["Winners", "Losers", "News warning", "Sector headwind", "Selected</button>"]))
     _check(checks, "sandbox_candidate_source_present", "Candidate source" in sandbox_source and "Fresh execution fill" in sandbox_source)
-    _check(checks, "sandbox_auto_quantity_explained", "Auto - smart profile default: 10 shares/ticker" in sandbox_source)
+    _check(checks, "sandbox_auto_quantity_explained", "Auto - risk-based sizing from configured limits" in sandbox_source)
     _check(checks, "sandbox_preview_result_panel_present", "Buy Preview Results" in sandbox_source and "No preview run yet" in js_text and "Eligible" in js_text)
     _check(checks, "sandbox_place_checklists_absent", "Place Sandbox Batch Checklist" not in sandbox_source and "Place Sandbox Sell Checklist" not in sandbox_source and "Confirmation phrase" not in sandbox_source)
     _check(checks, "sandbox_safety_checklist_absent", "Safety Checklist" not in sandbox_source and "Open Action Audit" not in sandbox_source and "Environment: Sandbox" not in sandbox_source)

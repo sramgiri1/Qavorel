@@ -7,10 +7,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ..config import resolve_path
+from ..config import NIGHTLY_DIR, resolve_path
 from ..providers.env_loader import load_provider_env
 from ..providers.fmp_client import FMPClient
 from .core_watchlist_types import SP500Constituent
+
+BUNDLED_SP500_PATH = NIGHTLY_DIR / "config" / "sp500_constituents_bundled.json"
+MIN_COMPLETE_SP500_COUNT = 490
 
 
 STATIC_SP500_SEED = [
@@ -104,15 +107,48 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+def load_bundled_sp500_constituents() -> tuple[list[SP500Constituent], dict[str, Any]]:
+    path = BUNDLED_SP500_PATH
+    if not path.exists():
+        constituents = [SP500Constituent(ticker=t, company_name=n, sector=s, industry=i, source="static_seed") for t, n, s, i in STATIC_SP500_SEED]
+        return constituents, {
+            "source": "static_seed",
+            "path": str(path),
+            "warning": "Bundled S&P 500 constituent file missing; used incomplete static seed without provider calls.",
+            "constituent_count": len(constituents),
+        }
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    rows = payload.get("constituents", payload if isinstance(payload, list) else [])
+    constituents = [_normalize_constituent(row, source="bundled_static") for row in rows if isinstance(row, dict)]
+    constituents = [item for item in constituents if item.ticker]
+    warning = None
+    if len(constituents) < MIN_COMPLETE_SP500_COUNT:
+        warning = f"Bundled S&P 500 list has only {len(constituents)} names; expected a complete constituent snapshot."
+    return constituents, {
+        "source": "bundled_static",
+        "path": str(path),
+        "warning": warning,
+        "constituent_count": len(constituents),
+        "as_of": payload.get("as_of") if isinstance(payload, dict) else None,
+        "retrieved_at": payload.get("retrieved_at") if isinstance(payload, dict) else None,
+        "source_url": payload.get("source_url") if isinstance(payload, dict) else None,
+        "source_name": payload.get("source_name") if isinstance(payload, dict) else None,
+        "source_note": payload.get("source_note") if isinstance(payload, dict) else None,
+    }
+
+
 def load_sp500_constituents(config: dict[str, Any]) -> tuple[list[SP500Constituent], dict[str, Any]]:
     path = resolve_path(config.get("input_files", {}).get("cached_sp500_constituents_json", "projects/alphahunter/output/nightly/core_watchlist/sp500_constituents_cache.json"))
     if path.exists():
         payload = json.loads(path.read_text(encoding="utf-8"))
         rows = payload.get("constituents", payload if isinstance(payload, list) else [])
         constituents = [_normalize_constituent(row, source="local_cache") for row in rows if isinstance(row, dict)]
-        return [item for item in constituents if item.ticker], {"source": "local_cache", "path": str(path), "warning": None}
-    constituents = [SP500Constituent(ticker=t, company_name=n, sector=s, industry=i, source="static_seed") for t, n, s, i in STATIC_SP500_SEED]
-    return constituents, {"source": "static_seed", "path": str(path), "warning": "S&P 500 constituent cache missing; used static seed without provider calls."}
+        loaded = [item for item in constituents if item.ticker]
+        if loaded:
+            return loaded, {"source": "local_cache", "path": str(path), "warning": None, "constituent_count": len(loaded)}
+    constituents, meta = load_bundled_sp500_constituents()
+    warning = meta.get("warning") or "S&P 500 constituent cache missing; used bundled complete constituent list without provider calls."
+    return constituents, {**meta, "cache_path": str(path), "warning": warning}
 
 
 def build_sp500_refresh_url(config: dict[str, Any], *, redacted: bool = False) -> str:

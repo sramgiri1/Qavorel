@@ -43,6 +43,10 @@ class ExecutionFillRequest:
     exclude_already_tested_tickers: bool = True
     allow_repeat_tickers: bool = False
     allow_partial_execution_batch: bool = False
+    selected_section_groups: list[str] = field(default_factory=list)
+    allow_unscored_fallback_pools: bool = False
+    excluded_tickers: list[str] = field(default_factory=list)
+    watchlist_tickers: list[str] = field(default_factory=list)
     require_fresh_quote: bool = True
     require_fresh_news: bool = True
     require_fresh_ohlcv: bool = False

@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any
 
 from ..config import resolve_path
+from ..core_watchlist.provider_cache_loader import load_provider_cache
+from ..daily_bar_freshness import daily_bar_is_fresh, sanitize_price_history
 from .research_plan_types import PriceHistoryBundle
 
 
@@ -27,6 +29,7 @@ def load_price_history_bundle(ticker: str, candidate: dict[str, Any], config: di
     use_adjusted = bool(price_config.get("use_adjusted_close", True))
     fallback_to_close = bool(price_config.get("fallback_to_close", True))
     history, source = discover_local_price_history(ticker, candidate, config)
+    history = sanitize_price_history(history)
     bundle = PriceHistoryBundle(
         ticker=ticker,
         company_name=str(candidate.get("company_name") or candidate.get("name") or ""),
@@ -102,21 +105,10 @@ def discover_local_price_history(ticker: str, candidate: dict[str, Any], config:
 
 
 def _load_cached_price_history(ticker: str, config: dict[str, Any]) -> list[dict[str, Any]]:
-    cache_dir = resolve_path(config.get("input_files", {}).get("provider_cache_dir", "projects/alphahunter/output/nightly/provider_cache"))
-    if not cache_dir.exists():
-        return []
-    patterns = [f"*_{ticker}_*.json", f"{ticker}_*.json"]
-    candidates: list[Path] = []
-    for pattern in patterns:
-        candidates.extend(sorted(cache_dir.glob(pattern)))
-    for path in candidates:
-        payload = _load_json(path)
-        if _payload_ticker(payload) not in {"", ticker}:
-            continue
-        history = _extract_history(payload) or _extract_history(_dict(payload.get("data")))
-        if history:
-            return history
-    return []
+    cache_dir = config.get("input_files", {}).get("provider_cache_dir", "projects/alphahunter/output/nightly/provider_cache")
+    data, _path = load_provider_cache(ticker, cache_dir)
+    history = data.get("price_history") if isinstance(data.get("price_history"), list) else []
+    return [row for row in history if isinstance(row, dict)]
 
 
 def _is_fresh(ticker: str, latest_date: str | None, config: dict[str, Any]) -> bool:
@@ -124,15 +116,10 @@ def _is_fresh(ticker: str, latest_date: str | None, config: dict[str, Any]) -> b
     if freshness:
         if freshness.get("price_stale") or freshness.get("stale_critical_data"):
             return False
+        if freshness.get("latest_bar_date"):
+            return daily_bar_is_fresh(freshness.get("latest_bar_date"))
         return True
-    if not latest_date:
-        return False
-    try:
-        parsed = datetime.fromisoformat(str(latest_date)[:10]).replace(tzinfo=timezone.utc)
-    except ValueError:
-        return False
-    age_hours = (datetime.now(timezone.utc) - parsed).total_seconds() / 3600
-    return age_hours <= float(config.get("price_levels", {}).get("max_price_age_hours", 24))
+    return daily_bar_is_fresh(latest_date)
 
 
 def _freshness_row(ticker: str, config: dict[str, Any]) -> dict[str, Any]:

@@ -275,14 +275,17 @@ def build_dashboard_command(action_type: str, payload: dict[str, Any] | None = N
             str(payload.get("selection_mode") or "live-first"),
             "--sandbox-paper-max-orders",
             str(int(payload.get("target_orders") or 5)),
-            "--sandbox-paper-quantity",
-            str(int(payload.get("quantity") or 10)),
             "--sandbox-paper-preview-only",
         ]
+        quantity = payload.get("quantity")
+        if quantity not in {None, "", "auto"}:
+            args.extend(["--sandbox-paper-quantity", str(int(quantity))])
         if payload.get("exclude_existing_holdings", True):
             args.append("--sandbox-paper-exclude-existing-positions")
-        if payload.get("allow_partial_preview"):
+        if payload.get("allow_partial_preview", True) and payload.get("allow_partial_execution_batch", True):
             args.append("--allow-partial-preview-batch")
+        else:
+            args.append("--require-full-execution-batch")
         return DashboardCommandSpec(action_type, "sandbox-preview-5", args, broker_preview_expected=True)
 
     if action_type == "sandbox_sell_preview":

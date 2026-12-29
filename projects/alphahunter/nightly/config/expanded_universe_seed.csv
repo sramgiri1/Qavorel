@@ -42,14 +42,12 @@ SMCI,Super Micro Computer,expanded_seed,datacenter infrastructure
 DELL,Dell Technologies,expanded_seed,datacenter infrastructure
 HPE,Hewlett Packard Enterprise,expanded_seed,datacenter infrastructure
 NTAP,NetApp,expanded_seed,data storage
-PSTG,Pure Storage,expanded_seed,data storage
 VRT,Vertiv,expanded_seed,datacenter power
 CLS,Celestica,expanded_seed,datacenter hardware
 JBL,Jabil,expanded_seed,electronics manufacturing
 SANM,Sanmina,expanded_seed,electronics manufacturing
 FLEX,Flex,expanded_seed,electronics manufacturing
 CIEN,Ciena,expanded_seed,networking
-JNPR,Juniper Networks,expanded_seed,networking
 CSCO,Cisco Systems,expanded_seed,networking
 UI,Ubiquiti,expanded_seed,networking
 CALX,Calix,expanded_seed,networking
@@ -84,7 +82,6 @@ FTNT,Fortinet,expanded_seed,cybersecurity
 OKTA,Okta,expanded_seed,identity security
 S,SentinelOne,expanded_seed,cybersecurity
 TENB,Tenable,expanded_seed,cybersecurity
-CYBR,CyberArk,expanded_seed,cybersecurity
 CHKP,Check Point Software,expanded_seed,cybersecurity
 VRNS,Varonis Systems,expanded_seed,cybersecurity
 QLYS,Qualys,expanded_seed,cybersecurity
@@ -128,7 +125,7 @@ SE,Sea Limited,expanded_seed,commerce and gaming platform
 CPNG,Coupang,expanded_seed,commerce platform
 GLBE,Global-e Online,expanded_seed,commerce software
 TOST,Toast,expanded_seed,restaurant software
-SQ,Block,expanded_seed,financial technology
+XYZ,Block,expanded_seed,financial technology
 PYPL,PayPal,expanded_seed,payments
 HOOD,Robinhood Markets,expanded_seed,financial technology
 COIN,Coinbase,expanded_seed,financial technology
@@ -153,7 +150,6 @@ CGNX,Cognex,expanded_seed,machine vision
 ZBRA,Zebra Technologies,expanded_seed,industrial automation
 STRL,Sterling Infrastructure,expanded_seed,infrastructure
 FIX,Comfort Systems USA,expanded_seed,infrastructure
-FARO,FARO Technologies,expanded_seed,industrial technology
 AME,Ametek,expanded_seed,industrial technology
 ROP,Roper Technologies,expanded_seed,industrial software
 IT,Garner,expanded_seed,technology services
@@ -174,7 +170,6 @@ HIMS,Hims & Hers Health,expanded_seed,healthcare technology
 TEM,Tempus AI,expanded_seed,healthcare AI
 RXRX,Recursion Pharmaceuticals,expanded_seed,healthcare AI
 SDGR,Schrodinger,expanded_seed,drug discovery software
-EXAI,Exscientia,expanded_seed,healthcare AI
 TWST,Twist Bioscience,expanded_seed,synthetic biology
 PACB,Pacific Biosciences,expanded_seed,genomics
 TMDX,TransMedics,expanded_seed,medical technology
@@ -186,7 +181,6 @@ ISRG,Intuitive Surgical,expanded_seed,robotic surgery
 SYK,Stryker,expanded_seed,medical technology
 PODD,Insulet,expanded_seed,medical technology
 ALGN,Align Technology,expanded_seed,medical technology
-MASI,Masimo,expanded_seed,medical technology
 GMED,Globus Medical,expanded_seed,medical technology
 NVCR,NovoCure,expanded_seed,medical technology
 VEEV,Veeva Systems,expanded_seed,healthcare software
@@ -236,7 +230,7 @@ PAYC,Paycom,expanded_seed,software
 PAYX,Paychex,expanded_seed,software services
 ADP,Automatic Data Processing,expanded_seed,software services
 FIS,Fidelity National Information Services,expanded_seed,financial technology
-FI,Fiserv,expanded_seed,financial technology
+FISV,Fiserv,expanded_seed,financial technology
 GPN,Global Payments,expanded_seed,financial technology
 MA,Mastercard,expanded_seed,payments
 V,Visa,expanded_seed,payments
@@ -257,7 +251,6 @@ FANG,Diamondback Energy,expanded_seed,energy
 EOG,EOG Resources,expanded_seed,energy
 DVN,Devon Energy,expanded_seed,energy
 OXY,Occidental Petroleum,expanded_seed,energy
-HES,Hess,expanded_seed,energy
 LNG,Cheniere Energy,expanded_seed,energy infrastructure
 WMB,Williams Companies,expanded_seed,energy infrastructure
 KMI,Kinder Morgan,expanded_seed,energy infrastructure

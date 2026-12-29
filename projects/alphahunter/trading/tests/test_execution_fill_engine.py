@@ -78,7 +78,7 @@ def test_existing_holdings_are_excluded_before_quote_validation():
     assert result.tickets_for_broker[0].ticker == "MSFT"
 
 
-def test_partial_execution_batch_is_blocked_by_default():
+def test_partial_execution_batch_is_released_by_default():
     req = request_for_sandbox(
         run_id="RUN",
         profile_name="sandbox-5",
@@ -91,8 +91,24 @@ def test_partial_execution_batch_is_blocked_by_default():
     result = run_execution_fill(req, [], producers=[_producer("static", ["GOOD"], "fresh_quote_refreshed_setup")], ticket_builder=_builder, write_outputs=False)
     assert result.terminal_status == "exhausted_all_candidate_producers"
     assert result.search_terminal_status == "exhausted_all_candidate_producers"
-    assert result.placement_release_status == "blocked_partial_batch"
+    assert result.placement_release_status == "released_partial_batch_by_explicit_override"
     assert result.execution_built_count == 1
+    assert result.execution_ticket_count == 1
+
+
+def test_partial_execution_batch_can_require_full_batch():
+    req = request_for_sandbox(
+        run_id="RUN",
+        profile_name="sandbox-5",
+        target_ticket_count=2,
+        quantity=10,
+        preview_only=False,
+        confirm_place=True,
+        exclude_existing_holdings=False,
+        allow_partial_execution_batch=False,
+    )
+    result = run_execution_fill(req, [], producers=[_producer("static", ["GOOD"], "fresh_quote_refreshed_setup")], ticket_builder=_builder, write_outputs=False)
+    assert result.placement_release_status == "blocked_partial_batch"
     assert result.execution_ticket_count == 0
 
 
@@ -163,7 +179,7 @@ def test_status_separates_search_terminal_from_placement_release():
     result = run_execution_fill(req, [], producers=[_producer("static", ["GOOD"], "fresh_quote_refreshed_setup")], ticket_builder=_builder, write_outputs=False)
     payload = result.to_dict()
     assert payload["search_terminal_status"] == "exhausted_all_candidate_producers"
-    assert payload["placement_release_status"] == "blocked_partial_batch"
+    assert payload["placement_release_status"] == "released_partial_batch_by_explicit_override"
     assert payload["terminal_status"] != "partially_filled_not_allowed"
 
 

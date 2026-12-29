@@ -155,6 +155,9 @@ class CoreWatchlistRecord:
     retained_from_previous: bool = False
     warnings: list[str] = field(default_factory=list)
     source_paths: dict[str, str] = field(default_factory=dict)
+    eligible: bool = True
+    exclusion_reasons: list[str] = field(default_factory=list)
+    price_history_days: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

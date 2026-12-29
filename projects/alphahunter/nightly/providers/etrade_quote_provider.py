@@ -25,7 +25,12 @@ class ETradeQuoteProvider(NightlyDataProvider):
 
     @property
     def is_available(self) -> bool:
-        return bool(self.config.get("enabled", True) and self.adapter.is_available)
+        if not bool(self.config.get("enabled", True)):
+            return False
+        try:
+            return bool(self.adapter.is_available)
+        except Exception:
+            return False
 
     def get_company_profile(self, ticker: str) -> ProviderResult:
         return self.get_all_data(ticker)

@@ -60,6 +60,8 @@ def isolated_ledger(monkeypatch, tmp_path):
     monkeypatch.setattr(attribution_mod, "ATTRIBUTION_HTML", out / "latest_portfolio_attribution.html")
     monkeypatch.setattr(attribution_mod, "PERFORMANCE_JSON", out / "latest_portfolio_performance_snapshot.json")
     monkeypatch.setattr(attribution_mod, "PERFORMANCE_HTML", out / "latest_portfolio_performance_snapshot.html")
+    monkeypatch.setattr(attribution_mod, "SENTIMENT_JSON", out / "latest_portfolio_sentiment_attribution.json")
+    monkeypatch.setattr(attribution_mod, "SENTIMENT_HTML", out / "latest_portfolio_sentiment_attribution.html")
     monkeypatch.setattr(outcome_mod, "OUT", out)
     monkeypatch.setattr(outcome_mod, "OUTCOMES_JSON", out / "latest_sandbox_outcomes.json")
     monkeypatch.setattr(outcome_mod, "OUTCOMES_HTML", out / "latest_sandbox_outcomes.html")
@@ -544,11 +546,12 @@ def test_pipeline_excludes_existing_sandbox_positions_before_ticket_build(monkey
         client=client,
         exclude_existing_positions=True,
     )
-    assert result["ticket_count"] == 0
+    assert result["ticket_count"] == 1
     assert result["execution_fill_status"] == "exhausted_all_candidate_producers"
     assert result["search_terminal_status"] == "exhausted_all_candidate_producers"
-    assert result["placement_release_status"] == "blocked_partial_batch"
+    assert result["placement_release_status"] == "released_partial_batch_by_explicit_override"
     assert result["execution_built_count"] == 1
+    assert result["orders"][0]["ticket"]["ticker"] == "MSFT"
     assert result["execution_fill"]["max_total_candidates"] == 500
     assert result["excluded_existing_positions_count"] == 1
     assert result["excluded_existing_positions"][0]["ticker"] == "AAPL"

@@ -22,16 +22,22 @@ def select_emerging_leaders(config: dict[str, Any] | None = None, *, top_n: int 
     top_n = int(top_n or selection.get("top_n") or config.get("top_n") or 5)
     pool_size = int(selection.get("candidate_pool_size") or 100)
     max_pool = int(selection.get("max_candidate_pool_size") or 300)
-    context = load_emerging_context(config)
+    context = load_emerging_context(config, universe=universe)
     rows = _eligible_rows(context.get("core_rows", []), config, universe=universe)
-    rows.sort(key=lambda row: float(row.get("core_watchlist_score") or 0), reverse=True)
+    analysis_tickers = _analysis_universe_tickers(config)
+    if analysis_tickers:
+        rows = [row for row in rows if str(row.get("ticker") or "").upper() in analysis_tickers]
+    rows.sort(key=lambda row: float(row.get("emerging_rank_score") or row.get("core_watchlist_score") or 0), reverse=True)
+    pool_size = min(max(pool_size, top_n), max_pool)
+    reserved_non_sp500 = min(len([row for row in rows if not row.get("sp500_member", True)]), max(10, pool_size // 3))
     candidates = []
     diagnostics = []
     themes = Counter(map_theme(row) for row in rows)
-    limit = min(max(pool_size, top_n), max_pool, len(rows))
+    limit = min(pool_size, max_pool, len(rows))
+    selected_pool = _bounded_pool(rows, limit, reserved_non_sp500)
     complete_count = 0
     considered = 0
-    for row in rows[:limit]:
+    for row in selected_pool:
         considered += 1
         ticker = str(row.get("ticker") or "").upper()
         candidate = build_emerging_candidate(
@@ -73,6 +79,9 @@ def select_emerging_leaders(config: dict[str, Any] | None = None, *, top_n: int 
         "mode": "emerging_leaders",
         "top_n_requested": top_n,
         "universe": universe or config.get("universe", {}).get("primary", "market"),
+        "broad_universe_merged": bool((context.get("universe_meta") or {}).get("broad_universe_merged")),
+        "broad_universe_added": (context.get("universe_meta") or {}).get("broad_universe_added", 0),
+        "watchlist_restricted": bool((context.get("universe_meta") or {}).get("watchlist_restricted")),
         "emerging_candidates_considered": considered,
         "emerging_complete_count": len(selected),
         "emerging_selected_tickers": [item.get("ticker") for item in selected],
@@ -104,6 +113,48 @@ def select_emerging_leaders(config: dict[str, Any] | None = None, *, top_n: int 
         "errors": errors,
     }
     return payload
+
+
+def _analysis_universe_tickers(config: dict[str, Any]) -> set[str]:
+    inputs = config.get("input_files", {}) if isinstance(config.get("input_files"), dict) else {}
+    core_path = str(inputs.get("core_watchlist_json") or "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist.json")
+    if "output/nightly/core_watchlist" not in core_path.replace("\\", "/") and not inputs.get("analysis_universe_json"):
+        return set()
+    path_value = inputs.get("analysis_universe_json") or "projects/alphahunter/output/nightly/core_watchlist/latest_analysis_universe.json"
+    from ..config import resolve_path
+
+    path = resolve_path(path_value)
+    if not path.exists():
+        return set()
+    try:
+        import json
+
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    rows = payload.get("candidates") or payload.get("top_25") or [] if isinstance(payload, dict) else []
+    return {str(row.get("ticker") or "").upper() for row in rows if isinstance(row, dict) and row.get("ticker")}
+
+
+def _bounded_pool(rows: list[dict[str, Any]], limit: int, reserved_non_sp500: int) -> list[dict[str, Any]]:
+    if limit <= 0:
+        return []
+    non_sp500 = [row for row in rows if not row.get("sp500_member", True)]
+    sp500 = [row for row in rows if row.get("sp500_member", True)]
+    reserved = min(reserved_non_sp500, len(non_sp500), limit)
+    selected = sp500[: max(0, limit - reserved)] + non_sp500[:reserved]
+    if len(selected) < limit:
+        seen = {str(row.get("ticker") or "").upper() for row in selected}
+        for row in rows:
+            ticker = str(row.get("ticker") or "").upper()
+            if ticker in seen:
+                continue
+            selected.append(row)
+            seen.add(ticker)
+            if len(selected) >= limit:
+                break
+    selected.sort(key=lambda row: float(row.get("emerging_rank_score") or row.get("core_watchlist_score") or 0), reverse=True)
+    return selected[:limit]
 
 
 def _eligible_rows(rows: list[dict[str, Any]], config: dict[str, Any], *, universe: str | None = None) -> list[dict[str, Any]]:

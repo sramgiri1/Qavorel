@@ -23,15 +23,23 @@ VOLUME_ALIASES = ("volume", "Volume")
 
 def load_candidate_records(config: dict[str, Any]) -> list[dict[str, Any]]:
     inputs = config.get("input_files", {})
-    for key in ("brain_v2_top_25_json", "top_25_json", "latest_report_json"):
+    merged: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for key in ("analysis_universe_json", "core_watchlist_json", "brain_v2_top_25_json", "top_25_json", "latest_report_json"):
         path_value = inputs.get(key)
         if not path_value:
             continue
         payload = _load_json(resolve_path(path_value))
         rows = _candidate_rows(payload)
-        if rows:
-            return rows
-    return []
+        for row in rows:
+            ticker = _ticker(row)
+            if not ticker or ticker in seen:
+                continue
+            seen.add(ticker)
+            merged.append(row)
+        if key == "analysis_universe_json" and merged:
+            return merged
+    return merged
 
 
 def discover_local_price_history(ticker: str, candidate: dict[str, Any], config: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
@@ -160,6 +168,12 @@ def _freshness_status(ticker: str, config: dict[str, Any]) -> str:
             if row.get("stale_critical_data") or "price_stale" in row.get("stale_flags", []):
                 return "stale"
             return "fresh"
+    from ..daily_bar_freshness import daily_bar_is_fresh
+
+    cached = _load_cached_price_history(ticker, config)
+    if cached:
+        latest = sorted(cached, key=lambda item: str(item.get("date") or ""))[-1]
+        return "fresh" if daily_bar_is_fresh(latest.get("date")) else "stale"
     return "unknown"
 
 
@@ -167,7 +181,7 @@ def _candidate_rows(payload: Any) -> list[dict[str, Any]]:
     if isinstance(payload, list):
         return [row for row in payload if isinstance(row, dict)]
     if isinstance(payload, dict):
-        for key in ("top_25", "candidates", "items", "signals"):
+        for key in ("top_25", "candidates", "selected", "records", "items", "signals"):
             rows = payload.get(key)
             if isinstance(rows, list):
                 return [row for row in rows if isinstance(row, dict)]

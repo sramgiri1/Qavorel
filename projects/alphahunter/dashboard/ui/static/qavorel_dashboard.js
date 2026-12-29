@@ -712,7 +712,7 @@ SCREENS.sandbox = () => {
         <div class="card-body">
           <div class="sandbox-config-grid">
             <div class="field"><label>Target sandbox orders</label><input id="sbTargetOrders" class="input tnum" type="number" min="1" max="25" value="${escapeHtml(cfg.targetOrders || 10)}"></div>
-            <div class="field"><label>Shares per ticker</label><input id="sbQuantity" class="input tnum" value="auto"><small>${escapeHtml(cfg.quantityResolved || 'Auto - smart profile default: 10 shares/ticker')}</small></div>
+            <div class="field"><label>Shares per ticker</label><input id="sbQuantity" class="input tnum" value="auto"><small>${escapeHtml(cfg.quantityResolved || 'Auto - risk-based sizing from configured limits')}</small></div>
             <div class="field"><label>Candidate source</label><select id="sbCandidateSource" class="input"><option>Fresh execution fill</option><option>Latest eligible tickets</option><option>Research candidates through execution fill</option><option>Ticker analysis seed</option><option>Earnings post-event candidates</option><option>Manual ticker seed</option></select></div>
             <div class="field"><label>Selection mode</label><select id="sbSelectionMode" class="input"><option value="live-first">live-first</option><option value="cache-first">cache-first</option><option value="latest-only">latest-only</option></select></div>
             <div class="field"><label>Max candidates</label><input id="sbMaxCandidates" class="input tnum" type="number" min="25" max="1000" step="25" value="${escapeHtml(cfg.maxCandidates || 500)}"></div>
@@ -722,7 +722,7 @@ SCREENS.sandbox = () => {
             <label class="toggle-row"><span class="t-label">Exclude existing holdings</span><span class="switch"><input id="sbExcludeExisting" type="checkbox" ${cfg.excludeExistingHoldings !== false ? 'checked' : ''}><span class="track"></span></span></label>
             <label class="toggle-row"><span class="t-label">Require fresh news</span><span class="switch"><input id="sbRequireNews" type="checkbox" ${cfg.requireFreshNews !== false ? 'checked' : ''}><span class="track"></span></span></label>
             <label class="toggle-row"><span class="t-label">Require market/sector sentiment</span><span class="switch"><input id="sbRequireSentiment" type="checkbox" ${cfg.requireSentiment !== false ? 'checked' : ''}><span class="track"></span></span></label>
-            <label class="toggle-row"><span class="t-label">Allow partial batch</span><span class="switch"><input id="sbAllowPartial" type="checkbox" ${cfg.allowPartialBatch ? 'checked' : ''}><span class="track"></span></span></label>
+            <label class="toggle-row"><span class="t-label">Allow partial batch</span><span class="switch"><input id="sbAllowPartial" type="checkbox" ${cfg.allowPartialBatch !== false ? 'checked' : ''}><span class="track"></span></span></label>
           </div>
           <div class="sandbox-button-row">
             <button class="btn btn-dark" style="flex:1" id="sbPreviewBtn"><span class="ico" data-ico="eye"></span> Run Sandbox Preview</button>
@@ -1780,7 +1780,7 @@ function buildActionPayload(actionType, trigger){
   }
   if(actionType === 'sandbox_preview'){
     const quantityValue = document.getElementById('sbQuantity')?.value || 'auto';
-    const quantity = String(quantityValue).trim().toLowerCase() === 'auto' ? 10 : Number(quantityValue || 10);
+    const quantity = String(quantityValue).trim().toLowerCase() === 'auto' ? 'auto' : Number(quantityValue || 0) || 'auto';
     return {
       target_orders: Number(document.getElementById('sbTargetOrders')?.value || 10),
       quantity,

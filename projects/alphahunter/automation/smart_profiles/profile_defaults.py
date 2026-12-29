@@ -80,7 +80,6 @@ def profile_definitions() -> dict[str, SmartProfile]:
         "fill_mode": "sandbox",
         "require_news_for_sandbox": True,
         "sandbox_paper_ready_now": True,
-        "sandbox_paper_quantity": 10,
         "sandbox_paper_max_orders": 5,
         "sandbox_paper_exclude_existing_positions": True,
         "sandbox_paper_preview_only": True,

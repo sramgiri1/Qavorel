@@ -40,7 +40,7 @@
     "preferred_price_history_days": 1260,
     "minimum_median_dollar_volume_63d": 250000000,
     "minimum_median_dollar_volume_252d": 150000000,
-    "minimum_average_daily_volume_63d": 1500000,
+    "minimum_average_daily_volume_63d": 0,
     "exclude_low_liquidity": true,
     "exclude_data_blocked": true,
     "exclude_stale_critical_data": true,

@@ -15,8 +15,14 @@ def run_emerging_leaders(
     *,
     top_n: int | None = None,
     universe: str | None = None,
+    watchlist: str | list[str] | None = None,
+    watchlist_file: str | Path | None = None,
 ) -> dict[str, Any]:
     config = load_emerging_config(config_path)
+    if watchlist:
+        config["watchlist"] = watchlist
+    if watchlist_file:
+        config["watchlist_file"] = str(watchlist_file)
     payload = select_emerging_leaders(config, top_n=top_n, universe=universe)
     output_paths = write_emerging_outputs(payload, config)
     payload["output_paths"] = output_paths

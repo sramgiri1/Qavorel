@@ -116,7 +116,13 @@ class ProviderRouter:
                 provider_failures.append(provider_name)
                 break
             provider = self.registry.get_provider(provider_name)
-            if not provider.is_available:
+            try:
+                available = bool(provider.is_available)
+            except Exception as exc:
+                self._record_failure(ticker, provider_name, "availability", type(exc).__name__, str(exc))
+                provider_failures.append(provider_name)
+                continue
+            if not available:
                 self._record_failure(ticker, provider_name, "availability", "ProviderUnavailable", "missing API key or disabled")
                 provider_failures.append(provider_name)
                 continue
@@ -159,7 +165,12 @@ class ProviderRouter:
 
         if not merged:
             self.tickers_failed += 1
-            raise ProviderError(f"all providers failed for {ticker}")
+            details = "; ".join(
+                f"{item.get('provider')}:{item.get('error_type')}:{item.get('error_message_sanitized')}"
+                for item in self.failures
+                if item.get("ticker") == ticker
+            )
+            raise ProviderError(f"all providers failed for {ticker}" + (f" ({details})" if details else ""))
 
         quality = evaluate_data_quality(
             merged,

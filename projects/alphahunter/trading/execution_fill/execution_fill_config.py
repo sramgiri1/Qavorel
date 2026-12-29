@@ -9,9 +9,9 @@ from .execution_fill_types import ExecutionFillRequest, ExecutionMode
 
 def default_execution_fill_config() -> dict[str, Any]:
     return {
-        "allow_partial_execution_batch": False,
-        "allow_partial_preview_batch": False,
-        "place_only_when_requested_count_filled": True,
+        "allow_partial_execution_batch": True,
+        "allow_partial_preview_batch": True,
+        "place_only_when_requested_count_filled": False,
         "preview_only_when_requested_count_filled": False,
     }
 
@@ -26,7 +26,11 @@ def request_for_sandbox(
     confirm_place: bool,
     selection_mode: str = "live-first",
     exclude_existing_holdings: bool = True,
-    allow_partial_execution_batch: bool = False,
+    allow_partial_execution_batch: bool = True,
+    selected_section_groups: list[str] | None = None,
+    allow_unscored_fallback_pools: bool = False,
+    excluded_tickers: list[str] | None = None,
+    watchlist_tickers: list[str] | None = None,
 ) -> ExecutionFillRequest:
     mode = ExecutionMode.SANDBOX_PREVIEW if preview_only else ExecutionMode.SANDBOX_PLACE
     return ExecutionFillRequest(
@@ -43,6 +47,10 @@ def request_for_sandbox(
         selection_mode=selection_mode,
         exclude_existing_holdings=exclude_existing_holdings,
         allow_partial_execution_batch=allow_partial_execution_batch,
+        selected_section_groups=list(selected_section_groups or []),
+        allow_unscored_fallback_pools=bool(allow_unscored_fallback_pools),
+        excluded_tickers=list(excluded_tickers or []),
+        watchlist_tickers=list(watchlist_tickers or []),
         require_fresh_quote=True,
         require_fresh_news=True,
         require_valid_plan=True,

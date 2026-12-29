@@ -20,8 +20,18 @@ from ..news_catalysts.news_config import NewsCatalystConfig
 from ..news_catalysts.news_integration import apply_news_gate_to_sp500_payload
 
 
-def run_core_watchlist(config_path: str | Path | None = None, *, target_count: int | None = None) -> dict[str, Any]:
+def run_core_watchlist(
+    config_path: str | Path | None = None,
+    *,
+    target_count: int | None = None,
+    watchlist: str | list[str] | None = None,
+    watchlist_file: str | Path | None = None,
+) -> dict[str, Any]:
     config = load_core_watchlist_config(config_path)
+    if watchlist:
+        config["watchlist"] = watchlist
+    if watchlist_file:
+        config["watchlist_file"] = str(watchlist_file)
     payload = build_core_watchlist(config, target_count=target_count)
     output_paths = write_core_watchlist_outputs(payload, config)
     payload["output_paths"] = output_paths
@@ -57,7 +67,22 @@ def run_sp500_nightly_outputs(
     progress: bool = False,
     news_catalyst_config: NewsCatalystConfig | None = None,
     provider_config: dict[str, Any] | None = None,
+    watchlist: str | list[str] | None = None,
+    watchlist_file: str | Path | None = None,
+    bootstrap_missing_inputs: bool = True,
 ) -> dict[str, Any]:
+    bootstrap_meta: dict[str, Any] = {}
+    if bootstrap_missing_inputs:
+        from .nightly_bootstrap import bootstrap_sp500_nightly_inputs
+
+        bootstrap_meta = bootstrap_sp500_nightly_inputs(
+            core_config_path=config_path,
+            provider_mode=provider_mode,
+            watchlist=watchlist,
+            watchlist_file=watchlist_file,
+        )
+    if watchlist or watchlist_file:
+        run_core_watchlist(config_path, watchlist=watchlist, watchlist_file=watchlist_file)
     live_gainers = (
         run_live_gainers(
             config_path,
@@ -72,12 +97,23 @@ def run_sp500_nightly_outputs(
     )
     movers = run_sp500_movers({"include_live_gainers": bool(live_gainers_enabled)}, count=top_movers)
     picks = run_sp500_top5(config_path, top_n=top_picks, legacy_markdown_reports=legacy_markdown_reports)
-    emerging = run_emerging_leaders(emerging_config_path, top_n=emerging_top_n, universe=emerging_universe) if emerging_enabled else {}
+    emerging = (
+        run_emerging_leaders(
+            emerging_config_path,
+            top_n=emerging_top_n,
+            universe=emerging_universe,
+            watchlist=watchlist,
+            watchlist_file=watchlist_file,
+        )
+        if emerging_enabled
+        else {}
+    )
     result_payload = {
         "mode": "sp500_nightly",
         "movers": movers,
         "picks": picks,
         "emerging_leaders": emerging,
+        "bootstrap": bootstrap_meta,
     }
     news_gate: dict[str, Any] = {}
     if news_catalyst_config and news_catalyst_config.enabled:
