@@ -72,7 +72,9 @@ def select_sp500_top5(
     freshness_payload = _load_json(paths["freshness_json"], warnings, errors)
 
     core_rows = _core_rows(core_payload)
-    core_rows.sort(key=lambda row: _number(row.get("core_watchlist_score")) or 0, reverse=True)
+    from projects.alphahunter.nightly.ranking import score_rank_key
+
+    core_rows.sort(key=lambda row: score_rank_key(row.get("core_watchlist_score"), row.get("ticker")))
     core_rows = core_rows[: max(top_n, int(preselect_pool_size or 25))]
     if not core_rows:
         errors.append("S&P 500/Core Watchlist cache missing or empty. Run --refresh-sp500-constituents --max-fmp-calls 1 if the cache is missing, then --core-watchlist-only.")
@@ -129,8 +131,10 @@ def select_sp500_top5(
             warnings.append(f"{ticker}: excluded from Top 5 - {candidate['exclusion_reason']}")
             gate_diagnostics.append(_gate_diagnostic(candidate, core, signal, plan, freshness))
 
-    candidates.sort(key=lambda item: item.get("top5_score") or 0, reverse=True)
-    pending_candidates.sort(key=lambda item: item.get("top5_score") or 0, reverse=True)
+    from projects.alphahunter.nightly.ranking import score_rank_key
+
+    candidates.sort(key=lambda item: score_rank_key(item.get("top5_score"), item.get("ticker")))
+    pending_candidates.sort(key=lambda item: score_rank_key(item.get("top5_score"), item.get("ticker")))
     ranked_candidates = []
     for index, item in enumerate(candidates, start=1):
         ranked = dict(item)
@@ -140,6 +144,11 @@ def select_sp500_top5(
         ranked.pop("exclusion_reason", None)
         ranked_candidates.append(ranked)
     selected, diversification_notes = _select_with_sector_balance(candidates, top_n)
+    previous_tickers = _previous_top5_tickers(output_dir)
+    if previous_tickers:
+        from projects.alphahunter.nightly.ranking import apply_top_n_retention
+
+        selected = apply_top_n_retention(candidates, previous_tickers, score_key="top5_score", top_n=top_n, selected=selected)
     warnings.extend(diversification_notes)
     if len(selected) < top_n:
         warnings.append(f"Only {len(selected)} complete S&P 500 setup(s) were available from saved outputs; requested {top_n}.")
@@ -1846,5 +1855,47 @@ def _money(value: Any) -> str:
     return "n/a" if number is None else f"${number:.2f}"
 
 
+def _previous_top5_tickers(output_dir: str | Path) -> list[str]:
+    directory = resolve_path(str(output_dir))
+    latest = directory / "latest_sp500_top5.json"
+    prior = directory / "prior_session_sp500_top5.json"
+    payload = _read_json(latest)
+    current_session = _payload_session(payload)
+    from .nightly_bootstrap import trading_session_date
+
+    session = trading_session_date()
+    if payload and current_session == session and prior.exists():
+        payload = _read_json(prior)
+    elif payload and current_session and current_session != session:
+        prior.write_text(json.dumps(payload), encoding="utf-8")
+    rows = payload.get("top5") if isinstance(payload, dict) else []
+    return [str(item.get("ticker") or "").upper() for item in rows or [] if isinstance(item, dict) and item.get("ticker")]
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _payload_session(payload: dict[str, Any]) -> str | None:
+    stamp = str(payload.get("generated_at") or "")
+    if not stamp:
+        return None
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    except Exception:
+        return stamp[:10] if len(stamp) >= 10 else None
+
+
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    from ..replay_clock import utc_now
+
+    return utc_now().replace(microsecond=0).isoformat().replace("+00:00", "Z")

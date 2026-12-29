@@ -15,7 +15,9 @@ DEFAULT_ANALYSIS_CAP = 150
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    from ..replay_clock import utc_now_iso
+
+    return utc_now_iso()
 
 
 def ensure_analysis_inputs(config: dict[str, Any]) -> dict[str, Any]:
@@ -36,14 +38,19 @@ def write_analysis_universe(
 ) -> dict[str, Any]:
     cleaned: list[dict[str, Any]] = []
     seen: set[str] = set()
+    from projects.alphahunter.nightly.ranking import score_rank_key
+
     ranked = sorted(
         rows,
-        key=lambda row: float(row.get("emerging_rank_score") or row.get("core_watchlist_score") or row.get("score") or 0),
-        reverse=True,
+        key=lambda row: score_rank_key(row.get("emerging_rank_score") or row.get("core_watchlist_score") or row.get("score"), row.get("ticker")),
     )
     core_first = [row for row in ranked if row.get("sp500_member", True) and row.get("selected", True)]
-    remainder = [row for row in ranked if row not in core_first]
-    ordered = core_first + remainder
+    non_sp500 = [row for row in ranked if not row.get("sp500_member", True)]
+    reserved_non_sp500 = min(len(non_sp500), max(40, int(cap) // 3))
+    core_slots = max(0, int(cap) - reserved_non_sp500)
+    reserved_tickers = {str(row.get("ticker") or "").upper() for row in core_first[:core_slots] + non_sp500[:reserved_non_sp500]}
+    remainder = [row for row in ranked if str(row.get("ticker") or "").upper() not in reserved_tickers]
+    ordered = core_first[:core_slots] + non_sp500[:reserved_non_sp500] + remainder
     for row in ordered:
         ticker = str(row.get("ticker") or "").upper()
         if not ticker or ticker in seen:

@@ -19,10 +19,13 @@ from .technical_volume_scoring import score_technical_volume
 from .track_record_scoring import score_track_record
 from .turnover_control import apply_turnover_control, write_turnover_outputs
 from .watchlist_controls import apply_watchlist_controls, load_watchlist_controls, normalize_ticker
+from projects.alphahunter.nightly.ranking import score_rank_key
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    from ..replay_clock import utc_now_iso
+
+    return utc_now_iso()
 
 
 def build_core_watchlist(config: dict[str, Any], *, target_count: int | None = None) -> dict[str, Any]:
@@ -132,7 +135,7 @@ def build_core_watchlist(config: dict[str, Any], *, target_count: int | None = N
             excluded_records.append(record.to_dict())
             continue
         records.append(record)
-    records.sort(key=lambda row: row.core_watchlist_score, reverse=True)
+    records.sort(key=lambda row: score_rank_key(row.core_watchlist_score, row.ticker))
     for rank, record in enumerate(records, start=1):
         record.overall_rank = rank
     _assign_sector_ranks(records)
@@ -188,9 +191,9 @@ def _summary(config: dict[str, Any], generated_at: str, records: list[CoreWatchl
         "sector_coverage_count": len(sectors),
         "sector_counts": {sector: sum(1 for record in selected if record.sector == sector) for sector in sorted(sectors)},
         "top_core_score": selected[0].core_watchlist_score if selected else None,
-        "top_liquidity": [record.ticker for record in sorted(selected, key=lambda row: row.liquidity_score, reverse=True)[:5]],
-        "top_track_record": [record.ticker for record in sorted(selected, key=lambda row: row.track_record_score, reverse=True)[:5]],
-        "heavy_volume_action": [record.ticker for record in sorted(selected, key=lambda row: row.technical_volume_score, reverse=True)[:5]],
+        "top_liquidity": [record.ticker for record in sorted(selected, key=lambda row: score_rank_key(row.liquidity_score, row.ticker))[:5]],
+        "top_track_record": [record.ticker for record in sorted(selected, key=lambda row: score_rank_key(row.track_record_score, row.ticker))[:5]],
+        "heavy_volume_action": [record.ticker for record in sorted(selected, key=lambda row: score_rank_key(row.technical_volume_score, row.ticker))[:5]],
         "additions": turnover.get("additions", []),
         "removals": turnover.get("removals", []),
         "review_for_removal": turnover.get("review_for_removal", []),
@@ -232,7 +235,7 @@ def _assign_sector_ranks(records: list[CoreWatchlistRecord]) -> None:
     sectors = sorted({record.sector for record in records})
     for sector in sectors:
         sector_rows = [record for record in records if record.sector == sector]
-        for rank, record in enumerate(sorted(sector_rows, key=lambda row: row.core_watchlist_score, reverse=True), start=1):
+        for rank, record in enumerate(sorted(sector_rows, key=lambda row: score_rank_key(row.core_watchlist_score, row.ticker)), start=1):
             record.sector_rank = rank
 
 

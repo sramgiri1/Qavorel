@@ -69,6 +69,7 @@ def merge_broad_universe(core_rows_in: list[dict[str, Any]], config: dict[str, A
     existing = {normalize_ticker(row.get("ticker")): dict(row) for row in core_rows_in if normalize_ticker(row.get("ticker"))}
     seed_rows = _load_seed_rows(inputs, config)
     cache_dir = resolve_path(inputs.get("provider_cache_dir") or config.get("provider_cache_dir") or "projects/alphahunter/output/nightly/provider_cache")
+    sp500_tickers = _sp500_ticker_set(config)
     added = 0
     excluded: list[dict[str, Any]] = []
     for seed in seed_rows:
@@ -98,7 +99,7 @@ def merge_broad_universe(core_rows_in: list[dict[str, Any]], config: dict[str, A
             "company_name": provider_data.get("company_name") or seed.get("company_name") or ticker,
             "sector": provider_data.get("sector") or seed.get("sector") or "Unknown",
             "industry": provider_data.get("industry") or "",
-            "sp500_member": False,
+            "sp500_member": ticker in sp500_tickers,
             "latest_price": latest_price,
             "market_cap": market_cap,
             "core_watchlist_score": _emerging_rank_score(latest_price, history, dollar_volume, market_cap),
@@ -119,6 +120,16 @@ def merge_broad_universe(core_rows_in: list[dict[str, Any]], config: dict[str, A
         "broad_universe_added": added,
         "broad_universe_excluded": excluded,
     }
+
+
+def _sp500_ticker_set(config: dict[str, Any]) -> set[str]:
+    try:
+        from ..core_watchlist.sp500_constituents import load_sp500_constituents
+
+        constituents, _meta = load_sp500_constituents(config)
+        return {normalize_ticker(item.ticker) for item in constituents if normalize_ticker(item.ticker)}
+    except Exception:
+        return set()
 
 
 def _load_seed_rows(inputs: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]:
@@ -161,7 +172,12 @@ def _emerging_rank_score(latest_price: float | None, history: list[dict[str, Any
             score += max(-15.0, min(25.0, ret))
         score += min(15.0, len(history) / 50.0)
     if market_cap:
-        score += min(10.0, float(market_cap) / 5_000_000_000.0)
+        # Emerging rank should not prefer the largest remaining companies.
+        cap = float(market_cap)
+        if 500_000_000 <= cap <= 20_000_000_000:
+            score += 6.0
+        elif cap <= 50_000_000_000:
+            score += 2.0
     return round(max(0.0, min(100.0, score)), 2)
 
 

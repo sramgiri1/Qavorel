@@ -28,8 +28,8 @@
   },
   "universe": {
     "primary": "market",
-    "include_sp500": true,
-    "include_core50": true,
+    "include_sp500": false,
+    "include_core50": false,
     "include_existing_broad_universe": true,
     "minimum_price": 3,
     "minimum_market_cap": 500000000,

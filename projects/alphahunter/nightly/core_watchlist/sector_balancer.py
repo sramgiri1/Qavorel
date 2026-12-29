@@ -13,7 +13,9 @@ def balance_sectors(records: list[CoreWatchlistRecord], config: dict[str, Any]) 
     target = int(config.get("target_count", 50))
     max_per_sector = int(settings.get("max_per_sector", 8))
     min_per_sector = int(settings.get("min_per_sector", 2))
-    sorted_records = sorted(records, key=lambda row: row.core_watchlist_score, reverse=True)
+    from projects.alphahunter.nightly.ranking import score_rank_key
+
+    sorted_records = sorted(records, key=lambda row: score_rank_key(row.core_watchlist_score, row.ticker))
     selected: list[CoreWatchlistRecord] = []
     rejected: list[str] = []
     counts: Counter[str] = Counter()

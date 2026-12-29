@@ -167,6 +167,8 @@ def build_sandbox_paper_ticket(
     config: dict[str, Any] | None = None,
     daily_notional_used: float = 0.0,
     new_positions_today: int = 0,
+    max_order_notional: float | None = None,
+    remaining_batch_slots: int | None = None,
 ) -> SandboxPaperTradeTicket:
     """Return a sandbox paper LIMIT BUY ticket or raise with a safe blocker."""
 
@@ -182,7 +184,7 @@ def build_sandbox_paper_ticket(
     if not ticker or current is None or entry_low is None or entry_high is None or target_1 is None or target_2 is None or invalidation is None:
         raise BrokerOrderError("Missing required plan levels for sandbox paper ticket.")
     from projects.alphahunter.trading.risk_position_sizing import sizing_from_config
-    from projects.alphahunter.trading.sandbox_batch_risk import batch_limit_blockers, load_sandbox_risk_config
+    from projects.alphahunter.trading.sandbox_batch_risk import batch_limit_blockers, load_sandbox_risk_config, spread_order_notional_cap
     from projects.alphahunter.trading.trade_config import DEFAULT_TRADE_CONFIG
 
     risk_config = config or load_sandbox_risk_config() or DEFAULT_TRADE_CONFIG
@@ -193,12 +195,21 @@ def build_sandbox_paper_ticket(
     if max_new not in {None, ""} and int(new_positions_today) >= int(max_new):
         raise BrokerOrderError("max_new_positions_per_day")
     limit_preview = current if "breakout" in _status(candidate).lower() else min(current, entry_high)
+    spread_cap = max_order_notional
+    if spread_cap in {None, ""} and remaining_batch_slots not in {None, ""}:
+        spread_cap = spread_order_notional_cap(
+            daily_notional_used=daily_notional_used,
+            remaining_slots=int(remaining_batch_slots),
+            config=risk_config,
+        )
     sizing = sizing_from_config(
         {**candidate, "limit_price": limit_preview, "current_price": current, "invalidation": invalidation},
         risk_config,
         account_equity=account_equity or candidate.get("account_equity"),
         daily_notional_used=daily_notional_used,
         quantity_override=quantity,
+        max_order_notional=spread_cap,
+        allow_one_share_within_hard_caps=spread_cap not in {None, ""},
     )
     quantity = int(sizing["quantity"])
     if quantity <= 0:

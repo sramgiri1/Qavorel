@@ -24,6 +24,9 @@ def size_position(
     max_single_order_notional: float | None = None,
     buying_power: float | None = None,
     quantity_override: int | None = None,
+    max_order_notional: float | None = None,
+    allow_one_share_within_hard_caps: bool = False,
+    hard_max_single_order_notional: float | None = None,
 ) -> dict[str, Any]:
     if entry_price is None or float(entry_price) <= 0:
         raise BrokerOrderError("Risk-based sizing requires a positive entry price.")
@@ -41,9 +44,15 @@ def size_position(
     if quantity <= 0:
         raise BrokerOrderError("Risk-based sizing produced a non-positive quantity.")
 
+    effective_single = max_single_order_notional
+    if max_order_notional not in {None, ""}:
+        if effective_single in {None, ""}:
+            effective_single = float(max_order_notional)
+        else:
+            effective_single = min(float(effective_single), float(max_order_notional))
     caps: list[tuple[str, float | None]] = [
         ("max_symbol_position_notional", max_symbol_notional),
-        ("max_single_order_notional", max_single_order_notional),
+        ("max_single_order_notional", effective_single),
         ("buying_power", buying_power),
     ]
     remaining_daily = None
@@ -59,6 +68,20 @@ def size_position(
         if max_qty < quantity:
             quantity = max(0, int(max_qty))
             clipped_by.append(name)
+    if quantity <= 0 and allow_one_share_within_hard_caps and quantity_override in {None, ""}:
+        hard_single = hard_max_single_order_notional if hard_max_single_order_notional not in {None, ""} else max_single_order_notional
+        one_share_ok = True
+        if hard_single not in {None, ""} and float(entry_price) > float(hard_single) + 0.001:
+            one_share_ok = False
+        if remaining_daily is not None and float(entry_price) > float(remaining_daily) + 0.001:
+            one_share_ok = False
+        if buying_power not in {None, ""} and float(entry_price) > float(buying_power) + 0.001:
+            one_share_ok = False
+        if max_symbol_notional not in {None, ""} and float(entry_price) > float(max_symbol_notional) + 0.001:
+            one_share_ok = False
+        if one_share_ok:
+            quantity = 1
+            clipped_by.append("one_share_whole_share_rounding")
     if quantity <= 0:
         raise BrokerOrderError("Risk-based sizing was clipped to zero by notional or buying-power caps.")
 
@@ -87,6 +110,8 @@ def sizing_from_config(
     daily_notional_used: float = 0.0,
     buying_power: float | None = None,
     quantity_override: int | None = None,
+    max_order_notional: float | None = None,
+    allow_one_share_within_hard_caps: bool = False,
 ) -> dict[str, Any]:
     cfg = config or {}
     limits = cfg.get("limits", cfg)
@@ -95,6 +120,10 @@ def sizing_from_config(
     equity = account_equity
     if equity in {None, ""}:
         equity = _number(candidate.get("account_equity") or cfg.get("account_equity") or limits.get("account_equity"))
+    hard_single = _number(limits.get("max_single_order_notional"))
+    spread_cap = max_order_notional
+    if spread_cap in {None, ""}:
+        spread_cap = _number(limits.get("sandbox_spread_order_notional") or candidate.get("sandbox_spread_order_notional"))
     return size_position(
         entry_price=float(entry or 0),
         invalidation=float(invalidation or 0),
@@ -103,9 +132,12 @@ def sizing_from_config(
         max_symbol_notional=_number(limits.get("max_symbol_position_notional")),
         max_daily_notional=_number(limits.get("max_daily_order_notional")),
         daily_notional_used=daily_notional_used,
-        max_single_order_notional=_number(limits.get("max_single_order_notional")),
+        max_single_order_notional=hard_single,
         buying_power=buying_power,
         quantity_override=quantity_override,
+        max_order_notional=spread_cap,
+        allow_one_share_within_hard_caps=allow_one_share_within_hard_caps or bool(spread_cap not in {None, ""}),
+        hard_max_single_order_notional=hard_single,
     )
 
 

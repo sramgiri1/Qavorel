@@ -44,7 +44,9 @@ class NightlyBootstrapError(RuntimeError):
 
 def trading_session_date() -> str:
     try:
-        return datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+        from ..replay_clock import utc_now
+
+        return utc_now().astimezone(ZoneInfo("America/New_York")).date().isoformat()
     except Exception:
         return datetime.now(timezone.utc).date().isoformat()
 
