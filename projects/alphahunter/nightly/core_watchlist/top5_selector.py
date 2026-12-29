@@ -72,7 +72,9 @@ def select_sp500_top5(
     freshness_payload = _load_json(paths["freshness_json"], warnings, errors)
 
     core_rows = _core_rows(core_payload)
-    core_rows.sort(key=lambda row: _number(row.get("core_watchlist_score")) or 0, reverse=True)
+    from projects.alphahunter.nightly.ranking import score_rank_key
+
+    core_rows.sort(key=lambda row: score_rank_key(row.get("core_watchlist_score"), row.get("ticker")))
     core_rows = core_rows[: max(top_n, int(preselect_pool_size or 25))]
     if not core_rows:
         errors.append("S&P 500/Core Watchlist cache missing or empty. Run --refresh-sp500-constituents --max-fmp-calls 1 if the cache is missing, then --core-watchlist-only.")
@@ -129,8 +131,10 @@ def select_sp500_top5(
             warnings.append(f"{ticker}: excluded from Top 5 - {candidate['exclusion_reason']}")
             gate_diagnostics.append(_gate_diagnostic(candidate, core, signal, plan, freshness))
 
-    candidates.sort(key=lambda item: item.get("top5_score") or 0, reverse=True)
-    pending_candidates.sort(key=lambda item: item.get("top5_score") or 0, reverse=True)
+    from projects.alphahunter.nightly.ranking import score_rank_key
+
+    candidates.sort(key=lambda item: score_rank_key(item.get("top5_score"), item.get("ticker")))
+    pending_candidates.sort(key=lambda item: score_rank_key(item.get("top5_score"), item.get("ticker")))
     ranked_candidates = []
     for index, item in enumerate(candidates, start=1):
         ranked = dict(item)

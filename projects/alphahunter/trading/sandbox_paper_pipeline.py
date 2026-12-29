@@ -189,11 +189,20 @@ def run_sandbox_paper_pipeline(
                 candidate["row"]["quantity_source"] = "user_cli_flag"
     risk_config = load_sandbox_risk_config()
     usage = daily_sandbox_usage(fail_closed=bool(confirm_place and not preview_only))
+    from projects.alphahunter.trading.sandbox_batch_risk import remaining_batch_slots
+
     batch_state = {
         "daily_notional_used": float(usage.get("daily_notional_used") or 0.0),
         "new_positions_today": int(usage.get("new_positions_today") or 0),
         "risk_config": risk_config,
+        "remaining_candidates": len(candidates),
+        "max_orders": int(max_orders) if max_orders is not None else None,
     }
+    batch_state["remaining_slots"] = remaining_batch_slots(
+        new_positions_today=batch_state["new_positions_today"],
+        remaining_candidates=batch_state["remaining_candidates"] if batch_state["max_orders"] is None else min(batch_state["remaining_candidates"], max(0, batch_state["max_orders"])),
+        config=risk_config,
+    )
     allow_partial = bool(allow_partial_execution_batch) and not bool(require_full_execution_batch)
     automation_config = {
         **automation_config,
@@ -565,8 +574,12 @@ def _summary_payload(
     daily_cap = _number_or_none(limits.get("max_daily_order_notional"))
     single_cap = _number_or_none(limits.get("max_single_order_notional"))
     effective_orders = None
+    max_new = limits.get("sandbox_max_new_positions_per_day")
+    if max_new in {None, ""}:
+        max_new = 5
     if daily_cap and single_cap and single_cap > 0:
-        effective_orders = int(daily_cap // single_cap)
+        spread_cap = min(float(single_cap), float(daily_cap) / max(1, int(max_new)))
+        effective_orders = int(max_new) if spread_cap > 0 else int(daily_cap // single_cap)
     return {
         **brand_metadata(),
         "run_id": run_id,
@@ -610,7 +623,7 @@ def _summary_payload(
         "effective_max_orders_from_daily_notional": effective_orders,
         "daily_notional_limit_note": (
             f"max_single_order_notional is ${single_cap:g} and max_daily_order_notional is ${daily_cap:g}, "
-            f"so a full-size sandbox batch can place at most {effective_orders} orders per America/New_York trading day unless tickets are sized below the single-order cap."
+            f"so a sandbox batch spreads the remaining daily budget across up to {effective_orders} new positions without raising those caps."
             if daily_cap is not None and single_cap is not None and effective_orders is not None
             else "Daily and single-order notional caps are taken from the loaded sandbox risk config."
         ),
@@ -755,10 +768,22 @@ def _sandbox_execution_ticket_builder(
         config=state.get("risk_config"),
         daily_notional_used=float(state.get("daily_notional_used") or 0.0),
         new_positions_today=int(state.get("new_positions_today") or 0),
+        remaining_batch_slots=int(state.get("remaining_slots") or 0) or None,
     )
     if batch_state is not None:
         batch_state["daily_notional_used"] = float(batch_state.get("daily_notional_used") or 0.0) + float(ticket.position_notional or 0.0)
         batch_state["new_positions_today"] = int(batch_state.get("new_positions_today") or 0) + 1
+        remaining_candidates = max(0, int(batch_state.get("remaining_candidates") or 1) - 1)
+        batch_state["remaining_candidates"] = remaining_candidates
+        max_orders = batch_state.get("max_orders")
+        remaining_order_budget = remaining_candidates if max_orders is None else max(0, int(max_orders) - int(batch_state["new_positions_today"]))
+        from projects.alphahunter.trading.sandbox_batch_risk import remaining_batch_slots
+
+        batch_state["remaining_slots"] = remaining_batch_slots(
+            new_positions_today=int(batch_state["new_positions_today"]),
+            remaining_candidates=remaining_order_budget if max_orders is not None else remaining_candidates,
+            config=batch_state.get("risk_config"),
+        )
     return ticket
 
 

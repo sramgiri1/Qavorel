@@ -90,6 +90,59 @@ def daily_sandbox_usage(*, today: str | None = None, fail_closed: bool = False) 
     return {"date": day, "daily_notional_used": round(notional, 2), "new_positions_today": new_positions, "tickers": sorted(tickers)}
 
 
+def remaining_batch_slots(
+    *,
+    new_positions_today: int,
+    remaining_candidates: int,
+    config: dict[str, Any] | None = None,
+) -> int:
+    limits = (config or {}).get("limits", config or {})
+    max_new = limits.get("sandbox_max_new_positions_per_day")
+    if max_new in {None, ""}:
+        max_new = 5
+    unused_slots = max(0, int(max_new) - int(new_positions_today or 0))
+    return max(0, min(unused_slots, max(0, int(remaining_candidates or 0))))
+
+
+def spread_order_notional_cap(
+    *,
+    daily_notional_used: float,
+    remaining_slots: int,
+    config: dict[str, Any] | None = None,
+) -> float | None:
+    """Split remaining daily budget across remaining batch slots without raising caps."""
+    limits = (config or {}).get("limits", config or {})
+    max_single = _number(limits.get("max_single_order_notional"))
+    max_daily = _number(limits.get("max_daily_order_notional"))
+    remaining_daily = None
+    if max_daily is not None:
+        remaining_daily = max(0.0, float(max_daily) - float(daily_notional_used or 0.0))
+    slots = max(1, int(remaining_slots or 1))
+    spread = None if remaining_daily is None else remaining_daily / slots
+    caps = [value for value in (max_single, spread) if value is not None]
+    if not caps:
+        return None
+    return round(min(caps), 2)
+
+
+def one_share_fits_hard_caps(
+    *,
+    price: float,
+    daily_notional_used: float,
+    config: dict[str, Any] | None = None,
+) -> bool:
+    limits = (config or {}).get("limits", config or {})
+    max_single = _number(limits.get("max_single_order_notional"))
+    max_daily = _number(limits.get("max_daily_order_notional"))
+    if price <= 0:
+        return False
+    if max_single is not None and price > float(max_single) + 0.001:
+        return False
+    if max_daily is not None and float(daily_notional_used or 0.0) + price > float(max_daily) + 0.001:
+        return False
+    return True
+
+
 def batch_limit_blockers(
     *,
     notional: float,

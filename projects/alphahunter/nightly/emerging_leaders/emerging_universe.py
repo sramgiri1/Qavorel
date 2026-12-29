@@ -161,7 +161,12 @@ def _emerging_rank_score(latest_price: float | None, history: list[dict[str, Any
             score += max(-15.0, min(25.0, ret))
         score += min(15.0, len(history) / 50.0)
     if market_cap:
-        score += min(10.0, float(market_cap) / 5_000_000_000.0)
+        # Emerging rank should not prefer the largest remaining companies.
+        cap = float(market_cap)
+        if 500_000_000 <= cap <= 20_000_000_000:
+            score += 6.0
+        elif cap <= 50_000_000_000:
+            score += 2.0
     return round(max(0.0, min(100.0, score)), 2)
 
 

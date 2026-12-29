@@ -47,6 +47,19 @@ def _observed(day: date) -> date:
     return day
 
 
+def _observed_new_year(day: date) -> date | None:
+    """NYSE New Year's Day observance.
+
+    If January 1 falls on Saturday, NYSE does not close the preceding Friday.
+    If it falls on Sunday, the holiday is observed on Monday.
+    """
+    if day.weekday() == 5:
+        return None
+    if day.weekday() == 6:
+        return day + timedelta(days=1)
+    return day
+
+
 def _easter(year: int) -> date:
     a = year % 19
     b = year // 100
@@ -66,8 +79,7 @@ def _easter(year: int) -> date:
 
 
 def computed_nyse_holidays(year: int) -> set[str]:
-    holidays = {
-        _observed(date(year, 1, 1)),
+    holidays: set[date] = {
         _nth_weekday(year, 1, 0, 3),
         _nth_weekday(year, 2, 0, 3),
         _easter(year) - timedelta(days=2),
@@ -78,10 +90,28 @@ def computed_nyse_holidays(year: int) -> set[str]:
         _nth_weekday(year, 11, 3, 4),
         _observed(date(year, 12, 25)),
     }
-    next_new_year = _observed(date(year + 1, 1, 1))
-    if next_new_year.year == year:
+    new_year = _observed_new_year(date(year, 1, 1))
+    if new_year is not None:
+        holidays.add(new_year)
+    next_new_year = _observed_new_year(date(year + 1, 1, 1))
+    if next_new_year is not None and next_new_year.year == year:
         holidays.add(next_new_year)
     return {day.isoformat() for day in holidays}
+
+
+def computed_nyse_early_closes(year: int) -> set[str]:
+    """Official NYSE 1:00 p.m. ET early closes. Full holidays are excluded."""
+    holidays = computed_nyse_holidays(year)
+    closes: set[date] = set()
+    thanksgiving = _nth_weekday(year, 11, 3, 4)
+    closes.add(thanksgiving + timedelta(days=1))
+    christmas_eve = date(year, 12, 24)
+    if christmas_eve.weekday() < 5 and christmas_eve.isoformat() not in holidays:
+        closes.add(christmas_eve)
+    july3 = date(year, 7, 3)
+    if date(year, 7, 4).weekday() < 5 and july3.weekday() < 5 and july3.isoformat() not in holidays:
+        closes.add(july3)
+    return {day.isoformat() for day in closes if day.isoformat() not in holidays}
 
 
 def load_market_holidays(years: list[int] | None = None) -> set[str]:

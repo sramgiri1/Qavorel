@@ -27,7 +27,9 @@ def select_emerging_leaders(config: dict[str, Any] | None = None, *, top_n: int 
     analysis_tickers = _analysis_universe_tickers(config)
     if analysis_tickers:
         rows = [row for row in rows if str(row.get("ticker") or "").upper() in analysis_tickers]
-    rows.sort(key=lambda row: float(row.get("emerging_rank_score") or row.get("core_watchlist_score") or 0), reverse=True)
+    from projects.alphahunter.nightly.ranking import score_rank_key
+
+    rows.sort(key=lambda row: score_rank_key(row.get("emerging_rank_score") or row.get("core_watchlist_score"), row.get("ticker")))
     pool_size = min(max(pool_size, top_n), max_pool)
     reserved_non_sp500 = min(len([row for row in rows if not row.get("sp500_member", True)]), max(10, pool_size // 3))
     candidates = []
@@ -58,17 +60,22 @@ def select_emerging_leaders(config: dict[str, Any] | None = None, *, top_n: int 
             diagnostics.append(_diagnostic(candidate, row))
         if complete_count >= top_n and considered >= pool_size:
             break
-    candidates.sort(key=lambda item: item.get("emerging_score") or 0, reverse=True)
+    from projects.alphahunter.nightly.ranking import score_rank_key
+
+    candidates.sort(key=lambda item: score_rank_key(item.get("emerging_score"), item.get("ticker")))
     ranked_candidates = []
     for index, item in enumerate(candidates, start=1):
         ranked = dict(item)
         ranked["rank"] = index
         ranked["rank_before_sector_balance"] = index
         ranked_candidates.append(ranked)
-    selected, sector_notes = _sector_balanced(candidates, top_n)
+    selected, sector_notes = _select_emerging_final(candidates, top_n, universe=universe, config=config)
     for index, item in enumerate(selected, start=1):
         item["rank"] = index
-    pending = sorted((item for item in diagnostics if item.get("candidate")), key=lambda item: item.get("candidate", {}).get("emerging_score") or 0, reverse=True)[:10]
+    pending = sorted(
+        (item for item in diagnostics if item.get("candidate")),
+        key=lambda item: score_rank_key(item.get("candidate", {}).get("emerging_score"), item.get("ticker")),
+    )[:10]
     warnings = list(context.get("warnings", [])) + sector_notes
     errors = list(context.get("errors", []))
     if len(selected) < top_n:
@@ -153,7 +160,9 @@ def _bounded_pool(rows: list[dict[str, Any]], limit: int, reserved_non_sp500: in
             seen.add(ticker)
             if len(selected) >= limit:
                 break
-    selected.sort(key=lambda row: float(row.get("emerging_rank_score") or row.get("core_watchlist_score") or 0), reverse=True)
+    from projects.alphahunter.nightly.ranking import score_rank_key
+
+    selected.sort(key=lambda row: score_rank_key(row.get("emerging_rank_score") or row.get("core_watchlist_score"), row.get("ticker")))
     return selected[:limit]
 
 
@@ -161,6 +170,11 @@ def _eligible_rows(rows: list[dict[str, Any]], config: dict[str, Any], *, univer
     universe_config = config.get("universe", {}) if isinstance(config.get("universe"), dict) else {}
     min_price = float(universe_config.get("minimum_price", 3) or 3)
     min_market_cap = float(universe_config.get("minimum_market_cap", 500_000_000) or 500_000_000)
+    max_market_cap = _num(universe_config.get("maximum_market_cap"))
+    mode = str(universe or universe_config.get("primary") or "market").lower()
+    include_sp500 = bool(universe_config.get("include_sp500", False))
+    if mode in {"sp500", "core50"}:
+        include_sp500 = True
     result = []
     for row in rows:
         price = _num(row.get("latest_price"))
@@ -169,12 +183,39 @@ def _eligible_rows(rows: list[dict[str, Any]], config: dict[str, Any], *, univer
             continue
         if market_cap is not None and market_cap < min_market_cap:
             continue
+        if max_market_cap is not None and market_cap is not None and market_cap > max_market_cap:
+            continue
         if universe == "sp500" and not row.get("sp500_member", True):
             continue
         if universe == "core50" and not row.get("core_watchlist_score"):
             continue
+        if not include_sp500 and row.get("sp500_member", True) and mode not in {"sp500", "core50"}:
+            continue
         result.append(row)
     return result
+
+
+def _select_emerging_final(
+    candidates: list[dict[str, Any]],
+    top_n: int,
+    *,
+    universe: str | None,
+    config: dict[str, Any],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    universe_config = config.get("universe", {}) if isinstance(config.get("universe"), dict) else {}
+    mode = str(universe or universe_config.get("primary") or "market").lower()
+    prefer_non_sp500 = mode not in {"sp500", "core50"} and not bool(universe_config.get("include_sp500", False))
+    notes: list[str] = []
+    pool = candidates
+    if prefer_non_sp500:
+        non_sp500 = [item for item in candidates if not item.get("sp500_member", True)]
+        if len(non_sp500) >= top_n:
+            pool = non_sp500
+        elif non_sp500:
+            pool = non_sp500 + [item for item in candidates if item.get("sp500_member", True)]
+            notes.append("Emerging Leaders filled remaining slots with S&P 500 names because fewer than requested non-S&P complete candidates were available.")
+    selected, sector_notes = _sector_balanced(pool, top_n)
+    return selected, notes + sector_notes
 
 
 def _sector_balanced(candidates: list[dict[str, Any]], top_n: int) -> tuple[list[dict[str, Any]], list[str]]:

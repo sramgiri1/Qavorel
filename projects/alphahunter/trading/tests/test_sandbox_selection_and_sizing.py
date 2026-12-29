@@ -187,6 +187,83 @@ def test_sandbox_pipeline_accepts_watchlist_file(tmp_path):
     assert controls["watchlist_restricted"] is True
 
 
+def test_sandbox_batch_spreads_daily_budget_across_five_orders():
+    config = {
+        "limits": {
+            "max_single_order_notional": 500,
+            "max_daily_order_notional": 1000,
+            "sandbox_max_new_positions_per_day": 5,
+            "max_symbol_position_notional": 1000,
+            "risk_per_trade_pct": 0.01,
+            "account_equity_fallback": 50000,
+        }
+    }
+    tickets = []
+    used = 0.0
+    for index, ticker in enumerate(["AAA", "BBB", "CCC", "DDD", "EEE"]):
+        ticket = build_sandbox_paper_ticket(
+            _ready(ticker),
+            run_id="RUN",
+            source_section="S&P 500 Ready Setup",
+            config=config,
+            daily_notional_used=used,
+            new_positions_today=index,
+            remaining_batch_slots=5 - index,
+        )
+        tickets.append(ticket)
+        used += float(ticket.position_notional or 0.0)
+        assert ticket.position_notional <= 500
+    assert len(tickets) == 5
+    assert used <= 1000.01
+    assert all(ticket.quantity >= 1 for ticket in tickets)
+
+
+def test_expensive_stock_can_take_one_share_within_hard_caps():
+    expensive = _ready("EXP")
+    expensive["current_price"] = 250.0
+    expensive["ideal_entry_low"] = 245.0
+    expensive["ideal_entry_high"] = 252.0
+    expensive["target_1"] = 270.0
+    expensive["target_2"] = 290.0
+    expensive["invalidation"] = 230.0
+    ticket = build_sandbox_paper_ticket(
+        expensive,
+        run_id="RUN",
+        source_section="S&P 500 Ready Setup",
+        config={
+            "limits": {
+                "max_single_order_notional": 500,
+                "max_daily_order_notional": 1000,
+                "sandbox_max_new_positions_per_day": 5,
+                "max_symbol_position_notional": 1000,
+                "risk_per_trade_pct": 0.01,
+            }
+        },
+        remaining_batch_slots=5,
+    )
+    assert ticket.quantity == 1
+    assert ticket.position_notional == 250.0
+    too_expensive = dict(expensive)
+    too_expensive["ticker"] = "MEGA"
+    too_expensive["current_price"] = 620.0
+    too_expensive["ideal_entry_low"] = 610.0
+    too_expensive["ideal_entry_high"] = 625.0
+    too_expensive["target_1"] = 680.0
+    too_expensive["target_2"] = 720.0
+    too_expensive["invalidation"] = 580.0
+    try:
+        build_sandbox_paper_ticket(
+            too_expensive,
+            run_id="RUN",
+            source_section="S&P 500 Ready Setup",
+            config={"limits": {"max_single_order_notional": 500, "max_daily_order_notional": 1000, "sandbox_max_new_positions_per_day": 5}},
+            remaining_batch_slots=5,
+        )
+        raise AssertionError("expected hard single-order cap to block a $620 share")
+    except BrokerOrderError:
+        pass
+
+
 def test_summary_caps_come_from_risk_config():
     from projects.alphahunter.trading.sandbox_paper_pipeline import _summary_payload
 
@@ -207,4 +284,4 @@ def test_summary_caps_come_from_risk_config():
     )
     assert payload["daily_notional_cap"] == 1500
     assert payload["max_single_order_notional"] == 500
-    assert payload["effective_max_orders_from_daily_notional"] == 3
+    assert payload["effective_max_orders_from_daily_notional"] == 5

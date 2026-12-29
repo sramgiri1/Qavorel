@@ -99,10 +99,11 @@ def _same_session_quote(yf_ticker: Any, history: list[dict[str, Any]]) -> tuple[
     try:
         fast = getattr(yf_ticker, "fast_info", None)
         quote = _number(getattr(fast, "last_price", None) if fast is not None else None)
-        quote_date = bar_date if quote is not None else None
+        quote_date = _quote_session_date(fast) if quote is not None else None
     except Exception:
         quote = None
-    if quote is None:
+        quote_date = None
+    if quote is None or quote_date != bar_date:
         try:
             intraday = yf_ticker.history(period="1d", interval="1m", auto_adjust=False)
             if intraday is not None and not intraday.empty:
@@ -111,6 +112,7 @@ def _same_session_quote(yf_ticker: Any, history: list[dict[str, Any]]) -> tuple[
                 quote_date = str(getattr(last_index, "date", lambda: last_index)())[:10]
         except Exception:
             quote = None
+            quote_date = None
     if quote is None or quote_date != bar_date:
         return None, None, None
     adjusted = quote
@@ -118,6 +120,60 @@ def _same_session_quote(yf_ticker: Any, history: list[dict[str, Any]]) -> tuple[
     if last_complete and last_complete.get("close"):
         adjusted = quote * (float(last_complete["adjusted_close"]) / float(last_complete["close"]))
     return quote, quote_date, adjusted
+
+
+def _quote_session_date(source: Any) -> str | None:
+    if source is None:
+        return None
+    for attr in ("last_trade_time", "regular_market_time", "regularMarketTime", "lastTradeTime"):
+        raw = getattr(source, attr, None)
+        if raw in {None, ""} and isinstance(source, dict):
+            raw = source.get(attr)
+        parsed = _coerce_session_date(raw)
+        if parsed:
+            return parsed
+    getter = getattr(source, "get", None)
+    if callable(getter):
+        for key in ("last_trade_time", "regular_market_time", "regularMarketTime", "lastTradeTime"):
+            parsed = _coerce_session_date(getter(key))
+            if parsed:
+                return parsed
+    return None
+
+
+def _coerce_session_date(value: Any) -> str | None:
+    if value in {None, ""}:
+        return None
+    if hasattr(value, "astimezone"):
+        try:
+            from zoneinfo import ZoneInfo
+
+            stamp = value
+            if getattr(stamp, "tzinfo", None) is None:
+                stamp = stamp.replace(tzinfo=ZoneInfo("America/New_York"))
+            return stamp.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        except Exception:
+            pass
+    if hasattr(value, "date") and callable(value.date):
+        try:
+            return str(value.date())[:10]
+        except Exception:
+            pass
+    try:
+        number = float(value)
+        if number > 10_000_000_000:
+            number = number / 1000.0
+        if number > 1_000_000_000:
+            from datetime import datetime, timezone
+            from zoneinfo import ZoneInfo
+
+            return datetime.fromtimestamp(number, tz=timezone.utc).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    except (TypeError, ValueError, OSError, OverflowError):
+        pass
+    text = str(value)
+    if len(text) >= 10 and text[4] == "-" and text[7] == "-":
+        return text[:10]
+    return None
 
 
 def _history_row(index: Any, row: Any) -> dict[str, Any]:
