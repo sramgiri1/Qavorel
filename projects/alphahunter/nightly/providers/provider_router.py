@@ -116,7 +116,13 @@ class ProviderRouter:
                 provider_failures.append(provider_name)
                 break
             provider = self.registry.get_provider(provider_name)
-            if not provider.is_available:
+            try:
+                available = bool(provider.is_available)
+            except Exception as exc:
+                self._record_failure(ticker, provider_name, "availability", type(exc).__name__, str(exc))
+                provider_failures.append(provider_name)
+                continue
+            if not available:
                 self._record_failure(ticker, provider_name, "availability", "ProviderUnavailable", "missing API key or disabled")
                 provider_failures.append(provider_name)
                 continue

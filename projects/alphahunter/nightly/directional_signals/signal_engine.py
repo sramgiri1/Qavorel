@@ -169,8 +169,10 @@ class DirectionalSignalEngine:
         core_rows = []
         if isinstance(core_watchlist, dict):
             core_rows = core_watchlist.get("selected") or core_watchlist.get("records") or []
-        if not top25_candidates:
-            top25_candidates = analysis_rows or core_rows
+        if analysis_rows:
+            top25_candidates = list(analysis_rows) + [row for row in (top25_candidates or []) if isinstance(row, dict)]
+        elif not top25_candidates:
+            top25_candidates = core_rows
         if not brain_candidates:
             brain_candidates = latest_report.get("top_25", []) if isinstance(latest_report, dict) else []
         if not top25_candidates:

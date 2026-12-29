@@ -10,18 +10,41 @@ from typing import Any
 from ..config import resolve_path
 
 ANALYSIS_UNIVERSE_JSON = "projects/alphahunter/output/nightly/core_watchlist/latest_analysis_universe.json"
-TOP_25_JSON = "projects/alphahunter/output/nightly/top_25.json"
-LATEST_REPORT_JSON = "projects/alphahunter/output/nightly/latest_report.json"
+CORE_WATCHLIST_JSON = "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist.json"
+DEFAULT_ANALYSIS_CAP = 150
 
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def write_analysis_universe(rows: list[dict[str, Any]], *, path: str | Path | None = None) -> dict[str, Any]:
+def ensure_analysis_inputs(config: dict[str, Any]) -> dict[str, Any]:
+    inputs = config.setdefault("input_files", {})
+    production_like = any("projects/alphahunter/output/nightly" in str(value) for value in inputs.values())
+    if production_like or not inputs:
+        inputs.setdefault("analysis_universe_json", ANALYSIS_UNIVERSE_JSON)
+        inputs.setdefault("core_watchlist_json", CORE_WATCHLIST_JSON)
+    return config
+
+
+def write_analysis_universe(
+    rows: list[dict[str, Any]],
+    *,
+    path: str | Path | None = None,
+    cap: int = DEFAULT_ANALYSIS_CAP,
+    watchlist_controls: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     cleaned: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for row in rows:
+    ranked = sorted(
+        rows,
+        key=lambda row: float(row.get("emerging_rank_score") or row.get("core_watchlist_score") or row.get("score") or 0),
+        reverse=True,
+    )
+    core_first = [row for row in ranked if row.get("sp500_member", True) and row.get("selected", True)]
+    remainder = [row for row in ranked if row not in core_first]
+    ordered = core_first + remainder
+    for row in ordered:
         ticker = str(row.get("ticker") or "").upper()
         if not ticker or ticker in seen:
             continue
@@ -40,24 +63,16 @@ def write_analysis_universe(rows: list[dict[str, Any]], *, path: str | Path | No
                 "source_paths": row.get("source_paths") or {},
             }
         )
-    payload = {"generated_at": utc_now(), "candidates": cleaned, "top_25": cleaned, "count": len(cleaned)}
+        if len(cleaned) >= max(1, int(cap)):
+            break
+    payload = {
+        "generated_at": utc_now(),
+        "candidates": cleaned,
+        "count": len(cleaned),
+        "cap": int(cap),
+        "watchlist_controls": watchlist_controls or {},
+    }
     target = resolve_path(path or ANALYSIS_UNIVERSE_JSON)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    top25 = resolve_path(TOP_25_JSON)
-    top25.parent.mkdir(parents=True, exist_ok=True)
-    top25.write_text(json.dumps(cleaned, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    report_path = resolve_path(LATEST_REPORT_JSON)
-    report: dict[str, Any] = {}
-    if report_path.exists():
-        try:
-            loaded = json.loads(report_path.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                report = loaded
-        except json.JSONDecodeError:
-            report = {}
-    report["generated_at"] = payload["generated_at"]
-    report["top_25"] = cleaned
-    report["analysis_universe_count"] = len(cleaned)
-    report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return payload

@@ -13,10 +13,11 @@ from ..directional_signals.signal_integration import run_directional_signals
 from ..emerging_leaders.emerging_universe import load_emerging_context
 from ..research_plans.research_plan_integration import run_research_plans
 from ..technical_indicators.technical_integration import run_technical_indicators
-from .analysis_universe import write_analysis_universe
+from .analysis_universe import DEFAULT_ANALYSIS_CAP, write_analysis_universe
 from .core_watchlist_config import load_core_watchlist_config
 from .core_watchlist_integration import run_core_watchlist
 from .provider_refresh import refresh_universe_provider_data
+from .watchlist_controls import load_watchlist_controls
 
 REQUIRED_INPUTS = {
     "core_watchlist": "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist.json",
@@ -79,14 +80,23 @@ def _generated_session_date(payload: dict[str, Any]) -> str | None:
         return stamp[:10] if len(stamp) >= 10 else None
 
 
+def watchlist_fingerprint(controls: dict[str, Any] | None) -> str:
+    controls = controls or {}
+    tickers = ",".join(sorted(str(item).upper() for item in (controls.get("watchlist") or [])))
+    restricted = "1" if controls.get("watchlist_restricted") else "0"
+    return f"{restricted}:{tickers}"
+
+
 def stale_nightly_inputs(
     paths: dict[str, str] | None = None,
     *,
     watchlist_restricted_run: bool = False,
+    watchlist_fingerprint_value: str | None = None,
 ) -> list[str]:
     mapping = paths or REQUIRED_INPUTS
     session = trading_session_date()
     stale: list[str] = []
+    expected = watchlist_fingerprint_value
     for name, path_value in mapping.items():
         payload = _payload(path_value)
         if not payload:
@@ -94,6 +104,10 @@ def stale_nightly_inputs(
             continue
         generated = _generated_session_date(payload)
         if generated != session:
+            stale.append(name)
+            continue
+        recorded = payload.get("watchlist_fingerprint") or watchlist_fingerprint(payload.get("watchlist_controls") if isinstance(payload.get("watchlist_controls"), dict) else {})
+        if expected is not None and recorded != expected:
             stale.append(name)
             continue
         if name == "core_watchlist":
@@ -106,6 +120,19 @@ def stale_nightly_inputs(
             elif restricted and not watchlist_restricted_run:
                 stale.append(name)
     return stale
+
+
+def _stamp_watchlist(path_value: str, controls: dict[str, Any]) -> None:
+    path = resolve_path(path_value)
+    payload = _payload(path_value)
+    if not payload:
+        return
+    payload["watchlist_controls"] = {
+        "watchlist": list(controls.get("watchlist") or []),
+        "watchlist_restricted": bool(controls.get("watchlist_restricted")),
+    }
+    payload["watchlist_fingerprint"] = watchlist_fingerprint(controls)
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def bootstrap_sp500_nightly_inputs(
@@ -122,16 +149,19 @@ def bootstrap_sp500_nightly_inputs(
 ) -> dict[str, Any]:
     mapping = paths or REQUIRED_INPUTS
     missing = missing_nightly_inputs(mapping)
-    restricted = bool(watchlist or watchlist_file)
-    stale = stale_nightly_inputs(mapping, watchlist_restricted_run=restricted)
-    rebuilt: list[str] = []
-    errors: list[str] = []
-    refresh_meta: dict[str, Any] = {}
     core_config = load_core_watchlist_config(core_config_path)
     if watchlist:
         core_config["watchlist"] = watchlist
     if watchlist_file:
         core_config["watchlist_file"] = str(watchlist_file)
+    controls = load_watchlist_controls(core_config)
+    restricted = bool(controls.get("watchlist_restricted"))
+    fingerprint = watchlist_fingerprint(controls)
+    stale = stale_nightly_inputs(mapping, watchlist_restricted_run=restricted, watchlist_fingerprint_value=fingerprint)
+    rebuilt: list[str] = []
+    errors: list[str] = []
+    warnings: list[str] = []
+    refresh_meta: dict[str, Any] = {}
     if not skip_provider_refresh:
         try:
             refresh_meta = refresh_universe_provider_data(
@@ -140,11 +170,15 @@ def bootstrap_sp500_nightly_inputs(
                 fetch_ticker=fetch_ticker,
                 router=router,
             )
-            if refresh_meta.get("refreshed", 0) <= 0 and refresh_meta.get("failed_count", 0) > 0:
+            warnings.extend(refresh_meta.get("warnings") or [])
+            if refresh_meta.get("coverage_status") == "failed":
+                errors.append("; ".join(refresh_meta.get("warnings") or ["Provider refresh coverage is too low."]))
+            elif refresh_meta.get("refreshed", 0) <= 0 and refresh_meta.get("failed_count", 0) > 0:
                 errors.append("Provider refresh obtained no usable ticker data.")
         except Exception as exc:
             errors.append(f"provider refresh failed: {type(exc).__name__}: {exc}")
     core_payload: dict[str, Any] = {}
+    analysis_needed = force or bool(stale) or bool(missing)
     if force or "core_watchlist" in missing or "core_watchlist" in stale:
         try:
             core_payload = run_core_watchlist(core_config_path, watchlist=watchlist, watchlist_file=watchlist_file)
@@ -155,6 +189,8 @@ def bootstrap_sp500_nightly_inputs(
                 if output_path.exists():
                     output_path.unlink()
                 errors.append("Core watchlist rebuild produced 0 eligible names.")
+            else:
+                _stamp_watchlist(mapping["core_watchlist"], controls)
         except Exception as exc:
             errors.append(f"core_watchlist bootstrap failed: {type(exc).__name__}: {exc}")
     else:
@@ -171,26 +207,36 @@ def bootstrap_sp500_nightly_inputs(
         }
         context = load_emerging_context(emerging_config, universe="market")
         analysis_rows = list(core_payload.get("selected") or []) + list(context.get("core_rows") or [])
-        write_analysis_universe(analysis_rows)
+        write_analysis_universe(
+            analysis_rows,
+            cap=int(core_config.get("analysis_universe_cap") or DEFAULT_ANALYSIS_CAP),
+            watchlist_controls={
+                "watchlist": list(controls.get("watchlist") or []),
+                "watchlist_restricted": restricted,
+            },
+        )
         rebuilt.append("analysis_universe")
     except Exception as exc:
         errors.append(f"analysis universe write failed: {type(exc).__name__}: {exc}")
-    if force or "directional_signals" in missing or "directional_signals" in stale:
+    if analysis_needed or "directional_signals" in missing or "directional_signals" in stale:
         try:
             run_directional_signals(explicit_cli_opt_in=True)
             rebuilt.append("directional_signals")
+            _stamp_watchlist(mapping["directional_signals"], controls)
         except Exception as exc:
             errors.append(f"directional_signals bootstrap failed: {type(exc).__name__}: {exc}")
-    if force or "technical_signals" in missing or "technical_signals" in stale:
+    if analysis_needed or "technical_signals" in missing or "technical_signals" in stale:
         try:
             run_technical_indicators()
             rebuilt.append("technical_signals")
+            _stamp_watchlist(mapping["technical_signals"], controls)
         except Exception as exc:
             errors.append(f"technical_signals bootstrap failed: {type(exc).__name__}: {exc}")
-    if force or "research_plans" in missing or "research_plans" in stale:
+    if analysis_needed or "research_plans" in missing or "research_plans" in stale:
         try:
             run_research_plans()
             rebuilt.append("research_plans")
+            _stamp_watchlist(mapping["research_plans"], controls)
         except Exception as exc:
             errors.append(f"research_plans bootstrap failed: {type(exc).__name__}: {exc}")
     still_missing = missing_nightly_inputs(mapping)
@@ -208,5 +254,7 @@ def bootstrap_sp500_nightly_inputs(
         "stale_before": stale,
         "provider_refresh": refresh_meta,
         "errors": errors,
+        "warnings": warnings,
         "session_date": trading_session_date(),
+        "watchlist_fingerprint": fingerprint,
     }

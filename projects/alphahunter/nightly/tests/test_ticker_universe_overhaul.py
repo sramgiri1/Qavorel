@@ -354,4 +354,206 @@ def test_fresh_checkout_bootstrap_fetches_provider_data_and_builds_universe(tmp_
     grow = next(row for row in context["core_rows"] if row["ticker"] == "GROW")
     assert grow["emerging_rank_score"] != 50.0
     assert result["provider_refresh"]["fetched"] >= 1
+    assert result["provider_refresh"]["coverage"] >= 0.7
+
+
+def test_refresh_expires_cache_and_keeps_stale_file_on_failure(tmp_path):
+    from projects.alphahunter.nightly.core_watchlist.provider_cache_loader import write_canonical_provider_cache
+    from projects.alphahunter.nightly.core_watchlist.provider_refresh import refresh_universe_provider_data
+
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    history = price_history()
+    write_canonical_provider_cache("AAA", {"ticker": "AAA", "latest_price": 120, "market_cap": 2e10, "price_history": history, "primary_provider": "mock"}, cache_dir)
+    path = cache_dir / "canonical_AAA_all.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["session_date"] = "2020-01-01"
+    payload["cached_at"] = "2020-01-01T00:00:00Z"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    fetched = []
+
+    def fake_fetch(ticker, period="5y"):
+        fetched.append(ticker)
+        raise RuntimeError("provider down")
+
+    result = refresh_universe_provider_data(
+        {"input_files": {"provider_cache_dir": str(cache_dir)}},
+        tickers=["AAA"],
+        fetch_ticker=fake_fetch,
+        cache_dir=str(cache_dir),
+        coverage_fail=0.0,
+        max_workers=1,
+    )
+    assert fetched == ["AAA"]
+    kept = json.loads(path.read_text(encoding="utf-8"))
+    assert kept["stale"] is True
+    data, _ = load_provider_cache("AAA", cache_dir)
+    assert data["stale"] is True
+    assert result["stale_kept"] == ["AAA"]
+
+
+def test_fresh_canonical_cache_is_reused_within_session(tmp_path):
+    from projects.alphahunter.nightly.core_watchlist.provider_cache_loader import write_canonical_provider_cache
+    from projects.alphahunter.nightly.core_watchlist.provider_refresh import refresh_universe_provider_data
+
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    write_canonical_provider_cache("AAA", {"ticker": "AAA", "latest_price": 120, "market_cap": 2e10, "price_history": price_history(), "primary_provider": "mock"}, cache_dir)
+    fetched = []
+
+    def fake_fetch(ticker, period="5y"):
+        fetched.append(ticker)
+        raise AssertionError("should not refetch fresh cache")
+
+    result = refresh_universe_provider_data(
+        {"input_files": {"provider_cache_dir": str(cache_dir)}},
+        tickers=["AAA"],
+        fetch_ticker=fake_fetch,
+        cache_dir=str(cache_dir),
+        max_workers=1,
+    )
+    assert fetched == []
+    assert result["cache_hits"] == 1
+    assert result["coverage"] == 1.0
+
+
+def test_watchlist_refresh_fetches_only_requested_tickers(tmp_path, monkeypatch):
+    from projects.alphahunter.nightly.core_watchlist.provider_refresh import collect_refresh_tickers
+
+    monkeypatch.setattr(
+        "projects.alphahunter.nightly.core_watchlist.provider_refresh.load_sp500_constituents",
+        lambda cfg: ([type("C", (), {"ticker": "AAA"})(), type("C", (), {"ticker": "BBB"})()], {}),
+    )
+    monkeypatch.setattr(
+        "projects.alphahunter.nightly.core_watchlist.provider_refresh._load_seed_rows",
+        lambda inputs, cfg: [{"ticker": "GROW"}],
+    )
+    tickers = collect_refresh_tickers({"watchlist": "MSFT,GROW"})
+    assert tickers == ["MSFT", "GROW"]
+
+
+def test_analysis_universe_does_not_overwrite_top_25(tmp_path, monkeypatch):
+    from projects.alphahunter.nightly.core_watchlist.analysis_universe import write_analysis_universe
+
+    top25 = tmp_path / "top_25.json"
+    report = tmp_path / "latest_report.json"
+    top25.write_text(json.dumps([{"ticker": "KEEP"}]), encoding="utf-8")
+    report.write_text(json.dumps({"top_25": [{"ticker": "KEEP"}]}), encoding="utf-8")
+    write_analysis_universe(
+        [{"ticker": "AAA", "company_name": "AAA"}, {"ticker": "GROW", "sp500_member": False, "emerging_rank_score": 70}],
+        path=tmp_path / "analysis.json",
+    )
+    assert json.loads(top25.read_text(encoding="utf-8")) == [{"ticker": "KEEP"}]
+    assert json.loads(report.read_text(encoding="utf-8"))["top_25"] == [{"ticker": "KEEP"}]
+    analysis = json.loads((tmp_path / "analysis.json").read_text(encoding="utf-8"))
+    assert {row["ticker"] for row in analysis["candidates"]} == {"AAA", "GROW"}
+
+
+def test_low_refresh_coverage_fails_closed(tmp_path):
+    from projects.alphahunter.nightly.core_watchlist.provider_refresh import refresh_universe_provider_data
+
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+
+    def fake_fetch(ticker, period="5y"):
+        raise RuntimeError("no data")
+
+    result = refresh_universe_provider_data(
+        {"input_files": {"provider_cache_dir": str(cache_dir)}},
+        tickers=["AAA", "BBB", "CCC"],
+        fetch_ticker=fake_fetch,
+        cache_dir=str(cache_dir),
+        max_workers=1,
+    )
+    assert result["coverage_status"] == "failed"
+    assert result["coverage"] == 0.0
+
+
+def test_missing_broker_config_falls_through_to_yfinance(monkeypatch):
+    from projects.alphahunter.broker.etrade.etrade_config import MissingBrokerConfigError
+    from projects.alphahunter.nightly.providers.etrade_quote_provider import ETradeQuoteProvider
+    from projects.alphahunter.providers.etrade_market_data_provider import ETradeMarketDataProvider
+
+    def boom(*args, **kwargs):
+        raise MissingBrokerConfigError("missing etrade_config.json")
+
+    monkeypatch.setattr("projects.alphahunter.providers.etrade_market_data_provider.load_etrade_config", boom)
+    adapter = ETradeMarketDataProvider({})
+    assert adapter.is_available is False
+    provider = ETradeQuoteProvider({"enabled": True}, {})
+    assert provider.is_available is False
+
+
+def test_research_plans_include_merged_emerging_name(tmp_path):
+    from projects.alphahunter.nightly.core_watchlist.analysis_universe import write_analysis_universe
+    from projects.alphahunter.nightly.directional_signals.signal_engine import DirectionalSignalEngine
+    from projects.alphahunter.nightly.research_plans.research_plan_builder import build_research_plans
+    from projects.alphahunter.nightly.technical_indicators.indicator_builder import build_technical_indicators
+
+    cache_dir = tmp_path / "provider_cache"
+    cache_dir.mkdir()
+    history = price_history(days=200, start=40.0, volume=3_000_000)
+    for ticker in ("AAA", "GROW"):
+        (cache_dir / f"canonical_{ticker}_all.json").write_text(
+            json.dumps({"cached_at": "2099-01-01T00:00:00Z", "session_date": "2099-01-01", "data": {"ticker": ticker, "latest_price": history[-1]["close"], "market_cap": 2e10, "price_history": history}}),
+            encoding="utf-8",
+        )
+    analysis = tmp_path / "analysis.json"
+    write_analysis_universe(
+        [
+            {"ticker": "AAA", "company_name": "AAA Corp", "sp500_member": True, "core_watchlist_score": 80, "latest_price": history[-1]["close"]},
+            {"ticker": "GROW", "company_name": "Grow Co", "sp500_member": False, "emerging_rank_score": 77, "latest_price": history[-1]["close"]},
+        ],
+        path=analysis,
+        cap=10,
+    )
+    from projects.alphahunter.nightly.directional_signals.signal_config import load_signal_config
+
+    signal_config = load_signal_config()
+    signal_config["input_files"] = {
+        "analysis_universe_json": str(analysis),
+        "latest_report_json": str(tmp_path / "missing_report.json"),
+        "brain_v2_top_25_json": str(tmp_path / "missing_brain.json"),
+        "top_25_json": str(tmp_path / "missing_top25.json"),
+    }
+    signal_config["output"] = {
+        "signals_json": str(tmp_path / "signals.json"),
+        "signals_md": str(tmp_path / "signals.md"),
+        "signal_summary_json": str(tmp_path / "signal_summary.json"),
+        "input_diagnostics_json": str(tmp_path / "signal_diag.json"),
+        "input_diagnostics_md": str(tmp_path / "signal_diag.md"),
+    }
+    signal_path = tmp_path / "signal_config.json"
+    signal_path.write_text(json.dumps(signal_config), encoding="utf-8")
+    signals = DirectionalSignalEngine(signal_path).run(explicit_cli_opt_in=True)
+    signal_tickers = {row["ticker"] for row in signals.get("signals", [])}
+    assert "GROW" in signal_tickers
+    tech_config = {
+        "enabled": True,
+        "mode": "shadow",
+        "input_files": {"analysis_universe_json": str(analysis), "provider_cache_dir": str(cache_dir)},
+        "price_history": {"minimum_days_required": 120, "use_adjusted_close": True, "fallback_to_close": True, "require_volume": True},
+        "indicators": {},
+        "signal_mapping": {},
+        "composite_weights": {"trend": 35, "momentum": 25, "volume_confirmation": 25, "volatility_risk": 15},
+    }
+    technical = build_technical_indicators(tech_config)
+    tech_tickers = {row.get("ticker") for row in technical.get("signals", [])}
+    assert "GROW" in tech_tickers
+    (tmp_path / "technical.json").write_text(json.dumps(technical), encoding="utf-8")
+    plans = build_research_plans(
+        {
+            "input_files": {
+                "directional_signals_json": str(tmp_path / "signals.json"),
+                "technical_signals_json": str(tmp_path / "technical.json"),
+                "provider_cache_dir": str(cache_dir),
+            },
+            "plan_generation": {"generate_for_signals": ["STRONG_BUY", "BUY", "WATCH", "SELL_REVIEW", "NEEDS_REVIEW"], "skip_signals": ["DATA_BLOCKED"], "risk_only_for_signals": ["AVOID"]},
+            "price_levels": {"minimum_price_history_days": 120},
+        }
+    )
+    plan_tickers = {row.get("ticker") for row in plans.get("cards", [])}
+    assert "AAA" in signal_tickers
+    assert "GROW" in signal_tickers
+    assert "GROW" in plan_tickers
 

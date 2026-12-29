@@ -72,6 +72,8 @@ def build_core_watchlist(config: dict[str, Any], *, target_count: int | None = N
         market_data_present = bool(cache_path) and bool(price_history or latest_price is not None or market_cap is not None)
         if not cache_path:
             record_warnings.append("missing local provider cache")
+        if provider_data.get("stale"):
+            record_warnings.append("stale_provider_data")
         is_sp500 = constituent.source not in {"manual_include", "custom_watchlist"}
         if is_sp500:
             exclusion_reasons = evaluate_core_eligibility(
@@ -95,6 +97,8 @@ def build_core_watchlist(config: dict[str, Any], *, target_count: int | None = N
             )
         if market_cap is None and market_data_present:
             record_warnings.append("market_cap_unavailable")
+        if provider_data.get("stale"):
+            exclusion_reasons = list(exclusion_reasons) + ["stale_provider_data"]
         if exclusion_reasons:
             record_warnings.extend(exclusion_reasons)
         elif is_sp500 and len(price_history) < int(config.get("eligibility", {}).get("minimum_price_history_days", 756)):

@@ -18,7 +18,9 @@ def load_signal_config(config_path: str | Path | None = None) -> dict[str, Any]:
     path = resolve_path(config_path or DEFAULT_SIGNAL_CONFIG_PATH)
     config = json.loads(path.read_text(encoding="utf-8"))
     config["_config_path"] = str(path)
-    return config
+    from ..core_watchlist.analysis_universe import ensure_analysis_inputs
+
+    return ensure_analysis_inputs(config)
 
 
 def env_opt_in(config: dict[str, Any]) -> bool:

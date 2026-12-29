@@ -150,7 +150,17 @@ class ETradeMarketDataProvider:
 
     def preflight(self, *, renew_if_stale: bool = False) -> dict[str, Any]:
         env = str(self.config.get("environment") or "production")
-        etrade_config = load_etrade_config()
+        try:
+            etrade_config = load_etrade_config()
+        except Exception as exc:
+            return {
+                "available": False,
+                "environment": env,
+                "credentials_present": False,
+                "token_present": False,
+                "warnings": [],
+                "errors": [f"E*TRADE broker config unavailable: {type(exc).__name__}"],
+            }
         etrade_config["environment"] = env
         creds = credentials_from_env(env)
         token = load_token(config=etrade_config)
@@ -220,7 +230,10 @@ class ETradeMarketDataProvider:
             preflight = self.preflight(renew_if_stale=True)
             self.usage["preflight"] = preflight
             if preflight["available"]:
-                etrade_runtime_config = {**load_etrade_config(), "environment": str(self.config.get("environment") or "production")}
+                try:
+                    etrade_runtime_config = {**load_etrade_config(), "environment": str(self.config.get("environment") or "production")}
+                except Exception:
+                    etrade_runtime_config = {"environment": str(self.config.get("environment") or "production")}
                 client = self.client or ETradeHttpClient(etrade_runtime_config, token=load_token(config=etrade_runtime_config))
                 for chunk in _chunks(missing, batch):
                     if calls_made >= max_allowed:

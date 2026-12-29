@@ -88,6 +88,8 @@ def merge_broad_universe(core_rows_in: list[dict[str, Any]], config: dict[str, A
             market_data_present=bool(cache_path) and bool(history or latest_price is not None),
             config=config,
         )
+        if provider_data.get("stale"):
+            reasons = list(reasons) + ["stale_provider_data"]
         if reasons:
             excluded.append({"ticker": ticker, "exclusion_reasons": reasons, "source": seed.get("source") or "broad_universe_seed"})
             continue

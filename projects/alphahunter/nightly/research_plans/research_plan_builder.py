@@ -63,7 +63,8 @@ def build_research_plans(config: dict[str, Any]) -> dict[str, Any]:
             continue
         technical = technical_by_ticker.get(ticker, {})
         if signal_name == "WATCH" and technical.get("technical_confirmation_label") not in {"Strong Technical Confirmation", "Positive Technical Confirmation", "Overextended Risk"}:
-            continue
+            if not technical:
+                continue
         if signal_name == "NEEDS_REVIEW" and (signal.get("brain_v2_score") or 0) < 65 and technical.get("technical_confirmation_label") != "Strong Technical Confirmation":
             continue
         card = _build_card(generated_at, signal, technical, sector_by_ticker.get(ticker, {}), catalysts_by_ticker.get(ticker, {}), freshness_by_ticker.get(ticker, {}), config)

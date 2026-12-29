@@ -15,7 +15,10 @@ DEFAULT_TECHNICAL_CONFIG_PATH = Path("projects/alphahunter/nightly/config/techni
 def load_technical_config(config_path: str | Path | None = None) -> dict[str, Any]:
     path = resolve_path(config_path or DEFAULT_TECHNICAL_CONFIG_PATH)
     with path.open("r", encoding="utf-8") as handle:
-        return json.load(handle)
+        config = json.load(handle)
+    from ..core_watchlist.analysis_universe import ensure_analysis_inputs
+
+    return ensure_analysis_inputs(config)
 
 
 def technical_indicators_enabled(nightly_config: dict[str, Any], technical_config: dict[str, Any]) -> bool:

@@ -344,6 +344,7 @@ def run_sandbox_paper_pipeline(
         digest_json_path=digest_json_path or DEFAULT_DIGEST_JSON,
         mode_label=mode_label,
         execution_fill=fill_result.to_dict(),
+        risk_config=risk_config,
     )
     paths = write_sandbox_paper_outputs(payload)
     payload["output_paths"] = paths
@@ -554,11 +555,18 @@ def _summary_payload(
     digest_json_path: str | Path,
     mode_label: str | None = None,
     execution_fill: dict[str, Any] | None = None,
+    risk_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     preview_succeeded = sum(1 for item in orders if item.get("preview_status") == "succeeded")
     placed = sum(1 for item in orders if item.get("place_status") == "succeeded")
     failed = sum(1 for item in orders if item.get("preview_status") == "failed" or item.get("place_status") == "failed")
     status = "preflight_failed" if preflight_errors else "completed"
+    limits = (risk_config or {}).get("limits", risk_config or {})
+    daily_cap = _number_or_none(limits.get("max_daily_order_notional"))
+    single_cap = _number_or_none(limits.get("max_single_order_notional"))
+    effective_orders = None
+    if daily_cap and single_cap and single_cap > 0:
+        effective_orders = int(daily_cap // single_cap)
     return {
         **brand_metadata(),
         "run_id": run_id,
@@ -597,11 +605,25 @@ def _summary_payload(
         "execution_ticket_count": (execution_fill or {}).get("execution_ticket_count"),
         "execution_candidate_attempt_limit": (execution_fill or {}).get("execution_candidate_attempt_limit"),
         "candidate_producers": (execution_fill or {}).get("candidate_producers", []),
-        "daily_notional_cap": 1000,
-        "max_single_order_notional": 500,
-        "effective_max_orders_from_daily_notional": 2,
-        "daily_notional_limit_note": "Default max_single_order_notional is $500 and max_daily_order_notional is $1,000, so a full-size sandbox batch can place at most two orders per America/New_York trading day unless tickets are sized below the single-order cap.",
+        "daily_notional_cap": daily_cap,
+        "max_single_order_notional": single_cap,
+        "effective_max_orders_from_daily_notional": effective_orders,
+        "daily_notional_limit_note": (
+            f"max_single_order_notional is ${single_cap:g} and max_daily_order_notional is ${daily_cap:g}, "
+            f"so a full-size sandbox batch can place at most {effective_orders} orders per America/New_York trading day unless tickets are sized below the single-order cap."
+            if daily_cap is not None and single_cap is not None and effective_orders is not None
+            else "Daily and single-order notional caps are taken from the loaded sandbox risk config."
+        ),
     }
+
+
+def _number_or_none(value: Any) -> float | None:
+    try:
+        if value in {None, ""}:
+            return None
+        return float(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def _sandbox_etrade_config(*, confirm_place: bool, preview_only: bool) -> dict[str, Any]:

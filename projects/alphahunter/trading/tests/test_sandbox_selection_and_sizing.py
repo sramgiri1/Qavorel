@@ -185,3 +185,26 @@ def test_sandbox_pipeline_accepts_watchlist_file(tmp_path):
     controls = load_watchlist_controls({"watchlist_file": str(watchlist)})
     assert controls["watchlist"] == ["MSFT"]
     assert controls["watchlist_restricted"] is True
+
+
+def test_summary_caps_come_from_risk_config():
+    from projects.alphahunter.trading.sandbox_paper_pipeline import _summary_payload
+
+    payload = _summary_payload(
+        run_id="RUN",
+        started_at="2026-12-29T00:00:00Z",
+        quantity=None,
+        preview_only=True,
+        confirm_place=False,
+        cancel_after_place=False,
+        tickets=[],
+        orders=[],
+        rejected=[],
+        excluded_existing_positions=[],
+        preflight_errors=[],
+        digest_json_path="digest.json",
+        risk_config={"limits": {"max_daily_order_notional": 1500, "max_single_order_notional": 500}},
+    )
+    assert payload["daily_notional_cap"] == 1500
+    assert payload["max_single_order_notional"] == 500
+    assert payload["effective_max_orders_from_daily_notional"] == 3
