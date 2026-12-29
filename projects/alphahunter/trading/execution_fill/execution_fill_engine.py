@@ -46,12 +46,12 @@ def run_execution_fill(
     config.setdefault("_sector_sentiment", bool(request.sector_sentiment_enabled))
     config.setdefault("_sentiment_risk_mode", request.sentiment_risk_mode)
     if request.require_fresh_sentiment:
-        if mode in {"sandbox_preview", "sandbox_place"}:
+        if mode in {"sandbox_preview", "sandbox_place", "finnhub_paper"}:
             config["_require_fresh_sentiment_for_sandbox"] = True
         elif mode == "production_preview":
             config.setdefault("sentiment", {})["fresh_sentiment_data_required_for_production_preview"] = True
     if request.unknown_sentiment_blocks:
-        if mode in {"sandbox_preview", "sandbox_place"}:
+        if mode in {"sandbox_preview", "sandbox_place", "finnhub_paper"}:
             config.setdefault("sentiment", {})["unknown_sentiment_blocks_sandbox"] = True
         elif mode == "production_preview":
             config.setdefault("sentiment", {})["unknown_sentiment_blocks_production_preview"] = True
@@ -284,11 +284,11 @@ def run_execution_fill(
                     source_workflow=request.profile_name or mode,
                     source_section=str(candidate.get("source_section") or source_pool),
                     primary_timeframe="swing",
-                    broker_requested=mode in {"sandbox_preview", "sandbox_place", "production_preview"},
+                    broker_requested=mode in {"sandbox_preview", "sandbox_place", "finnhub_paper", "production_preview"},
                     config=config,
                 )
                 _attach_semantics_to_evidence(ev, semantics)
-                if mode in {"sandbox_preview", "sandbox_place", "production_preview"} and structural_only_blocks_execution(row) and _candidate_entry_context_active(row):
+                if mode in {"sandbox_preview", "sandbox_place", "finnhub_paper", "production_preview"} and structural_only_blocks_execution(row) and _candidate_entry_context_active(row):
                     reason = "structural_only_invalidation_blocks_execution"
                     mark_skipped(ev, reason)
                     evidence.append(ev)
@@ -408,9 +408,14 @@ def run_execution_fill(
 
 
 def _open_position_map(request: ExecutionFillRequest) -> dict[str, dict[str, Any]]:
-    if request.broker_environment != "sandbox":
+    if request.broker_environment == "finnhub_paper":
+        from projects.alphahunter.trading.finnhub_paper_ledger import compute_positions as compute_finnhub_paper_positions
+
+        positions = compute_finnhub_paper_positions()
+    elif request.broker_environment == "sandbox":
+        positions = compute_positions()
+    else:
         return {}
-    positions = compute_positions()
     return {
         str(position.get("ticker") or "").upper(): position
         for position in positions

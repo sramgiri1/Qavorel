@@ -381,7 +381,7 @@ def _build_home(records: dict[str, ArtifactRecord], latest: dict[str, Any], prov
             "pl": portfolio.get("pl", "$0.00"),
             "returnPct": portfolio.get("returnPct", "0.00%"),
             "positions": len(portfolio.get("positions", [])),
-            "freshness": records.get("portfolio_snapshot", _missing("portfolio_snapshot")).status,
+            "freshness": records.get("finnhub_paper_snapshot" if records.get("finnhub_paper_snapshot") and records.get("finnhub_paper_snapshot").exists else "portfolio_snapshot", _missing("portfolio_snapshot")).status,
             "note": (portfolio.get("learningNotes") or ["Sandbox fills are paper-tracking assumptions."])[0],
             "state": pl_state,
         },
@@ -1621,8 +1621,15 @@ def _build_live(records: dict[str, ArtifactRecord]) -> dict[str, Any]:
     return _with_section_meta({"readiness": readiness}, status="fresh", source_paths=[], next_command="python3 -m projects.alphahunter.automation.run_premarket --smart-profile live-readiness-check")
 
 
+def _portfolio_snapshot_record(records: dict[str, ArtifactRecord]) -> tuple[str, dict[str, Any]]:
+    paper = records.get("finnhub_paper_snapshot")
+    if paper is not None and paper.exists:
+        return "finnhub_paper_snapshot", _data(records, "finnhub_paper_snapshot")
+    return "portfolio_snapshot", _data(records, "portfolio_snapshot")
+
+
 def _build_portfolio(records: dict[str, ArtifactRecord]) -> dict[str, Any]:
-    snap = _data(records, "portfolio_snapshot")
+    snapshot_key, snap = _portfolio_snapshot_record(records)
     portfolio = snap.get("portfolio") if isinstance(snap.get("portfolio"), dict) else {}
     raw_positions = snap.get("positions") if isinstance(snap.get("positions"), list) else []
     positions = []
@@ -1650,11 +1657,19 @@ def _build_portfolio(records: dict[str, ArtifactRecord]) -> dict[str, Any]:
         "positions": positions,
         "sectorExposure": [{"sector": sector.get("sector", "Unknown"), "pct": round(float(sector.get("weight_pct") or 0), 2)}],
         "learningNotes": [
-            portfolio.get("fill_assumption_note") or "Sandbox fills are paper-tracking assumptions.",
+            portfolio.get("fill_assumption_note") or ("Finnhub paper fills are simulated from last price plus slippage." if snapshot_key == "finnhub_paper_snapshot" else "Sandbox fills are paper-tracking assumptions."),
             portfolio.get("fixed_share_exposure_note") or "Fixed-share exposure can skew notional concentration.",
         ],
+        "source": "finnhub_paper" if snapshot_key == "finnhub_paper_snapshot" else "sandbox",
+        "heading": "Finnhub paper holdings and performance." if snapshot_key == "finnhub_paper_snapshot" else "Sandbox holdings and performance.",
     }
-    return _with_section_meta(payload, status=records.get("portfolio_snapshot", _missing("portfolio_snapshot")).status, source_paths=_paths(records, ["portfolio_snapshot", "portfolio_attribution", "portfolio_learning_html", "portfolio_sentiment"]), next_command="python3 -m projects.alphahunter.automation.run_premarket --smart-profile portfolio")
+    snapshot_record = records.get(snapshot_key, _missing(snapshot_key))
+    next_command = (
+        "python3 -m projects.alphahunter.automation.run_premarket --smart-profile paper-performance"
+        if snapshot_key == "finnhub_paper_snapshot"
+        else "python3 -m projects.alphahunter.automation.run_premarket --smart-profile portfolio"
+    )
+    return _with_section_meta(payload, status=snapshot_record.status, source_paths=_paths(records, [snapshot_key, "portfolio_attribution", "portfolio_learning_html", "portfolio_sentiment", "finnhub_paper_performance"]), next_command=next_command)
 
 
 def _build_earnings(records: dict[str, ArtifactRecord]) -> dict[str, Any]:

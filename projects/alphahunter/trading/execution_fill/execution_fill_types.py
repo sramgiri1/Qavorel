@@ -10,6 +10,7 @@ from typing import Any
 class ExecutionMode(str, Enum):
     SANDBOX_PREVIEW = "sandbox_preview"
     SANDBOX_PLACE = "sandbox_place"
+    FINNHUB_PAPER = "finnhub_paper"
     PRODUCTION_PREVIEW = "production_preview"
     LIVE_CANARY_LOCKED = "live_canary_locked"
     LIVE_PLACE_LOCKED = "live_place_locked"

@@ -12,6 +12,7 @@ created under `projects/alphahunter/output/` and are excluded from Git.
 ```sh
 python3 -m projects.alphahunter.dashboard.qavorel_dashboard --generate --real-artifacts --serve --port 8766 --dashboard-actions-enabled
 python3 -m projects.alphahunter.automation.run_premarket --smart-profile ticker-analysis --ticker NBIS --provider-mode live --ticker-analysis-output-only
+python3 -m projects.alphahunter.automation.run_premarket --smart-profile paper-5
 ```
 
 Install the pinned runtime and test dependencies from the repository root:

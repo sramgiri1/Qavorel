@@ -61,6 +61,48 @@ def request_for_sandbox(
     )
 
 
+def request_for_finnhub_paper(
+    *,
+    run_id: str,
+    profile_name: str,
+    target_ticket_count: int,
+    quantity: int | None = None,
+    selection_mode: str = "live-first",
+    allow_partial_execution_batch: bool = True,
+    selected_section_groups: list[str] | None = None,
+    allow_unscored_fallback_pools: bool = False,
+    excluded_tickers: list[str] | None = None,
+    watchlist_tickers: list[str] | None = None,
+) -> ExecutionFillRequest:
+    return ExecutionFillRequest(
+        run_id=run_id,
+        profile_name=profile_name,
+        execution_mode=ExecutionMode.FINNHUB_PAPER,
+        target_ticket_count=target_ticket_count,
+        quantity=int(quantity or 1),
+        broker_environment="finnhub_paper",
+        preview_only=False,
+        place_allowed=True,
+        production_place_allowed=False,
+        live_place_allowed=False,
+        selection_mode=selection_mode,
+        exclude_existing_holdings=True,
+        exclude_open_orders=False,
+        allow_partial_execution_batch=allow_partial_execution_batch,
+        selected_section_groups=list(selected_section_groups or []),
+        allow_unscored_fallback_pools=bool(allow_unscored_fallback_pools),
+        excluded_tickers=list(excluded_tickers or []),
+        watchlist_tickers=list(watchlist_tickers or []),
+        require_fresh_quote=True,
+        require_fresh_news=True,
+        require_valid_plan=True,
+        require_entry_ready=True,
+        require_reward_risk=True,
+        sentiment_risk_mode="conservative",
+        sentiment_check_required=True,
+    )
+
+
 def request_for_production_preview(
     *,
     run_id: str,

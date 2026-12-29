@@ -43,6 +43,8 @@ KEY_ARTIFACTS: dict[str, str] = {
     "sandbox_sell_preview": "trading/sandbox_paper/latest_sandbox_sell_preview.json",
     "sandbox_sell_orders": "trading/sandbox_paper/latest_sandbox_sell_orders.json",
     "portfolio_snapshot": "trading/sandbox_paper/latest_portfolio_performance_snapshot.json",
+    "finnhub_paper_snapshot": "trading/finnhub_paper/latest_portfolio_performance_snapshot.json",
+    "finnhub_paper_performance": "trading/finnhub_paper/latest_finnhub_paper_performance.json",
     "portfolio_attribution": "trading/sandbox_paper/latest_portfolio_attribution.json",
     "portfolio_learning_html": "trading/sandbox_paper/latest_portfolio_learning_report.html",
     "portfolio_sentiment": "trading/sandbox_paper/latest_portfolio_sentiment_attribution.json",

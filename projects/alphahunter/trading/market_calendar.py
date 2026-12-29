@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 MARKET_TZ = ZoneInfo("America/New_York")
+REGULAR_OPEN = time(9, 30)
+REGULAR_CLOSE = time(16, 0)
+EARLY_CLOSE = time(13, 0)
 
 
 def trading_now(now: datetime | None = None) -> datetime:
@@ -63,3 +66,29 @@ def add_trading_sessions(value: date, sessions: int) -> date:
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def session_close_time(day: date) -> time:
+    """Return the regular-session close, including official NYSE early closes."""
+    from projects.alphahunter.nightly.daily_bar_freshness import computed_nyse_early_closes
+
+    if day.isoformat() in computed_nyse_early_closes(day.year):
+        return EARLY_CLOSE
+    return REGULAR_CLOSE
+
+
+def is_regular_session_open(now: datetime | None = None) -> tuple[bool, str | None]:
+    """True only during the NYSE regular session on a trading day."""
+    from projects.alphahunter.nightly.daily_bar_freshness import is_trading_day
+
+    current = trading_now(now)
+    day = current.date()
+    if not is_trading_day(day):
+        return False, "market_closed"
+    open_dt = datetime.combine(day, REGULAR_OPEN, tzinfo=MARKET_TZ)
+    close_dt = datetime.combine(day, session_close_time(day), tzinfo=MARKET_TZ)
+    if current < open_dt:
+        return False, "before_regular_open"
+    if current >= close_dt:
+        return False, "after_regular_close"
+    return True, None

@@ -64,6 +64,9 @@ class FinnhubCompanyNewsProvider:
             return [], diagnostics
         url = self.base_url + "?" + urllib.parse.urlencode(params)
         try:
+            from projects.alphahunter.trading.finnhub_rate_limiter import acquire_finnhub_slot
+
+            acquire_finnhub_slot()
             with urllib.request.urlopen(url, timeout=self.timeout) as response:
                 status_code = getattr(response, "status", None) or getattr(response, "code", None)
                 content_type = response.headers.get("content-type") if getattr(response, "headers", None) else ""

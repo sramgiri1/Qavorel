@@ -14,7 +14,7 @@ def sentiment_enabled_for_execution_mode(mode: str, config: SentimentConfig | di
     mode_value = str(mode or "")
     if mode_value == "sandbox_preview":
         return cfg.enabled_for_sandbox_preview
-    if mode_value == "sandbox_place":
+    if mode_value in {"sandbox_place", "finnhub_paper"}:
         return cfg.enabled_for_sandbox_place
     if mode_value == "production_preview":
         return cfg.enabled_for_production_preview
@@ -64,7 +64,7 @@ def _gate(evidence: CandidateSentimentEvidence, *, execution_mode: str, cfg: Sen
     mode = str(execution_mode or "")
     risk_mode = str(cfg.sentiment_risk_mode or "normal")
     current_live = mode in {"live_canary_locked", "live_place_locked", "execution_manifest_only"}
-    sandbox = mode in {"sandbox_preview", "sandbox_place"}
+    sandbox = mode in {"sandbox_preview", "sandbox_place", "finnhub_paper"}
     production_preview = mode == "production_preview"
     unknown = evidence.market_regime_label == "Unknown" or evidence.sector_regime_label == "Unknown"
     if unknown and _unknown_blocks(mode, cfg):
@@ -154,7 +154,7 @@ def _score_impact(evidence: CandidateSentimentEvidence) -> None:
 
 
 def _evidence_required(mode: str, cfg: SentimentConfig) -> bool:
-    if mode in {"sandbox_preview", "sandbox_place"}:
+    if mode in {"sandbox_preview", "sandbox_place", "finnhub_paper"}:
         return cfg.sentiment_check_required_for_sandbox_ticket
     if mode == "production_preview":
         return cfg.sentiment_check_required_for_production_preview_ticket
@@ -164,7 +164,7 @@ def _evidence_required(mode: str, cfg: SentimentConfig) -> bool:
 
 
 def _unknown_blocks(mode: str, cfg: SentimentConfig) -> bool:
-    if mode in {"sandbox_preview", "sandbox_place"}:
+    if mode in {"sandbox_preview", "sandbox_place", "finnhub_paper"}:
         return cfg.unknown_sentiment_blocks_sandbox
     if mode == "production_preview":
         return cfg.unknown_sentiment_blocks_production_preview
@@ -174,7 +174,7 @@ def _unknown_blocks(mode: str, cfg: SentimentConfig) -> bool:
 
 
 def _fresh_required(mode: str, cfg: SentimentConfig) -> bool:
-    if mode in {"sandbox_preview", "sandbox_place"}:
+    if mode in {"sandbox_preview", "sandbox_place", "finnhub_paper"}:
         return cfg.fresh_sentiment_data_required_for_sandbox
     if mode == "production_preview":
         return cfg.fresh_sentiment_data_required_for_production_preview

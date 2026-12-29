@@ -8,6 +8,9 @@ Enabled profiles:
 - `research-5`
 - `sandbox-preview-5`
 - `sandbox-5`
+- `paper-5`
+- `paper-refresh`
+- `paper-performance`
 - `earnings-tomorrow`
 - `portfolio`
 - `sell-all-sandbox`
