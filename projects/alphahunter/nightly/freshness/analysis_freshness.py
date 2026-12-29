@@ -43,7 +43,7 @@ def write_analysis_freshness(
         if not ticker:
             continue
         data, cache_path = load_provider_cache(ticker, cache_dir)
-        history = sanitize_price_history(data.get("price_history") if isinstance(data.get("price_history"), list) else [], fallback_close=_num(data.get("latest_price")))
+        history = sanitize_price_history(data.get("price_history") if isinstance(data.get("price_history"), list) else [])
         latest_date = latest_complete_bar_date(history)
         fresh = bool(latest_date) and daily_bar_is_fresh(latest_date) and not data.get("stale")
         candidate_freshness.append(

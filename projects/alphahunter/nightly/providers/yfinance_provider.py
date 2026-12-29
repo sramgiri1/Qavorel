@@ -46,13 +46,13 @@ class YFinanceProvider(NightlyDataProvider):
             from projects.alphahunter.nightly.daily_bar_freshness import sanitize_price_history
 
             raw_history = [_history_row(index, row) for index, row in history_df.iterrows()]
-            quote_close = None
-            try:
-                fast = getattr(yf_ticker, "fast_info", None)
-                quote_close = _number(getattr(fast, "last_price", None) if fast is not None else None)
-            except Exception:
-                quote_close = None
-            history = sanitize_price_history(raw_history, fallback_close=quote_close)
+            quote_close, quote_date, quote_adjusted = _same_session_quote(yf_ticker, raw_history)
+            history = sanitize_price_history(
+                raw_history,
+                session_quote=quote_close,
+                session_quote_date=quote_date,
+                session_quote_adjusted=quote_adjusted,
+            )
             latest_price = next((row.get("adjusted_close") or row.get("close") for row in reversed(history) if row.get("adjusted_close") or row.get("close")), None)
             normalized_info = _normalize_info(info)
             data = TickerData(
@@ -88,6 +88,36 @@ class YFinanceProvider(NightlyDataProvider):
             return ProviderResult(True, self.provider_name, ticker, data=data, warnings=data.warnings, fetched_at=fetched_at, raw_payload_available=True)
         except Exception as exc:
             return ProviderResult(False, self.provider_name, ticker, errors=[f"{type(exc).__name__}: {exc}"], fetched_at=fetched_at)
+
+
+def _same_session_quote(yf_ticker: Any, history: list[dict[str, Any]]) -> tuple[float | None, str | None, float | None]:
+    if not history:
+        return None, None, None
+    bar_date = str(history[-1].get("date") or "")[:10]
+    quote = None
+    quote_date = None
+    try:
+        fast = getattr(yf_ticker, "fast_info", None)
+        quote = _number(getattr(fast, "last_price", None) if fast is not None else None)
+        quote_date = bar_date if quote is not None else None
+    except Exception:
+        quote = None
+    if quote is None:
+        try:
+            intraday = yf_ticker.history(period="1d", interval="1m", auto_adjust=False)
+            if intraday is not None and not intraday.empty:
+                last_index = intraday.index[-1]
+                quote = _number(intraday.iloc[-1].get("Close"))
+                quote_date = str(getattr(last_index, "date", lambda: last_index)())[:10]
+        except Exception:
+            quote = None
+    if quote is None or quote_date != bar_date:
+        return None, None, None
+    adjusted = quote
+    last_complete = next((row for row in reversed(history[:-1]) if row.get("close") and row.get("adjusted_close")), None)
+    if last_complete and last_complete.get("close"):
+        adjusted = quote * (float(last_complete["adjusted_close"]) / float(last_complete["close"]))
+    return quote, quote_date, adjusted
 
 
 def _history_row(index: Any, row: Any) -> dict[str, Any]:

@@ -165,7 +165,12 @@ class ProviderRouter:
 
         if not merged:
             self.tickers_failed += 1
-            raise ProviderError(f"all providers failed for {ticker}")
+            details = "; ".join(
+                f"{item.get('provider')}:{item.get('error_type')}:{item.get('error_message_sanitized')}"
+                for item in self.failures
+                if item.get("ticker") == ticker
+            )
+            raise ProviderError(f"all providers failed for {ticker}" + (f" ({details})" if details else ""))
 
         quality = evaluate_data_quality(
             merged,

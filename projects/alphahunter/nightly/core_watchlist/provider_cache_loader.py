@@ -68,6 +68,10 @@ def cache_payload_is_fresh(payload: dict[str, Any], *, ttl_seconds: int = DEFAUL
     data = payload.get("data", payload) if isinstance(payload.get("data", payload), dict) else {}
     if data.get("stale") is True:
         return False
+    from ..daily_bar_freshness import cache_needs_post_close_refresh
+
+    if cache_needs_post_close_refresh(payload):
+        return False
     session = session_date or trading_session_date()
     recorded_session = str(payload.get("session_date") or data.get("session_date") or "")
     stamp = str(payload.get("cached_at") or data.get("cached_at") or "")
@@ -150,7 +154,7 @@ def load_provider_cache(
     if payload.get("stale_reason"):
         data["stale_reason"] = payload.get("stale_reason")
     history = data.get("price_history") if isinstance(data.get("price_history"), list) else []
-    data["price_history"] = sanitize_price_history(history, fallback_close=_float(data.get("latest_price")))
+    data["price_history"] = sanitize_price_history(history)
     if data["price_history"]:
         last = data["price_history"][-1]
         data["latest_price"] = data.get("latest_price") or last.get("adjusted_close") or last.get("close")
@@ -172,7 +176,7 @@ def write_canonical_provider_cache(
     path = directory / f"canonical_{symbol}_all.json"
     payload_data = dict(data)
     history = payload_data.get("price_history") if isinstance(payload_data.get("price_history"), list) else []
-    payload_data["price_history"] = sanitize_price_history(history, fallback_close=_float(payload_data.get("latest_price")))
+    payload_data["price_history"] = sanitize_price_history(history)
     payload_data["stale"] = bool(stale)
     clear_provider_cache_memo()
     payload = {

@@ -112,6 +112,9 @@ def refresh_universe_provider_data(
     coverage_fail: float = DEFAULT_COVERAGE_FAIL,
     coverage_warn: float = DEFAULT_COVERAGE_WARN,
 ) -> dict[str, Any]:
+    from ..daily_bar_freshness import SANITIZE_STATS, reset_sanitize_stats
+
+    reset_sanitize_stats()
     config = config or {}
     cache_dir = cache_dir or (config.get("input_files") or {}).get("provider_cache_dir") or "projects/alphahunter/output/nightly/provider_cache"
     resolve_path(cache_dir).mkdir(parents=True, exist_ok=True)
@@ -152,21 +155,34 @@ def refresh_universe_provider_data(
 
     def _fetch_one(ticker: str) -> tuple[str, dict[str, Any] | None, str | None]:
         last_error = None
+        history = batched_history.get(ticker) or []
+        if history and not injected_fetch:
+            payload = {
+                "ticker": ticker,
+                "price_history": history,
+                "latest_price": history[-1].get("adjusted_close") or history[-1].get("close"),
+                "primary_provider": "yfinance_batch",
+            }
+            for attempt in range(4):
+                try:
+                    payload.update(_fetch_fundamentals_only(ticker))
+                    return ticker, payload, None
+                except Exception as exc:
+                    last_error = f"{type(exc).__name__}: {exc}"
+                    if not _is_rate_limit(exc, router=active_router, ticker=ticker) or attempt == 3:
+                        break
+                    time.sleep(1.5 * (2 ** attempt))
+            return ticker, payload, None
         for attempt in range(4):
             try:
                 data = fetch_ticker(ticker, period)
                 payload = data.to_dict() if hasattr(data, "to_dict") else dict(data)
-                if batched_history.get(ticker) and not payload.get("price_history"):
-                    payload["price_history"] = batched_history[ticker]
                 return ticker, payload, None
             except Exception as exc:
                 last_error = f"{type(exc).__name__}: {exc}"
-                if not _is_rate_limit(exc) or attempt == 3:
+                if not _is_rate_limit(exc, router=active_router, ticker=ticker) or attempt == 3:
                     break
                 time.sleep(1.5 * (2 ** attempt))
-        if batched_history.get(ticker):
-            history = batched_history[ticker]
-            return ticker, {"ticker": ticker, "price_history": history, "latest_price": history[-1].get("close"), "primary_provider": "yfinance_batch"}, None
         return ticker, None, last_error
 
     fetched = 0
@@ -255,12 +271,45 @@ def refresh_universe_provider_data(
         "max_workers": workers,
         "ttl_seconds": ttl_seconds,
         "watchlist_restricted": bool(load_watchlist_controls(config).get("watchlist_restricted")),
+        "repaired_latest_bars": SANITIZE_STATS.get("repaired_latest_bars", 0),
+        "dropped_latest_bars": SANITIZE_STATS.get("dropped_latest_bars", 0),
     }
 
 
-def _is_rate_limit(exc: Exception) -> bool:
-    text = f"{type(exc).__name__} {exc}".lower()
+def _is_rate_limit(exc: Exception, *, router: Any | None = None, ticker: str | None = None) -> bool:
+    parts = [type(exc).__name__, str(exc), str(getattr(exc, "__cause__", "") or ""), str(getattr(exc, "__context__", "") or "")]
+    if router is not None and ticker:
+        for item in getattr(router, "failures", []) or []:
+            if item.get("ticker") == ticker:
+                parts.extend([str(item.get("error_type") or ""), str(item.get("error_message_sanitized") or "")])
+    text = " ".join(parts).lower()
     return "ratelimit" in text or "rate limit" in text or "too many requests" in text or "429" in text
+
+
+def _fetch_fundamentals_only(ticker: str) -> dict[str, Any]:
+    import yfinance as yf
+
+    info = dict(yf.Ticker(ticker).info or {})
+    debt_to_equity = _num(info.get("debtToEquity"))
+    return {
+        "company_name": info.get("longName") or info.get("shortName") or ticker,
+        "sector": info.get("sector"),
+        "industry": info.get("industry"),
+        "market_cap": _num(info.get("marketCap")),
+        "shares_outstanding": _num(info.get("sharesOutstanding")),
+        "average_volume": _num(info.get("averageVolume")),
+        "revenue_growth": _num(info.get("revenueGrowth")),
+        "earnings_growth": _num(info.get("earningsGrowth")),
+        "gross_margin": _num(info.get("grossMargins")),
+        "operating_margin": _num(info.get("operatingMargins")),
+        "profit_margin": _num(info.get("profitMargins")),
+        "free_cash_flow": _num(info.get("freeCashflow")),
+        "free_cash_flow_ttm": _num(info.get("freeCashflow")),
+        "total_debt": _num(info.get("totalDebt")),
+        "total_cash": _num(info.get("totalCash")),
+        "debt_to_equity": debt_to_equity / 100 if debt_to_equity and debt_to_equity > 10 else debt_to_equity,
+        "return_on_equity": _num(info.get("returnOnEquity")),
+    }
 
 
 def _batch_download_history(tickers: list[str], period: str, *, batch_size: int = 40) -> dict[str, list[dict[str, Any]]]:

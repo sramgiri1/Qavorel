@@ -16,6 +16,11 @@ class TradingCalendarTests(unittest.TestCase):
         self.assertFalse(trading)
         self.assertEqual("market_holiday", reason)
 
+    def test_trading_calendar_skips_2027_new_year(self):
+        trading, reason = is_trading_day(date(2027, 1, 1), load_config())
+        self.assertFalse(trading)
+        self.assertEqual("market_holiday", reason)
+
     def test_trading_calendar_allows_weekdays_and_force_override(self):
         config = load_config()
         trading, reason = is_trading_day(date(2026, 1, 2), config)

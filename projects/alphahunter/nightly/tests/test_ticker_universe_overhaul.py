@@ -578,22 +578,43 @@ def test_daily_bar_freshness_uses_completed_trading_session():
     monday_evening = datetime(2026, 12, 28, 21, 25, tzinfo=ZoneInfo("America/New_York"))
     assert latest_completed_session(monday_evening).isoformat() == "2026-12-28"
     assert daily_bar_is_fresh("2026-12-28", now=monday_evening) is True
-    cleaned = sanitize_price_history(
+    repaired = sanitize_price_history(
         [
             {"date": "2026-12-24", "open": 10, "high": 11, "low": 9, "close": 10.5, "volume": 1000},
             {"date": "2026-12-28", "open": 10.6, "high": 11.2, "low": 10.4, "close": None, "volume": 1100},
         ],
-        fallback_close=10.8,
+        session_quote=10.8,
+        session_quote_date="2026-12-28",
     )
-    assert cleaned[-1]["close"] == 10.8
-    incomplete = sanitize_price_history(
+    assert repaired[-1]["close"] == 10.8
+    dropped = sanitize_price_history(
         [
             {"date": "2026-12-24", "open": 10, "high": 11, "low": 9, "close": 10.5, "volume": 1000},
-            {"date": "2026-12-28", "open": None, "high": None, "low": None, "close": None, "volume": 1100},
+            {"date": "2026-12-28", "open": 10.6, "high": 11.2, "low": 10.4, "close": None, "volume": 1100},
         ]
     )
-    assert incomplete[-1]["date"] == "2026-12-28"
-    assert incomplete[-1]["close"] == 10.5
+    assert dropped[-1]["date"] == "2026-12-24"
+    prior_quote = sanitize_price_history(
+        [
+            {"date": "2026-12-24", "open": 10, "high": 11, "low": 9, "close": 10.5, "volume": 1000},
+            {"date": "2026-12-28", "open": 10.6, "high": 11.2, "low": 10.4, "close": None, "volume": 1100},
+        ],
+        session_quote=10.5,
+        session_quote_date="2026-12-24",
+    )
+    assert prior_quote[-1]["date"] == "2026-12-24"
+    grace = datetime(2026, 12, 28, 16, 30, tzinfo=ZoneInfo("America/New_York"))
+    assert latest_completed_session(grace).isoformat() == "2026-12-24"
+    assert daily_bar_is_fresh("2026-12-24", now=grace) is True
+
+
+def test_rate_limit_detection_reads_wrapped_provider_failures():
+    from projects.alphahunter.nightly.core_watchlist.provider_refresh import _is_rate_limit
+
+    class Router:
+        failures = [{"ticker": "SHOP", "error_type": "ProviderResponseError", "error_message_sanitized": "YFRateLimitError: Too Many Requests"}]
+
+    assert _is_rate_limit(RuntimeError("all providers failed for SHOP"), router=Router(), ticker="SHOP") is True
 
 
 def test_share_count_adv_is_not_a_hard_gate(tmp_path):

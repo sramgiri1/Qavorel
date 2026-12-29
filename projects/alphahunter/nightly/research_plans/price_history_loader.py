@@ -29,7 +29,7 @@ def load_price_history_bundle(ticker: str, candidate: dict[str, Any], config: di
     use_adjusted = bool(price_config.get("use_adjusted_close", True))
     fallback_to_close = bool(price_config.get("fallback_to_close", True))
     history, source = discover_local_price_history(ticker, candidate, config)
-    history = sanitize_price_history(history, fallback_close=_float(candidate.get("latest_price") or candidate.get("current_price")))
+    history = sanitize_price_history(history)
     bundle = PriceHistoryBundle(
         ticker=ticker,
         company_name=str(candidate.get("company_name") or candidate.get("name") or ""),
