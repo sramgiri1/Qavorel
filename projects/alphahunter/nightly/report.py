@@ -29,6 +29,71 @@ BANNED_TERMS = [
 ]
 
 
+def write_compat_scanner_reports(result: dict[str, Any], output_dir: Path, *, mode: str) -> dict[str, Path]:
+    """Write the legacy scanner files expected by run_premarket after S&P nightly modes."""
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    generated_at = datetime_now()
+    summary = result.get("summary") if isinstance(result.get("summary"), dict) else {}
+    picks = list(summary.get("picks_tickers") or summary.get("deep_dive_tickers") or [])
+    payload = {
+        **brand_metadata(),
+        "generated_at": generated_at,
+        "mode": mode,
+        "tickers_loaded": int(summary.get("candidates_considered") or summary.get("top_picks_requested") or 0),
+        "tickers_scanned": int(summary.get("top_picks_complete_count") or summary.get("candidates_selected") or len(picks)),
+        "passed_filters": int(summary.get("top_picks_complete_count") or summary.get("candidates_selected") or len(picks)),
+        "failed_filters": int(summary.get("top_picks_pending_count") or 0),
+        "top_25": [{"ticker": ticker} for ticker in picks],
+        "failures": list(summary.get("errors") or []),
+        "filtered_out": [],
+        "summary": summary,
+        "output_paths": result.get("output_paths") if isinstance(result.get("output_paths"), dict) else {},
+        "disclaimer": DISCLAIMER,
+    }
+    paths = {
+        "latest_report_json": output_dir / "latest_report.json",
+        "top_25_json": output_dir / "top_25.json",
+        "run_log_json": output_dir / "run_log.json",
+        "latest_report_markdown": output_dir / "latest_report.md",
+    }
+    _write_json(paths["latest_report_json"], payload)
+    _write_json(paths["top_25_json"], payload["top_25"])
+    _write_json(
+        paths["run_log_json"],
+        {
+            "generated_at": generated_at,
+            "mode": mode,
+            "tickers_loaded": payload["tickers_loaded"],
+            "tickers_scanned": payload["tickers_scanned"],
+            "passed_filters": payload["passed_filters"],
+            "failed_filters": payload["failed_filters"],
+            "failures": payload["failures"],
+            "filtered_out": [],
+        },
+    )
+    markdown = "\n".join(
+        [
+            f"# {PRODUCT_BRAND} Nightly Scanner Report",
+            "",
+            DISCLAIMER,
+            "",
+            f"- Mode: {mode}",
+            f"- Run timestamp: {generated_at}",
+            f"- Complete picks: {', '.join(picks) or 'none'}",
+            "",
+        ]
+    )
+    paths["latest_report_markdown"].write_text(markdown, encoding="utf-8")
+    return paths
+
+
+def datetime_now() -> str:
+    from datetime import datetime, timezone
+
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
 def write_reports(result: Any, output_dir: Path) -> dict[str, Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
     payload = result.to_dict()

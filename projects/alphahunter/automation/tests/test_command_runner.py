@@ -19,6 +19,11 @@ class CommandRunnerTests(unittest.TestCase):
         self.assertEqual(0, result["exit_code"])
         self.assertIn("ok", result["stdout"])
 
+    def test_command_runner_resolves_python3_to_current_interpreter(self):
+        result = run_command("python3 -c \"import sys; print(sys.executable)\"", timeout_seconds=5)
+        self.assertTrue(result["success"])
+        self.assertIn(sys.executable, result["stdout"])
+
     def test_command_runner_captures_failure(self):
         result = run_command(f"{sys.executable} -c \"import sys; sys.exit(2)\"", timeout_seconds=5)
         self.assertFalse(result["success"])

@@ -29,7 +29,7 @@ def execution_sentiment_failures(payload: dict[str, Any]) -> list[str]:
         return failures
     request = payload.get("request") if isinstance(payload.get("request"), dict) else {}
     mode = str(request.get("execution_mode") or "")
-    if mode not in {"sandbox_preview", "sandbox_place", "production_preview", "live_canary_locked", "live_place_locked", "execution_manifest_only"}:
+    if mode not in {"sandbox_preview", "sandbox_place", "finnhub_paper", "production_preview", "live_canary_locked", "live_place_locked", "execution_manifest_only"}:
         return failures
     for ticket in payload.get("tickets", []) if isinstance(payload.get("tickets"), list) else []:
         if not isinstance(ticket, dict):

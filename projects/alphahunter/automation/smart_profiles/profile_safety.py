@@ -44,6 +44,13 @@ def validate_profile_safety(profile: SmartProfile, args: Namespace, overrides: d
             pass
         if overrides.get("broker_environment") in {"production", "production_live"}:
             blocked.append({"key": "broker_environment", "value": overrides.get("broker_environment"), "reason": "sandbox profile cannot use production broker environment"})
+    if profile.execution_mode == "finnhub_paper" or profile.profile_name in {"paper-5", "paper-refresh", "paper-performance"}:
+        if bool(getattr(args, "sandbox_paper_ready_now", False)) or bool(getattr(args, "confirm_sandbox_batch_place", False)):
+            errors.append("Finnhub paper profiles cannot place E*TRADE sandbox orders.")
+        if bool(getattr(args, "etrade_market_data", False)) and not bool(getattr(args, "disable_etrade_market_data", False)):
+            blocked.append({"key": "etrade_market_data", "value": True, "reason": "Finnhub paper mode cannot use E*TRADE market data"})
+        if overrides.get("broker_environment") in {"sandbox", "production", "production_live"}:
+            blocked.append({"key": "broker_environment", "value": overrides.get("broker_environment"), "reason": "Finnhub paper mode has no broker environment"})
     if profile.execution_mode == "production_preview":
         if bool(getattr(args, "confirm_sandbox_batch_place", False)) or bool(getattr(args, "confirm_sandbox_sell", False)):
             errors.append("prod-preview-1 cannot place sandbox orders.")

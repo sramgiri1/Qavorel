@@ -830,6 +830,14 @@ def _run_sp500_nightly_only(args: argparse.Namespace, config: dict) -> int:
         print(f"Emerging: {', '.join(summary.get('emerging_selected_tickers', [])) or 'none'}")
         print(f"Provider calls made: {summary.get('provider_calls_made', 0)}")
         output_paths = result.get("output_paths", {}) if isinstance(result.get("output_paths"), dict) else {}
+        from projects.alphahunter.nightly.report import write_compat_scanner_reports
+
+        compat_paths = write_compat_scanner_reports(
+            result,
+            Path(config.get("output_dir", "projects/alphahunter/output/nightly")),
+            mode="sp500_nightly",
+        )
+        output_paths.update({key: str(path) for key, path in compat_paths.items()})
         for key, path in output_paths.items():
             print(f"- {key}: {path}")
         return 0 if not summary.get("errors") else 1
@@ -873,7 +881,16 @@ def _run_sp500_top5_only(args: argparse.Namespace, config: dict) -> int:
         print(f"Candidates selected: {summary.get('candidates_selected', 0)}")
         print(f"Deep-dive tickers: {', '.join(summary.get('deep_dive_tickers', [])) or 'none'}")
         print(f"Provider calls made: {summary.get('provider_calls_made', 0)}")
-        for key, path in result.get("output_paths", {}).items():
+        from projects.alphahunter.nightly.report import write_compat_scanner_reports
+
+        compat_paths = write_compat_scanner_reports(
+            result,
+            Path(config.get("output_dir", "projects/alphahunter/output/nightly")),
+            mode="sp500_top5",
+        )
+        output_paths = dict(result.get("output_paths") or {})
+        output_paths.update({key: str(path) for key, path in compat_paths.items()})
+        for key, path in output_paths.items():
             print(f"- {key}: {path}")
         return 0 if not summary.get("errors") else 1
     except Exception as exc:

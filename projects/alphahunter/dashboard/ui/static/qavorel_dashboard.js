@@ -379,7 +379,7 @@ SCREENS.home = () => {
   </div>
 
   <div class="grid home-strip">
-    <div class="stat"><div class="label">Sandbox Open P/L</div><div class="value tnum ${plClass}">${escapeHtml(sandboxPL.pl || d.sandboxPL || '$0.00')}</div><div class="meta ${plClass}">${escapeHtml(sandboxPL.returnPct || d.sandboxPLPct || '0.00%')} · ${escapeHtml(String(sandboxPL.positions ?? d.open_positions ?? 0))} positions · ${freshnessBadgeFull(sandboxPL.freshness)}</div></div>
+    <div class="stat"><div class="label">${escapeHtml((DATA.portfolio && DATA.portfolio.source === 'finnhub_paper') ? 'Paper Open P/L' : 'Sandbox Open P/L')}</div><div class="value tnum ${plClass}">${escapeHtml(sandboxPL.pl || d.sandboxPL || '$0.00')}</div><div class="meta ${plClass}">${escapeHtml(sandboxPL.returnPct || d.sandboxPLPct || '0.00%')} · ${escapeHtml(String(sandboxPL.positions ?? d.open_positions ?? 0))} positions · ${freshnessBadgeFull(sandboxPL.freshness)}</div></div>
     <div class="stat"><div class="label">Live P/L</div><div class="value sm">${escapeHtml(livePL.status || 'N/A - Live Locked')}</div><div class="meta">Live Orders: ${escapeHtml(String(livePL.liveOrders ?? 0))} · Positions: ${escapeHtml(String(livePL.livePositions || 'N/A'))}</div></div>
     <div class="stat"><div class="label">SPY Live</div><div class="value tnum">${escapeHtml(money(spy.price))}</div><div class="meta ${pctClass(spy.change_pct)}">${escapeHtml(signedPct(spy.change_pct))} · ${escapeHtml(spy.provider || 'unavailable')} · ${freshnessBadgeFull(spy.freshness_status)}</div></div>
     <div class="stat"><div class="label">Orders Today</div><div class="value tnum">${escapeHtml(String(orders.sandbox_today_total ?? d.ordersPlacedToday ?? 0))}</div><div class="meta">Today sandbox total · latest run ${escapeHtml(String(orders.latest_run_placed ?? 0))} placed · live 0</div></div>
@@ -800,7 +800,7 @@ SCREENS.portfolio = () => {
   const p = DATA.portfolio;
   const positions = Array.isArray(p.positions) ? p.positions : [];
   return `
-  <div class="page-head"><h2>Portfolio</h2><p>Sandbox holdings and performance.</p></div>
+  <div class="page-head"><h2>Portfolio</h2><p>${escapeHtml(p.heading || 'Sandbox holdings and performance.')}</p></div>
   <div class="grid g-4">
     <div class="stat"><div class="label">Cost Basis</div><div class="value sm tnum">${p.costBasis}</div></div>
     <div class="stat"><div class="label">Current Value</div><div class="value sm tnum">${p.currentValue}</div></div>
@@ -826,7 +826,8 @@ SCREENS.portfolio = () => {
       <div id="portfolioGrid" class="ag-theme-quartz qavorel-ag research-grid"></div>
       <div id="portfolioGridFallback" class="grid-fallback tbl-wrap"></div>
     </div>
-  </div>`;
+  </div>
+  ${p.sandboxAvailable && p.source === 'finnhub_paper' ? `<div class="card" id="sandboxPortfolioPanel"><div class="card-head"><h3>Sandbox positions</h3><div class="right"><span class="muted">${(p.sandboxPositions || []).length} positions</span></div></div><div class="card-body"><p class="muted">Sandbox holdings remain available beside Finnhub paper positions.</p><div class="tbl-wrap"><table><thead><tr><th>Ticker</th><th>Qty</th><th>P/L</th></tr></thead><tbody>${(p.sandboxPositions || []).map(row => `<tr><td class="tick">${escapeHtml(row.ticker || '--')}</td><td>${escapeHtml(String(row.qty ?? '--'))}</td><td>${escapeHtml(row.pl || '$0.00')}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No sandbox positions found.</td></tr>'}</tbody></table></div></div></div>` : ''}`;
 };
 
 function portfolioDisplayMoney(value){

@@ -344,6 +344,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirm-sandbox-sell", action="store_true")
     parser.add_argument("--send-sandbox-sell-email", action="store_true")
     parser.add_argument("--cancel-sandbox-sell-after-place", action="store_true")
+    parser.add_argument("--finnhub-paper-ready-now", action="store_true")
+    parser.add_argument("--finnhub-paper-max-orders", type=int)
+    parser.add_argument("--finnhub-paper-quantity", type=int, default=None)
+    parser.add_argument("--finnhub-paper-refresh", action="store_true")
+    parser.add_argument("--finnhub-paper-performance", action="store_true")
+    parser.add_argument("--finnhub-paper-close")
+    parser.add_argument("--finnhub-paper-close-all", action="store_true")
+    parser.add_argument("--finnhub-paper-slippage-bps", type=float)
     parser.add_argument("--smart-nightly-config")
     parser.set_defaults(
         earnings_skip_low_price=True,
@@ -681,6 +689,11 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Rotated: {', '.join(result['rotated'])}")
             return 0 if not result.get("errors") else 1
 
+        if _finnhub_paper_utility_requested(args):
+            result = _run_finnhub_paper_utility(config, args)
+            status = "success" if int(result.get("failed_count") or 0) == 0 else "failed"
+            return _finish(config, started_at, calendar, command_result, report_paths, email_result, status, warnings, errors, digest_info, run_id=run_id, provider_mode="local-outputs-only")
+
         if _sandbox_paper_utility_requested(args):
             result = _run_sandbox_paper_utility(config, args)
             email_result = result.get("email_result", email_result) if isinstance(result.get("email_result"), dict) else email_result
@@ -919,6 +932,9 @@ def main(argv: list[str] | None = None) -> int:
                 digest_info.update(_sandbox_paper_log_fields(sandbox_paper))
                 if sandbox_paper.get("email_result"):
                     email_result = sandbox_paper["email_result"]
+            finnhub_paper = _maybe_run_finnhub_paper_pipeline(config, args, digest_result, run_id)
+            if finnhub_paper:
+                digest_info.update(_finnhub_paper_log_fields(finnhub_paper))
             production_preview = _maybe_run_production_preview_pipeline(config, args)
             if production_preview:
                 digest_info.update(_production_preview_log_fields(production_preview))
@@ -986,6 +1002,9 @@ def main(argv: list[str] | None = None) -> int:
                         errors.append(email_result.get("error_message") or "sandbox paper order email failed")
                     digest_info.update(_local_output_log_fields("local-outputs-only", scanner_invoked=False))
                     return _finish(config, started_at, calendar, command_result, report_paths, email_result, "success" if email_result.get("success", True) else "email_failed", warnings, errors, digest_info, run_id=run_id, provider_mode="local-outputs-only")
+            finnhub_paper = _maybe_run_finnhub_paper_pipeline(config, args, digest_result, run_id)
+            if finnhub_paper:
+                digest_info.update(_finnhub_paper_log_fields(finnhub_paper))
             production_preview = _maybe_run_production_preview_pipeline(config, args)
             if production_preview:
                 digest_info.update(_production_preview_log_fields(production_preview))
@@ -1164,6 +1183,9 @@ def main(argv: list[str] | None = None) -> int:
                         errors.append(email_result.get("error_message") or "sandbox paper order email failed")
                     status = "success" if email_result.get("success", True) else "email_failed"
                     return _finish(config, started_at, calendar, command_result, report_paths, email_result, status, warnings, errors, digest_info, run_id=run_id, provider_mode=provider_mode)
+            finnhub_paper = _maybe_run_finnhub_paper_pipeline(config, args, digest_result, run_id)
+            if finnhub_paper:
+                digest_info.update(_finnhub_paper_log_fields(finnhub_paper))
             production_preview = _maybe_run_production_preview_pipeline(config, args)
             if production_preview:
                 digest_info.update(_production_preview_log_fields(production_preview))
@@ -1274,6 +1296,18 @@ def _apply_market_data_provider_runtime(args: argparse.Namespace, config: dict[s
         primary = getattr(args, "market_data_primary")
         provider_config["primary_provider"] = primary
         provider_config["fallback_providers"] = [name for name in ["yfinance", "fmp", "finnhub"] if name != primary]
+    elif not enabled and bool(getattr(args, "finnhub_paper_ready_now", False) or getattr(args, "finnhub_paper_refresh", False) or getattr(args, "finnhub_paper_performance", False)):
+        # Universe research should not spend the Finnhub free-tier budget.
+        # Finnhub is reserved for company news and final paper-trading quotes.
+        provider_config["primary_provider"] = "yfinance"
+        provider_config["fallback_providers"] = ["fmp"]
+        provider_config.setdefault("enabled_providers", {}).setdefault("finnhub", {"enabled": True})
+        provider_config["enabled_providers"]["finnhub"]["enabled"] = False
+        provider_config.setdefault("field_preference", {}).setdefault("latest_price", [])
+        provider_config["field_preference"]["latest_price"] = _prefer_first(
+            [name for name in provider_config["field_preference"]["latest_price"] if name != "finnhub"],
+            "yfinance",
+        )
     if getattr(args, "max_fmp_calls", None) is not None:
         provider_config.setdefault("fmp_budget", {})["max_live_calls_per_run"] = int(args.max_fmp_calls)
     out = resolve_path("projects/alphahunter/output/nightly/provider_logs")
@@ -1385,7 +1419,10 @@ def _apply_nightly_sp500_defaults(args: argparse.Namespace, config: dict[str, An
     config["_fill_max_provider_calls"] = int(getattr(args, "fill_max_provider_calls", None) or 200)
     config["_fill_mode"] = str(getattr(args, "fill_mode", "research") or "research")
     config["_require_news_for_analysis"] = bool(getattr(args, "require_news_for_analysis", False))
-    config["_require_news_for_sandbox"] = bool(getattr(args, "require_news_for_sandbox", False) and getattr(args, "sandbox_paper_ready_now", False))
+    config["_require_news_for_sandbox"] = bool(
+        getattr(args, "require_news_for_sandbox", False)
+        and (getattr(args, "sandbox_paper_ready_now", False) or getattr(args, "finnhub_paper_ready_now", False))
+    )
     config["_news_catalyst_check_enabled"] = not bool(getattr(args, "disable_news_catalyst_check", False))
     config["_news_provider"] = getattr(args, "news_provider", "auto")
     config["_news_lookback_hours"] = int(getattr(args, "news_lookback_hours", 72) or 72)
@@ -1559,6 +1596,78 @@ def _print_smart_profile_list() -> None:
     for profile in list_profiles():
         lock = " locked" if profile.locked else ""
         print(f"- {profile.profile_name}: {profile.execution_mode}{lock} - {profile.description}")
+
+
+def _maybe_run_finnhub_paper_pipeline(config: dict[str, Any], args: argparse.Namespace, digest_result: Any, run_id: str) -> dict[str, Any]:
+    if not bool(getattr(args, "finnhub_paper_ready_now", False)):
+        return {}
+    from projects.alphahunter.trading.finnhub_paper_pipeline import run_finnhub_paper_pipeline
+
+    digest_json_path = getattr(digest_result, "json_path", None)
+    pipeline_config = dict(config)
+    pipeline_config["_run_profile"] = str(getattr(args, "smart_profile", None) or "paper-5")
+    if getattr(args, "finnhub_paper_slippage_bps", None) is not None:
+        pipeline_config["slippage_bps"] = float(args.finnhub_paper_slippage_bps)
+    payload = run_finnhub_paper_pipeline(
+        pipeline_config,
+        digest_json_path=digest_json_path,
+        run_id=run_id,
+        quantity=getattr(args, "finnhub_paper_quantity", None),
+        max_orders=getattr(args, "finnhub_paper_max_orders", None) or 5,
+        watchlist=getattr(args, "watchlist", None) or config.get("watchlist"),
+        watchlist_file=getattr(args, "watchlist_file", None) or config.get("watchlist_file"),
+        allow_unscored_fallback_pools=bool(getattr(args, "allow_unscored_fallback_pools", False)),
+    )
+    print(f"Finnhub paper session: {payload.get('placed_count', 0)} simulated buy(s), status={payload.get('status')}")
+    print("Orders: projects/alphahunter/output/trading/finnhub_paper/latest_finnhub_paper_orders.json")
+    print("Performance: projects/alphahunter/output/trading/finnhub_paper/latest_finnhub_paper_performance.html")
+    return payload
+
+
+def _finnhub_paper_log_fields(payload: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "finnhub_paper_enabled": True,
+        "finnhub_paper_status": payload.get("status"),
+        "finnhub_paper_placed_count": int(payload.get("placed_count") or 0),
+        "etrade_called": False,
+        "live_orders_placed": 0,
+        "production_endpoint_used": False,
+        "finnhub_paper_output_paths": payload.get("output_paths", {}),
+    }
+
+
+def _finnhub_paper_utility_requested(args: argparse.Namespace) -> bool:
+    return bool(
+        getattr(args, "finnhub_paper_refresh", False)
+        or getattr(args, "finnhub_paper_performance", False)
+        or getattr(args, "finnhub_paper_close", None)
+        or getattr(args, "finnhub_paper_close_all", False)
+    )
+
+
+def _run_finnhub_paper_utility(config: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
+    from projects.alphahunter.trading.finnhub_paper_pipeline import run_finnhub_paper_refresh
+    from projects.alphahunter.trading.finnhub_paper_report import render_text_summary, write_performance_report
+
+    close_tickers = []
+    raw_close = getattr(args, "finnhub_paper_close", None)
+    if raw_close:
+        close_tickers = [item.strip().upper() for item in str(raw_close).split(",") if item.strip()]
+    if getattr(args, "finnhub_paper_refresh", False) or close_tickers or getattr(args, "finnhub_paper_close_all", False):
+        result = run_finnhub_paper_refresh(
+            close_tickers=close_tickers,
+            close_all=bool(getattr(args, "finnhub_paper_close_all", False)),
+            apply_exits=True,
+            config={"slippage_bps": getattr(args, "finnhub_paper_slippage_bps", None)} if getattr(args, "finnhub_paper_slippage_bps", None) is not None else None,
+        )
+        print(f"Finnhub paper refresh: {result.get('closed_count', 0)} position(s) closed")
+        print("Performance: projects/alphahunter/output/trading/finnhub_paper/latest_finnhub_paper_performance.html")
+        return {"status": "completed", "failed_count": 0, "placed_count": 0, "output_paths": result.get("output_paths", {})}
+    report = write_performance_report()
+    print(render_text_summary(report), end="")
+    print("JSON: projects/alphahunter/output/trading/finnhub_paper/latest_finnhub_paper_performance.json")
+    print("HTML: projects/alphahunter/output/trading/finnhub_paper/latest_finnhub_paper_performance.html")
+    return {"status": "completed", "failed_count": 0, "placed_count": 0, "output_paths": report.get("output_paths", {})}
 
 
 def _maybe_run_sandbox_paper_pipeline(config: dict[str, Any], args: argparse.Namespace, digest_result: Any, run_id: str) -> dict[str, Any]:

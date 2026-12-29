@@ -177,7 +177,7 @@ def _sanitize(text: str) -> str:
 
 
 def _resolve_python_command(command_parts: list[str]) -> list[str]:
-    if command_parts and command_parts[0] == "python":
+    if command_parts and command_parts[0] in {"python", "python3"}:
         return [sys.executable, *command_parts[1:]]
     return command_parts
 

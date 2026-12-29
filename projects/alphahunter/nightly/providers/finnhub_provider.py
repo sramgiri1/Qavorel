@@ -56,11 +56,12 @@ class FinnhubProvider(NightlyDataProvider):
             return ProviderResult(False, self.provider_name, ticker, errors=[f"{type(exc).__name__}: {_sanitize(str(exc))}"], fetched_at=fetched_at)
 
     def _get_json(self, endpoint: str, params: dict[str, str]) -> Any:
+        from projects.alphahunter.trading.finnhub_http import finnhub_get_json
+
         params = dict(params)
         params["token"] = self.api_key or ""
         url = f"{self.base_url}{endpoint}?{urllib.parse.urlencode(params)}"
-        with urllib.request.urlopen(url, timeout=int(self.provider_config.get("timeouts", {}).get("per_request_seconds", 20))) as response:
-            return json.loads(response.read().decode("utf-8"))
+        return finnhub_get_json(url, timeout_seconds=int(self.provider_config.get("timeouts", {}).get("per_request_seconds", 20)))
 
 
 def _normalize_finnhub(ticker: str, profile: dict[str, Any], quote: dict[str, Any], metrics: dict[str, Any], fetched_at: str) -> TickerData:

@@ -58,6 +58,15 @@ QAVOREL_DIRECTIONAL_SIGNALS=true python3 -m projects.alphahunter.automation.run_
 
 Use the directional `signals-only`, preview, and test-email commands for low-FMP-usage verification. They read existing local outputs and should not spend provider calls.
 
+Finnhub paper trading (no E*TRADE):
+
+```bash
+python3 -m projects.alphahunter.automation.run_premarket --smart-profile paper-5
+python3 -m projects.alphahunter.automation.run_premarket --smart-profile paper-refresh
+python3 -m projects.alphahunter.automation.run_premarket --finnhub-paper-close-all
+python3 -m projects.alphahunter.automation.run_premarket --smart-profile paper-performance
+```
+
 Final validation:
 
 ```bash
