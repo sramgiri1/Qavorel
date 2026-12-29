@@ -95,13 +95,16 @@ def remaining_batch_slots(
     new_positions_today: int,
     remaining_candidates: int,
     config: dict[str, Any] | None = None,
+    max_orders: int | None = None,
+    orders_placed_this_run: int = 0,
 ) -> int:
     limits = (config or {}).get("limits", config or {})
     max_new = limits.get("sandbox_max_new_positions_per_day")
     if max_new in {None, ""}:
         max_new = 5
-    unused_slots = max(0, int(max_new) - int(new_positions_today or 0))
-    return max(0, min(unused_slots, max(0, int(remaining_candidates or 0))))
+    unused_daily_slots = max(0, int(max_new) - int(new_positions_today or 0))
+    unused_run_slots = unused_daily_slots if max_orders in {None, ""} else max(0, int(max_orders) - int(orders_placed_this_run or 0))
+    return max(0, min(unused_daily_slots, unused_run_slots, max(0, int(remaining_candidates or 0))))
 
 
 def spread_order_notional_cap(

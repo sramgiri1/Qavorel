@@ -51,13 +51,17 @@ def _index_cache_dir(directory: Path) -> dict[str, list[Path]]:
 
 def trading_session_date() -> str:
     try:
-        return datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+        from ..replay_clock import utc_now as clock_now
+
+        return clock_now().astimezone(ZoneInfo("America/New_York")).date().isoformat()
     except Exception:
         return datetime.now(timezone.utc).date().isoformat()
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    from ..replay_clock import utc_now as clock_now
+
+    return clock_now().replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def cache_payload_is_fresh(payload: dict[str, Any], *, ttl_seconds: int = DEFAULT_TTL_SECONDS, session_date: str | None = None) -> bool:
@@ -84,7 +88,9 @@ def cache_payload_is_fresh(payload: dict[str, Any], *, ttl_seconds: int = DEFAUL
             cached_at = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
             if cached_at.tzinfo is None:
                 cached_at = cached_at.replace(tzinfo=timezone.utc)
-            if datetime.now(timezone.utc) - cached_at > timedelta(seconds=ttl_seconds):
+            from ..replay_clock import utc_now as clock_now
+
+            if clock_now() - cached_at > timedelta(seconds=ttl_seconds):
                 return False
         except Exception:
             return False

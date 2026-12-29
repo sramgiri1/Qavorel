@@ -143,6 +143,11 @@ def select_sp500_top5(
         ranked.pop("eligible", None)
         ranked.pop("exclusion_reason", None)
         ranked_candidates.append(ranked)
+    previous_tickers = _previous_top5_tickers(output_dir)
+    if previous_tickers:
+        from projects.alphahunter.nightly.ranking import retain_within_band
+
+        candidates = retain_within_band(candidates, previous_tickers, score_key="top5_score", top_n=max(top_n, len(candidates)))
     selected, diversification_notes = _select_with_sector_balance(candidates, top_n)
     warnings.extend(diversification_notes)
     if len(selected) < top_n:
@@ -1850,5 +1855,19 @@ def _money(value: Any) -> str:
     return "n/a" if number is None else f"${number:.2f}"
 
 
+def _previous_top5_tickers(output_dir: str | Path) -> list[str]:
+    path = resolve_path(str(output_dir)) / "latest_sp500_top5.json"
+    if not path.exists():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    rows = payload.get("top5") if isinstance(payload, dict) else []
+    return [str(item.get("ticker") or "").upper() for item in rows or [] if isinstance(item, dict) and item.get("ticker")]
+
+
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    from ..replay_clock import utc_now
+
+    return utc_now().replace(microsecond=0).isoformat().replace("+00:00", "Z")

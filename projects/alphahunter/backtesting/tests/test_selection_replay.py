@@ -1,10 +1,12 @@
-import json
 from datetime import date, timedelta
-from pathlib import Path
 
+from projects.alphahunter.backtesting.selection_replay.constituents import constituents_as_of
 from projects.alphahunter.backtesting.selection_replay.metrics import sleeve_metrics, turnover_rate
-from projects.alphahunter.backtesting.selection_replay.replay import sample_session_dates, slice_history
+from projects.alphahunter.backtesting.selection_replay.prices import pit_history
+from projects.alphahunter.backtesting.selection_replay.replay import sample_session_dates
 from projects.alphahunter.backtesting.selection_replay.simulate import plan_entry_fill, simulate_trade
+from projects.alphahunter.nightly.ranking import retain_within_band
+from projects.alphahunter.trading.sandbox_batch_risk import remaining_batch_slots
 
 
 def _history(days: int = 30, start: float = 100.0) -> list[dict]:
@@ -26,42 +28,20 @@ def _history(days: int = 30, start: float = 100.0) -> list[dict]:
     return rows
 
 
-def test_replay_uses_unadjusted_close_for_point_in_time_price():
-    from projects.alphahunter.backtesting.selection_replay.replay import _write_pit_caches
-
-    history = _history(days=5, start=100)
-    history[-1]["close"] = 80.0
-    history[-1]["adjusted_close"] = 20.0
-    work = Path("/tmp/qavorel-pit-price-test")
-    if work.exists():
-        import shutil
-        shutil.rmtree(work)
-    _write_pit_caches(
-        work,
-        {"AAA": {"company_name": "AAA", "sector": "Tech", "price_history": history}},
-        history[-1]["date"],
-        {"sp500": ["AAA"], "emerging_seeds": [], "all": ["AAA"]},
-    )
-    payload = json.loads((work / "provider_cache" / "canonical_AAA_all.json").read_text(encoding="utf-8"))
-    assert payload["data"]["latest_price"] == 80.0
-    assert payload["data"]["price_history"][-1]["adjusted_close"] == 80.0
-
-
-def test_split_unadjust_restores_pre_split_traded_price(monkeypatch):
-    from projects.alphahunter.backtesting.selection_replay import cache as cache_mod
-
-    monkeypatch.setattr(cache_mod, "_split_events", lambda ticker: [("2021-07-20", 4.0), ("2024-06-10", 10.0)])
-    history = [{"date": "2020-01-02", "open": 6.0, "high": 6.0, "low": 6.0, "close": 6.0, "adjusted_close": 5.9, "volume": 4000}]
-    restored = cache_mod.unadjust_history_for_splits("NVDA", history)[0]
-    assert restored["close"] == 240.0
-    assert restored["volume"] == 100.0
-
-
-def test_slice_history_has_no_lookahead():
-    history = _history()
-    sliced = slice_history(history, "2024-01-10")
-    assert sliced[-1]["date"] == "2024-01-10"
-    assert all(row["date"] <= "2024-01-10" for row in sliced)
+def test_pit_history_is_continuous_and_latest_price_is_traded():
+    # Yahoo Close is split-adjusted to the latest date.
+    history = [
+        {"date": "2020-01-02", "open": 6.0, "high": 6.0, "low": 6.0, "close": 6.0, "adjusted_close": 5.9, "volume": 4000},
+        {"date": "2021-07-19", "open": 6.0, "high": 6.0, "low": 6.0, "close": 6.0, "adjusted_close": 5.9, "volume": 4000},
+        {"date": "2024-06-10", "open": 120.0, "high": 120.0, "low": 120.0, "close": 120.0, "adjusted_close": 120.0, "volume": 100},
+    ]
+    splits = [{"date": "2021-07-20", "ratio": 4.0}, {"date": "2024-06-10", "ratio": 10.0}]
+    series = pit_history(history, as_of="2021-07-19", splits=splits, already_unadjusted=False)
+    assert series[-1]["close"] == 240.0
+    assert series[0]["close"] == 240.0
+    later = pit_history(history, as_of="2024-06-10", splits=splits, already_unadjusted=False)
+    assert later[-1]["close"] == 120.0
+    assert later[0]["close"] == 6.0
 
 
 def test_sample_dates_respect_warmup_and_leave_forward_bars():
@@ -72,9 +52,10 @@ def test_sample_dates_respect_warmup_and_leave_forward_bars():
     assert dates[-1] < history[-1]["date"]
 
 
-def test_next_open_entry_and_stop_exit_include_costs():
-    history = _history(days=12, start=100)
-    history[3]["low"] = 90
+def test_entry_bar_stop_and_gap_through_fill():
+    history = _history(days=8, start=100)
+    history[1]["open"] = 100.0
+    history[1]["low"] = 90.0
     plan = {
         "ticker": "AAA",
         "plan_status": "Entry Zone Active",
@@ -88,17 +69,48 @@ def test_next_open_entry_and_stop_exit_include_costs():
     trade = simulate_trade(plan, history, as_of=history[0]["date"], horizon_days=8)
     assert trade is not None
     assert trade["exit_reason"] == "stop"
-    assert trade["entry_price"] > history[1]["open"]
-    assert trade["return_pct"] < 0
-    held = simulate_trade(
-        {**plan, "invalidation": 1, "target_2": 1000, "plan_status": "Entry Zone Active"},
-        history,
-        as_of=history[0]["date"],
-        horizon_days=21,
-        until_date=history[5]["date"],
+    assert trade["exit_date"] == history[1]["date"]
+
+    gapped = [dict(row) for row in history]
+    gapped[1]["open"] = 100.0
+    gapped[1]["low"] = 99.0
+    gapped[2]["open"] = 90.0
+    gapped[2]["low"] = 89.0
+    gap_trade = simulate_trade(plan, gapped, as_of=gapped[0]["date"], horizon_days=8)
+    assert gap_trade["exit_reason"] == "gap_stop"
+    assert gap_trade["exit_price"] < 90.0
+
+
+def test_invalid_plan_geometry_is_rejected():
+    history = _history(days=6, start=100)
+    plan = {
+        "ticker": "AAA",
+        "plan_status": "Entry Zone Active",
+        "target_2": 90,
+        "invalidation": 95,
+    }
+    assert simulate_trade(plan, history, as_of=history[0]["date"]) is None
+
+
+def test_historical_constituents_and_rank_band_and_slots():
+    members_2020 = set(constituents_as_of("2020-01-02"))
+    members_now = set(constituents_as_of("2026-12-28"))
+    assert "AAPL" in members_now
+    assert members_2020 != members_now or "AAPL" in members_2020
+    ranked = [
+        {"ticker": "NEW", "top5_score": 80.2},
+        {"ticker": "OLD", "top5_score": 80.0},
+    ]
+    kept = retain_within_band(ranked, ["OLD"], score_key="top5_score", top_n=1)
+    assert kept[0]["ticker"] == "OLD"
+    slots = remaining_batch_slots(
+        new_positions_today=2,
+        remaining_candidates=8,
+        config={"limits": {"sandbox_max_new_positions_per_day": 5}},
+        max_orders=3,
+        orders_placed_this_run=1,
     )
-    assert held["exit_reason"] == "rebalance"
-    assert held["exit_date"] == history[5]["date"]
+    assert slots == 2
 
 
 def test_turnover_and_metrics_are_computed():
@@ -112,3 +124,4 @@ def test_turnover_and_metrics_are_computed():
     assert metrics["trade_count"] == 2
     assert metrics["win_rate"] == 0.5
     assert metrics["total_return"] == 0.1
+    assert metrics["exposure"] == 0.75

@@ -196,7 +196,7 @@ def test_emerging_market_universe_prefers_non_sp500(tmp_path):
         },
         "universe": {
             "primary": "market",
-            "include_sp500": False,
+            "include_sp500": True,
             "include_existing_broad_universe": True,
             "minimum_price": 3,
             "minimum_market_cap": 500_000_000,

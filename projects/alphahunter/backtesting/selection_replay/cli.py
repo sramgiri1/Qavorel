@@ -6,7 +6,8 @@ import argparse
 import json
 from pathlib import Path
 
-from .cache import DEFAULT_CACHE_DIR, fetch_and_cache_history, unadjust_cached_histories
+from .cache import DEFAULT_CACHE_DIR, fetch_and_cache_history, universe_tickers
+from .prices import fetch_and_cache_actions
 from .replay import run_selection_replay
 
 
@@ -18,7 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR))
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
     parser.add_argument("--period", default="10y")
-    parser.add_argument("--sample-step", type=int, default=5, help="Rebalance every N trading sessions after warmup.")
+    parser.add_argument("--sample-step", type=int, default=21, help="Replay selection every N trading sessions after warmup.")
     parser.add_argument("--warmup-days", type=int, default=756)
     parser.add_argument("--skip-fetch", action="store_true")
     parser.add_argument("--max-tickers", type=int, default=0, help="Optional cap for smoke runs.")
@@ -35,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
 
             tickers = universe_tickers()["all"][: args.max_tickers]
         fetch_meta = fetch_and_cache_history(cache_dir=cache_dir, period=args.period, tickers=tickers)
-    split_meta = unadjust_cached_histories(cache_dir)
+    actions_meta = fetch_and_cache_actions(cache_dir, universe_tickers()["all"])
     result = run_selection_replay(
         cache_dir=cache_dir,
         work_dir=output_dir / "work",
@@ -43,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
         warmup_days=args.warmup_days,
     )
     result["fetch"] = fetch_meta
-    result["split_unadjust"] = split_meta
+    result["corporate_actions"] = actions_meta
     json_path = output_dir / "latest_selection_replay.json"
     md_path = output_dir / "latest_selection_replay.md"
     json_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -72,6 +73,14 @@ def _render_markdown(result: dict) -> str:
         "",
         "## SPY",
         _metrics_block(result.get("spy") or {}),
+        "",
+        "## Equal-weight universe",
+        _metrics_block(result.get("equal_weight_universe") or {}),
+        "",
+        "## Consecutive-session turnover",
+        f"- sessions: {', '.join((result.get('consecutive_turnover') or {}).get('sessions') or [])}",
+        f"- core: {(result.get('consecutive_turnover') or {}).get('core_average_turnover')}",
+        f"- emerging: {(result.get('consecutive_turnover') or {}).get('emerging_average_turnover')}",
         "",
         "## Remaining biases",
     ]

@@ -264,6 +264,15 @@ def test_expensive_stock_can_take_one_share_within_hard_caps():
         pass
 
 
+def test_remaining_slots_respect_prior_usage_and_per_run_max_orders():
+    from projects.alphahunter.trading.sandbox_batch_risk import remaining_batch_slots
+
+    config = {"limits": {"sandbox_max_new_positions_per_day": 5, "max_daily_order_notional": 1000, "max_single_order_notional": 500}}
+    assert remaining_batch_slots(new_positions_today=2, remaining_candidates=10, config=config, max_orders=3, orders_placed_this_run=0) == 3
+    assert remaining_batch_slots(new_positions_today=3, remaining_candidates=9, config=config, max_orders=3, orders_placed_this_run=1) == 2
+    assert remaining_batch_slots(new_positions_today=5, remaining_candidates=8, config=config, max_orders=5, orders_placed_this_run=1) == 0
+
+
 def test_summary_caps_come_from_risk_config():
     from projects.alphahunter.trading.sandbox_paper_pipeline import _summary_payload
 

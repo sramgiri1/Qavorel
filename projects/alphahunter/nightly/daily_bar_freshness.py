@@ -16,7 +16,12 @@ SANITIZE_STATS = {"repaired_latest_bars": 0, "dropped_latest_bars": 0}
 
 
 def ny_now(now: datetime | None = None) -> datetime:
-    current = now or datetime.now(timezone.utc)
+    if now is None:
+        from .replay_clock import utc_now
+
+        current = utc_now()
+    else:
+        current = now
     if current.tzinfo is None:
         current = current.replace(tzinfo=timezone.utc)
     return current.astimezone(ZoneInfo("America/New_York"))

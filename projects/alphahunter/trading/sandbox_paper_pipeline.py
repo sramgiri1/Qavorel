@@ -197,11 +197,14 @@ def run_sandbox_paper_pipeline(
         "risk_config": risk_config,
         "remaining_candidates": len(candidates),
         "max_orders": int(max_orders) if max_orders is not None else None,
+        "orders_placed_this_run": 0,
     }
     batch_state["remaining_slots"] = remaining_batch_slots(
         new_positions_today=batch_state["new_positions_today"],
-        remaining_candidates=batch_state["remaining_candidates"] if batch_state["max_orders"] is None else min(batch_state["remaining_candidates"], max(0, batch_state["max_orders"])),
+        remaining_candidates=batch_state["remaining_candidates"],
         config=risk_config,
+        max_orders=batch_state["max_orders"],
+        orders_placed_this_run=0,
     )
     allow_partial = bool(allow_partial_execution_batch) and not bool(require_full_execution_batch)
     automation_config = {
@@ -773,16 +776,17 @@ def _sandbox_execution_ticket_builder(
     if batch_state is not None:
         batch_state["daily_notional_used"] = float(batch_state.get("daily_notional_used") or 0.0) + float(ticket.position_notional or 0.0)
         batch_state["new_positions_today"] = int(batch_state.get("new_positions_today") or 0) + 1
+        batch_state["orders_placed_this_run"] = int(batch_state.get("orders_placed_this_run") or 0) + 1
         remaining_candidates = max(0, int(batch_state.get("remaining_candidates") or 1) - 1)
         batch_state["remaining_candidates"] = remaining_candidates
-        max_orders = batch_state.get("max_orders")
-        remaining_order_budget = remaining_candidates if max_orders is None else max(0, int(max_orders) - int(batch_state["new_positions_today"]))
         from projects.alphahunter.trading.sandbox_batch_risk import remaining_batch_slots
 
         batch_state["remaining_slots"] = remaining_batch_slots(
             new_positions_today=int(batch_state["new_positions_today"]),
-            remaining_candidates=remaining_order_budget if max_orders is not None else remaining_candidates,
+            remaining_candidates=remaining_candidates,
             config=batch_state.get("risk_config"),
+            max_orders=batch_state.get("max_orders"),
+            orders_placed_this_run=int(batch_state.get("orders_placed_this_run") or 0),
         )
     return ticket
 

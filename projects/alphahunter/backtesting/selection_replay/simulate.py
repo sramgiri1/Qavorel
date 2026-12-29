@@ -1,4 +1,4 @@
-"""Trade simulation using plan entry, stop, and target rules."""
+"""Trade simulation on one continuous price basis."""
 
 from __future__ import annotations
 
@@ -17,15 +17,31 @@ def apply_costs(price: float, *, side: str) -> float:
     return price * (1.0 - slip - fee)
 
 
-def next_bar(history: list[dict[str, Any]], as_of: str) -> dict[str, Any] | None:
-    for row in history:
-        if str(row.get("date") or "") > as_of:
-            return row
-    return None
-
-
 def bars_after(history: list[dict[str, Any]], as_of: str) -> list[dict[str, Any]]:
     return [row for row in history if str(row.get("date") or "") > as_of]
+
+
+def plan_is_valid(plan: dict[str, Any], entry: float) -> bool:
+    stop = _num(plan.get("invalidation_level") or plan.get("invalidation"))
+    target = _num(plan.get("target_2") or plan.get("target_1"))
+    if stop is None or target is None:
+        return False
+    return stop < entry < target
+
+
+def plan_horizon_days(plan: dict[str, Any]) -> int:
+    for key in ("review_window_days", "horizon_days"):
+        value = plan.get(key)
+        try:
+            if value not in {None, ""}:
+                return max(1, int(value))
+        except (TypeError, ValueError):
+            pass
+    text = str(plan.get("time_horizon") or "")
+    digits = [int(part) for part in text.replace("-", " ").split() if part.isdigit()]
+    if digits:
+        return max(digits)
+    return 21
 
 
 def plan_entry_fill(plan: dict[str, Any], future_bars: list[dict[str, Any]], *, wait_sessions: int = 10) -> dict[str, Any] | None:
@@ -69,7 +85,7 @@ def simulate_trade(
     history: list[dict[str, Any]],
     *,
     as_of: str,
-    horizon_days: int = 21,
+    horizon_days: int | None = None,
     until_date: str | None = None,
 ) -> dict[str, Any] | None:
     future = bars_after(history, as_of)
@@ -78,34 +94,61 @@ def simulate_trade(
     fill = plan_entry_fill(plan, future)
     if not fill:
         return None
+    raw_entry = float(fill["raw_price"])
+    if not plan_is_valid(plan, raw_entry):
+        return None
     invalidation = _num(plan.get("invalidation_level") or plan.get("invalidation"))
     target = _num(plan.get("target_2") or plan.get("target_1"))
-    started = False
+    horizon = horizon_days if horizon_days is not None else plan_horizon_days(plan)
     hold = 0
     exit_price = None
     exit_date = None
     exit_reason = "horizon"
+    started = False
     for bar in future:
         if str(bar.get("date")) < str(fill["date"]):
             continue
-        if not started:
-            started = True
-            continue
-        hold += 1
+        opn = _num(bar.get("open")) or _num(bar.get("close"))
         low = _num(bar.get("low"))
         high = _num(bar.get("high"))
         close = _num(bar.get("adjusted_close") or bar.get("close"))
+        if not started:
+            started = True
+            # Include the entry bar: a same-bar stop or gap through the stop exits immediately.
+            if invalidation is not None and opn is not None and opn <= invalidation:
+                exit_price = apply_costs(opn, side="sell")
+                exit_date = bar["date"]
+                exit_reason = "gap_stop"
+                break
+            if invalidation is not None and low is not None and low <= invalidation:
+                exit_price = apply_costs(invalidation, side="sell")
+                exit_date = bar["date"]
+                exit_reason = "stop"
+                break
+            if target is not None and high is not None and high >= target:
+                exit_price = apply_costs(target, side="sell")
+                exit_date = bar["date"]
+                exit_reason = "target"
+                break
+            continue
+        hold += 1
+        if invalidation is not None and opn is not None and opn <= invalidation:
+            exit_price = apply_costs(opn, side="sell")
+            exit_date = bar["date"]
+            exit_reason = "gap_stop"
+            break
         if invalidation is not None and low is not None and low <= invalidation:
             exit_price = apply_costs(invalidation, side="sell")
             exit_date = bar["date"]
             exit_reason = "stop"
             break
         if target is not None and high is not None and high >= target:
-            exit_price = apply_costs(target, side="sell")
+            raw = opn if opn is not None and opn >= target else target
+            exit_price = apply_costs(raw, side="sell")
             exit_date = bar["date"]
             exit_reason = "target"
             break
-        if hold >= horizon_days and close is not None:
+        if hold >= horizon and close is not None:
             exit_price = apply_costs(close, side="sell")
             exit_date = bar["date"]
             exit_reason = "horizon"
@@ -113,9 +156,11 @@ def simulate_trade(
         if until_date and str(bar.get("date") or "")[:10] >= until_date and close is not None:
             exit_price = apply_costs(close, side="sell")
             exit_date = bar["date"]
-            exit_reason = "rebalance"
+            exit_reason = "end_of_window"
             break
     if exit_price is None:
+        if not future:
+            return None
         last = future[-1]
         close = _num(last.get("adjusted_close") or last.get("close"))
         if close is None:
@@ -134,6 +179,7 @@ def simulate_trade(
         "entry_rule": fill["rule"],
         "exit_reason": exit_reason,
         "return_pct": round(ret, 6),
+        "horizon_days": horizon,
         "plan_status": plan.get("plan_status") or plan.get("plan_actionability_label") or plan.get("pre_breakout_stage"),
     }
 

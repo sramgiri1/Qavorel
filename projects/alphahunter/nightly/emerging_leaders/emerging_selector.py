@@ -69,6 +69,11 @@ def select_emerging_leaders(config: dict[str, Any] | None = None, *, top_n: int 
         ranked["rank"] = index
         ranked["rank_before_sector_balance"] = index
         ranked_candidates.append(ranked)
+    previous_tickers = _previous_emerging_tickers(config)
+    if previous_tickers:
+        from projects.alphahunter.nightly.ranking import retain_within_band
+
+        candidates = retain_within_band(candidates, previous_tickers, score_key="emerging_score", top_n=max(top_n, len(candidates)))
     selected, sector_notes = _select_emerging_final(candidates, top_n, universe=universe, config=config)
     for index, item in enumerate(selected, start=1):
         item["rank"] = index
@@ -172,9 +177,10 @@ def _eligible_rows(rows: list[dict[str, Any]], config: dict[str, Any], *, univer
     min_market_cap = float(universe_config.get("minimum_market_cap", 500_000_000) or 500_000_000)
     max_market_cap = _num(universe_config.get("maximum_market_cap"))
     mode = str(universe or universe_config.get("primary") or "market").lower()
-    include_sp500 = bool(universe_config.get("include_sp500", False))
-    if mode in {"sp500", "core50"}:
-        include_sp500 = True
+    # Market, all, and sandbox sp500_plus_emerging stay non-S&P even if a copied
+    # config still says include_sp500=true. Only explicit sp500/core50 universes
+    # keep S&P members.
+    include_sp500 = mode in {"sp500", "core50"}
     result = []
     for row in rows:
         price = _num(row.get("latest_price"))
@@ -204,7 +210,7 @@ def _select_emerging_final(
 ) -> tuple[list[dict[str, Any]], list[str]]:
     universe_config = config.get("universe", {}) if isinstance(config.get("universe"), dict) else {}
     mode = str(universe or universe_config.get("primary") or "market").lower()
-    prefer_non_sp500 = mode not in {"sp500", "core50"} and not bool(universe_config.get("include_sp500", False))
+    prefer_non_sp500 = mode not in {"sp500", "core50"}
     notes: list[str] = []
     pool = candidates
     if prefer_non_sp500:
@@ -283,5 +289,25 @@ def _num(value: Any) -> float | None:
         return None
 
 
+def _previous_emerging_tickers(config: dict[str, Any]) -> list[str]:
+    output = config.get("output", {}) if isinstance(config.get("output"), dict) else {}
+    path_value = output.get("latest_emerging_leaders_json") or "projects/alphahunter/output/nightly/emerging_leaders/latest_emerging_leaders.json"
+    from ..config import resolve_path
+
+    path = resolve_path(path_value)
+    if not path.exists():
+        return []
+    try:
+        import json
+
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    rows = payload.get("emerging_leaders") if isinstance(payload, dict) else []
+    return [str(item.get("ticker") or "").upper() for item in rows or [] if isinstance(item, dict) and item.get("ticker")]
+
+
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    from ..replay_clock import utc_now
+
+    return utc_now().replace(microsecond=0).isoformat().replace("+00:00", "Z")
