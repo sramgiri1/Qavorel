@@ -187,7 +187,9 @@ def build_sandbox_paper_ticket(
 
     risk_config = config or load_sandbox_risk_config() or DEFAULT_TRADE_CONFIG
     limits = risk_config.get("limits", risk_config)
-    max_new = limits.get("sandbox_max_new_positions_per_day", limits.get("max_new_positions_per_day"))
+    max_new = limits.get("sandbox_max_new_positions_per_day")
+    if max_new in {None, ""}:
+        max_new = 5
     if max_new not in {None, ""} and int(new_positions_today) >= int(max_new):
         raise BrokerOrderError("max_new_positions_per_day")
     limit_preview = current if "breakout" in _status(candidate).lower() else min(current, entry_high)

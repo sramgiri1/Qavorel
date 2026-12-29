@@ -47,8 +47,10 @@ def evaluate_core_eligibility(
         reasons.append("missing_price")
     elif latest_price < float(min_price or 0):
         reasons.append("price_below_minimum")
+    require_market_cap = bool(eligibility.get("require_market_cap", False))
     if market_cap is None:
-        reasons.append("missing_market_cap")
+        if require_market_cap:
+            reasons.append("missing_market_cap")
     elif market_cap < float(min_cap or 0):
         reasons.append("market_cap_below_minimum")
     if price_history_days < min_history:

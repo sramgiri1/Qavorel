@@ -1588,6 +1588,7 @@ def _maybe_run_sandbox_paper_pipeline(config: dict[str, Any], args: argparse.Nam
         require_full_execution_batch=bool(getattr(args, "require_full_execution_batch", False)),
         allow_unscored_fallback_pools=bool(getattr(args, "allow_unscored_fallback_pools", False)),
         watchlist=getattr(args, "watchlist", None) or config.get("watchlist"),
+        watchlist_file=getattr(args, "watchlist_file", None) or config.get("watchlist_file"),
     )
     return payload
 

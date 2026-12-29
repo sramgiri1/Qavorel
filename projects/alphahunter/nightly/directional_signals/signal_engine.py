@@ -161,6 +161,16 @@ class DirectionalSignalEngine:
         latest_report = _read_json(inputs.get("latest_report_json"), {}, self.warnings, "latest report")
         brain_candidates = _read_json(inputs.get("brain_v2_top_25_json"), [], self.warnings, "Brain v2 Top 25")
         top25_candidates = _read_json(inputs.get("top_25_json"), [], self.warnings, "Top 25")
+        analysis_universe = _read_json(inputs.get("analysis_universe_json"), {}, self.warnings, "analysis universe") if inputs.get("analysis_universe_json") else {}
+        core_watchlist = _read_json(inputs.get("core_watchlist_json"), {}, self.warnings, "core watchlist") if inputs.get("core_watchlist_json") else {}
+        analysis_rows = []
+        if isinstance(analysis_universe, dict):
+            analysis_rows = analysis_universe.get("candidates") or analysis_universe.get("top_25") or []
+        core_rows = []
+        if isinstance(core_watchlist, dict):
+            core_rows = core_watchlist.get("selected") or core_watchlist.get("records") or []
+        if not top25_candidates:
+            top25_candidates = analysis_rows or core_rows
         if not brain_candidates:
             brain_candidates = latest_report.get("top_25", []) if isinstance(latest_report, dict) else []
         if not top25_candidates:
@@ -186,6 +196,8 @@ class DirectionalSignalEngine:
             source_rows=[
                 ("brain_v2_top_25", brain_candidates, inputs.get("brain_v2_top_25_json")),
                 ("top_25", top25_candidates, inputs.get("top_25_json")),
+                ("analysis_universe", analysis_rows, inputs.get("analysis_universe_json")),
+                ("core_watchlist", core_rows, inputs.get("core_watchlist_json")),
                 ("latest_report", latest_report_candidates, inputs.get("latest_report_json")),
                 ("review_queue", review_queue, inputs.get("review_queue_json")),
                 ("candidate_diagnostics", _diagnostic_rows(diagnostics_payload), inputs.get("candidate_diagnostics_json")),

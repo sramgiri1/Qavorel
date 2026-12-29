@@ -4,8 +4,11 @@ from pathlib import Path
 
 from projects.alphahunter.nightly.core_watchlist.core_watchlist_builder import build_core_watchlist
 from projects.alphahunter.nightly.core_watchlist.nightly_bootstrap import NightlyBootstrapError, bootstrap_sp500_nightly_inputs, missing_nightly_inputs
+from projects.alphahunter.nightly.core_watchlist.provider_cache_loader import load_provider_cache
+from projects.alphahunter.nightly.core_watchlist.provider_refresh import refresh_universe_provider_data
 from projects.alphahunter.nightly.emerging_leaders.emerging_selector import select_emerging_leaders
 from projects.alphahunter.nightly.emerging_leaders.emerging_universe import load_emerging_context
+from projects.alphahunter.nightly.run import main as nightly_main
 from core_watchlist_test_helpers import make_core_config, price_history
 
 
@@ -173,8 +176,182 @@ def test_bootstrap_fails_fast_when_inputs_missing_and_unbuildable(tmp_path, monk
     monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.nightly_bootstrap.run_directional_signals", boom)
     monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.nightly_bootstrap.run_technical_indicators", boom)
     monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.nightly_bootstrap.run_research_plans", boom)
+    monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.nightly_bootstrap.refresh_universe_provider_data", boom)
     try:
-        bootstrap_sp500_nightly_inputs(paths=missing)
+        bootstrap_sp500_nightly_inputs(paths=missing, provider_mode="cache-only")
         raise AssertionError("expected bootstrap failure")
     except NightlyBootstrapError as exc:
         assert "provider cache" in str(exc).lower() or "missing" in str(exc).lower()
+
+
+def test_cache_loader_prefers_file_with_price_history_and_market_cap(tmp_path):
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    (cache_dir / "etrade_AAA_quote.json").write_text(json.dumps({"data": {"ticker": "AAA", "latest_price": 10}}), encoding="utf-8")
+    (cache_dir / "yfinance_AAA_all_5y.json").write_text(
+        json.dumps({"data": {"ticker": "AAA", "latest_price": 120, "market_cap": 20_000_000_000, "price_history": price_history()}}),
+        encoding="utf-8",
+    )
+    data, path = load_provider_cache("AAA", cache_dir)
+    assert data["market_cap"] == 20_000_000_000
+    assert len(data["price_history"]) >= 756
+    assert path.endswith("yfinance_AAA_all_5y.json")
+
+
+def test_missing_market_cap_does_not_wipe_core_universe(tmp_path):
+    fixture = make_core_config(tmp_path)
+    cache_dir = Path(fixture["config"]["input_files"]["provider_cache_dir"])
+    payload = json.loads((cache_dir / "yfinance_AAA_all_1y.json").read_text(encoding="utf-8"))
+    payload["data"].pop("market_cap", None)
+    (cache_dir / "yfinance_AAA_all_1y.json").write_text(json.dumps(payload), encoding="utf-8")
+    result = build_core_watchlist(fixture["config"])
+    aaa = next(row for row in result["records"] if row["ticker"] == "AAA")
+    assert aaa["eligible"] is True
+    assert "market_cap_unavailable" in aaa["warnings"]
+
+
+def test_non_sp500_watchlist_and_manual_include_use_emerging_gates(tmp_path):
+    fixture = make_core_config(tmp_path)
+    cache_dir = Path(fixture["config"]["input_files"]["provider_cache_dir"])
+    grow = {
+        "data": {
+            "ticker": "GROW",
+            "company_name": "Grow Co",
+            "sector": "Information Technology",
+            "latest_price": 25.0,
+            "market_cap": 800_000_000,
+            "price_history": price_history(days=80, start=25.0, volume=2_000_000),
+        }
+    }
+    (cache_dir / "yfinance_GROW_all_1y.json").write_text(json.dumps(grow), encoding="utf-8")
+    include = tmp_path / "manual_include.csv"
+    include.write_text("ticker,reason,added_at,notes\nGROW,manual,2026-01-01,user include\n", encoding="utf-8")
+    fixture["config"]["input_files"]["manual_include_csv"] = str(include)
+    fixture["config"]["watchlist"] = "AAA,GROW"
+    result = build_core_watchlist(fixture["config"])
+    tickers = {row["ticker"] for row in result["records"]}
+    assert "GROW" in tickers
+    assert "AAA" in tickers
+
+
+def test_bootstrap_cli_flags_exist():
+    import argparse
+    from projects.alphahunter.nightly.run import main as _unused
+    from projects.alphahunter.nightly import run as nightly_run
+    parser = argparse.ArgumentParser()
+    # Flags named in the bootstrap hint must exist on the nightly CLI.
+    try:
+        nightly_main(["--help"])
+    except SystemExit as exc:
+        assert exc.code == 0
+    source = Path(nightly_run.__file__).read_text(encoding="utf-8")
+    for flag in ("--nightly-sp500", "--core-watchlist", "--directional-signals", "--technical-indicators", "--research-plans", "--refresh-sp500-constituents"):
+        assert flag in source
+
+
+def test_fresh_checkout_bootstrap_fetches_provider_data_and_builds_universe(tmp_path, monkeypatch):
+    cache_dir = tmp_path / "provider_cache"
+    cache_dir.mkdir()
+    core_out = tmp_path / "core"
+    core_out.mkdir()
+    seed = tmp_path / "seed.csv"
+    expanded = tmp_path / "expanded.csv"
+    seed.write_text("ticker,name_optional\nGROW,Grow Co\n", encoding="utf-8")
+    expanded.write_text("ticker,name_optional,source,notes\n", encoding="utf-8")
+    constituents = tmp_path / "sp500.json"
+    constituents.write_text(json.dumps({"constituents": [{"symbol": "AAA", "name": "AAA Corp", "sector": "Information Technology"}]}), encoding="utf-8")
+    config = {
+        "input_files": {
+            "cached_sp500_constituents_json": str(constituents),
+            "provider_cache_dir": str(cache_dir),
+            "universe_seed_csv": str(seed),
+            "expanded_universe_seed_csv": str(expanded),
+            "previous_core_watchlist_json": str(core_out / "latest_core_watchlist.json"),
+            "technical_signals_json": str(tmp_path / "technical.json"),
+        },
+        "output": {
+            "core_watchlist_json": str(core_out / "latest_core_watchlist.json"),
+            "core_watchlist_csv": str(core_out / "latest_core_watchlist.csv"),
+            "core_watchlist_md": str(core_out / "latest_core_watchlist.md"),
+            "core_watchlist_summary_json": str(core_out / "latest_core_watchlist_summary.json"),
+            "core_watchlist_universe_txt": str(core_out / "core_50_universe.txt"),
+        },
+        "eligibility": {"minimum_price_history_days": 756, "minimum_median_dollar_volume_63d": 1, "minimum_median_dollar_volume_252d": 1, "minimum_average_daily_volume_63d": 1, "minimum_price": 1, "minimum_market_cap": 1},
+        "target_count": 1,
+        "sector_balancing": {"enabled": False},
+        "turnover_control": {"enabled": False},
+    }
+    config_path = tmp_path / "core_config.json"
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    fetched = []
+
+    class FakeTicker:
+        def __init__(self, ticker):
+            self.ticker = ticker
+        def to_dict(self):
+            history = price_history(days=800, start=40.0 if self.ticker == "GROW" else 120.0, volume=5_000_000)
+            return {
+                "ticker": self.ticker,
+                "company_name": f"{self.ticker} Corp",
+                "sector": "Information Technology",
+                "latest_price": history[-1]["close"],
+                "market_cap": 20_000_000_000 if self.ticker == "AAA" else 800_000_000,
+                "price_history": history,
+                "primary_provider": "mock",
+            }
+
+    def fake_fetch(ticker, period="5y"):
+        fetched.append((ticker, period))
+        return FakeTicker(ticker)
+
+    paths = {
+        "core_watchlist": str(core_out / "latest_core_watchlist.json"),
+        "directional_signals": str(tmp_path / "directional.json"),
+        "technical_signals": str(tmp_path / "technical.json"),
+        "research_plans": str(tmp_path / "plans.json"),
+    }
+
+    def write_stub(path_key):
+        def _inner(*args, **kwargs):
+            Path(paths[path_key]).write_text(json.dumps({"generated_at": "2099-01-01T00:00:00Z", "signals": [], "cards": [], "composites": []}), encoding="utf-8")
+            return {"output_paths": {}}
+        return _inner
+
+    monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.nightly_bootstrap.run_directional_signals", write_stub("directional_signals"))
+    monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.nightly_bootstrap.run_technical_indicators", write_stub("technical_signals"))
+    monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.nightly_bootstrap.run_research_plans", write_stub("research_plans"))
+    monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.core_watchlist_integration.load_core_watchlist_config", lambda path=None: config)
+    monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.nightly_bootstrap.load_core_watchlist_config", lambda path=None: config)
+    monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.provider_refresh.load_sp500_constituents", lambda cfg: ([type("C", (), {"ticker": "AAA"})()], {}))
+    monkeypatch.setattr("projects.alphahunter.nightly.core_watchlist.provider_refresh._load_seed_rows", lambda inputs, cfg: [{"ticker": "GROW", "company_name": "Grow Co"}])
+
+    result = bootstrap_sp500_nightly_inputs(
+        core_config_path=config_path,
+        paths=paths,
+        provider_mode="live",
+        fetch_ticker=fake_fetch,
+        force=True,
+    )
+    assert fetched
+    assert all(period == "5y" for _ticker, period in fetched)
+    core = json.loads(Path(paths["core_watchlist"]).read_text(encoding="utf-8"))
+    assert core["summary"]["selected_count"] >= 1
+    context = load_emerging_context(
+        {
+            "input_files": {
+                "core_watchlist_json": paths["core_watchlist"],
+                "provider_cache_dir": str(cache_dir),
+                "universe_seed_csv": str(seed),
+                "expanded_universe_seed_csv": str(expanded),
+            },
+            "universe": {"primary": "market", "include_existing_broad_universe": True, "minimum_price": 3, "minimum_market_cap": 1, "minimum_average_dollar_volume_20d": 1, "minimum_price_history_days": 60},
+        },
+        universe="market",
+    )
+    tickers = {row["ticker"] for row in context["core_rows"]}
+    assert "AAA" in tickers
+    assert "GROW" in tickers
+    grow = next(row for row in context["core_rows"] if row["ticker"] == "GROW")
+    assert grow["emerging_rank_score"] != 50.0
+    assert result["provider_refresh"]["fetched"] >= 1
+

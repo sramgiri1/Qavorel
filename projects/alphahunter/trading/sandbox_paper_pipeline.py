@@ -148,6 +148,7 @@ def run_sandbox_paper_pipeline(
     require_full_execution_batch: bool = False,
     allow_unscored_fallback_pools: bool = False,
     watchlist: str | list[str] | None = None,
+    watchlist_file: str | None = None,
 ) -> dict[str, Any]:
     run_id = run_id or _run_id()
     started_at = _now()
@@ -162,6 +163,10 @@ def run_sandbox_paper_pipeline(
     from projects.alphahunter.trading.execution_fill.execution_candidate_loader import filter_candidates_for_sections
     from projects.alphahunter.trading.sandbox_batch_risk import daily_sandbox_usage, load_sandbox_risk_config
 
+    if watchlist:
+        automation_config = {**automation_config, "watchlist": watchlist}
+    if watchlist_file:
+        automation_config = {**automation_config, "watchlist_file": watchlist_file}
     controls = load_watchlist_controls(automation_config)
     watchlist_tickers = parse_watchlist_tickers(watchlist) or list(controls.get("watchlist") or [])
     excluded_tickers = list(controls.get("excluded_tickers") or [])
@@ -183,7 +188,7 @@ def run_sandbox_paper_pipeline(
                 candidate["row"]["_quantity_override"] = int(quantity)
                 candidate["row"]["quantity_source"] = "user_cli_flag"
     risk_config = load_sandbox_risk_config()
-    usage = daily_sandbox_usage()
+    usage = daily_sandbox_usage(fail_closed=bool(confirm_place and not preview_only))
     batch_state = {
         "daily_notional_used": float(usage.get("daily_notional_used") or 0.0),
         "new_positions_today": int(usage.get("new_positions_today") or 0),
@@ -592,6 +597,10 @@ def _summary_payload(
         "execution_ticket_count": (execution_fill or {}).get("execution_ticket_count"),
         "execution_candidate_attempt_limit": (execution_fill or {}).get("execution_candidate_attempt_limit"),
         "candidate_producers": (execution_fill or {}).get("candidate_producers", []),
+        "daily_notional_cap": 1000,
+        "max_single_order_notional": 500,
+        "effective_max_orders_from_daily_notional": 2,
+        "daily_notional_limit_note": "Default max_single_order_notional is $500 and max_daily_order_notional is $1,000, so a full-size sandbox batch can place at most two orders per America/New_York trading day unless tickets are sized below the single-order cap.",
     }
 
 

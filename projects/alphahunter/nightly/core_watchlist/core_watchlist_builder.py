@@ -9,7 +9,8 @@ from typing import Any
 
 from ..config import resolve_path
 from .core_watchlist_types import CoreWatchlistRecord, SP500Constituent
-from .eligibility import evaluate_core_eligibility
+from .eligibility import average_dollar_volume, evaluate_core_eligibility, evaluate_emerging_eligibility
+from .provider_cache_loader import load_provider_cache
 from .liquidity_scoring import score_liquidity
 from .quality_scoring import score_quality
 from .sector_balancer import balance_sectors
@@ -38,7 +39,7 @@ def build_core_watchlist(config: dict[str, Any], *, target_count: int | None = N
                 company_name=include_row.get("name_optional") or include_row.get("company_name") or ticker,
                 sector="Unknown",
                 industry="",
-                source="manual_include",
+                source="custom_watchlist" if ticker in set(controls.get("watchlist") or []) else "manual_include",
             )
     constituents = [constituent_by_ticker[ticker] for ticker in allowed_tickers if ticker in constituent_by_ticker]
     technical = _load_json(config.get("input_files", {}).get("technical_signals_json"))
@@ -71,19 +72,32 @@ def build_core_watchlist(config: dict[str, Any], *, target_count: int | None = N
         market_data_present = bool(cache_path) and bool(price_history or latest_price is not None or market_cap is not None)
         if not cache_path:
             record_warnings.append("missing local provider cache")
-        exclusion_reasons = evaluate_core_eligibility(
-            latest_price=latest_price,
-            market_cap=market_cap,
-            price_history_days=len(price_history),
-            median_dollar_volume_63d=liquidity.median_dollar_volume_63d,
-            median_dollar_volume_252d=liquidity.median_dollar_volume_252d,
-            average_volume_63d=liquidity.average_volume_63d,
-            market_data_present=market_data_present,
-            config=config,
-        )
+        is_sp500 = constituent.source not in {"manual_include", "custom_watchlist"}
+        if is_sp500:
+            exclusion_reasons = evaluate_core_eligibility(
+                latest_price=latest_price,
+                market_cap=market_cap,
+                price_history_days=len(price_history),
+                median_dollar_volume_63d=liquidity.median_dollar_volume_63d,
+                median_dollar_volume_252d=liquidity.median_dollar_volume_252d,
+                average_volume_63d=liquidity.average_volume_63d,
+                market_data_present=market_data_present,
+                config=config,
+            )
+        else:
+            exclusion_reasons = evaluate_emerging_eligibility(
+                latest_price=latest_price,
+                market_cap=market_cap,
+                price_history_days=len(price_history),
+                average_dollar_volume_20d=average_dollar_volume(price_history, 20),
+                market_data_present=market_data_present,
+                config={"universe": {"minimum_price": 3, "minimum_market_cap": 500_000_000, "minimum_price_history_days": 60, "minimum_average_dollar_volume_20d": 10_000_000}},
+            )
+        if market_cap is None and market_data_present:
+            record_warnings.append("market_cap_unavailable")
         if exclusion_reasons:
             record_warnings.extend(exclusion_reasons)
-        elif len(price_history) < int(config.get("eligibility", {}).get("minimum_price_history_days", 756)):
+        elif is_sp500 and len(price_history) < int(config.get("eligibility", {}).get("minimum_price_history_days", 756)):
             record_warnings.append("local price history below configured minimum")
         record_warnings.extend(liquidity.warnings + track.warnings + quality.warnings + technical_volume.warnings)
         record = CoreWatchlistRecord(
@@ -91,7 +105,7 @@ def build_core_watchlist(config: dict[str, Any], *, target_count: int | None = N
             company_name=provider_data.get("company_name") or constituent.company_name,
             sector=_normalize_sector(provider_data.get("sector") or constituent.sector),
             industry=provider_data.get("industry") or constituent.industry,
-            sp500_member=constituent.source != "manual_include",
+            sp500_member=constituent.source not in {"manual_include", "custom_watchlist"},
             sp500_source=constituent.source,
             market_cap=market_cap,
             latest_price=latest_price,
@@ -184,17 +198,8 @@ def _summary(config: dict[str, Any], generated_at: str, records: list[CoreWatchl
 
 
 def _load_provider_cache(ticker: str, config: dict[str, Any]) -> tuple[dict[str, Any], str]:
-    cache_dir = resolve_path(config.get("input_files", {}).get("provider_cache_dir", "projects/alphahunter/output/nightly/provider_cache"))
-    paths = sorted(cache_dir.glob(f"*_{ticker}_*.json"), key=lambda path: path.stat().st_mtime if path.exists() else 0, reverse=True)
-    for path in paths:
-        try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            continue
-        data = payload.get("data", payload) if isinstance(payload, dict) else {}
-        if isinstance(data, dict):
-            return data, str(path)
-    return {}, ""
+    cache_dir = config.get("input_files", {}).get("provider_cache_dir", "projects/alphahunter/output/nightly/provider_cache")
+    return load_provider_cache(ticker, cache_dir)
 
 
 def _load_json(path_value: str | None) -> dict[str, Any]:

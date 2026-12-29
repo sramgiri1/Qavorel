@@ -9,6 +9,7 @@ from typing import Any
 
 from ..config import resolve_path
 from ..core_watchlist.eligibility import average_dollar_volume, evaluate_emerging_eligibility
+from ..core_watchlist.provider_cache_loader import load_provider_cache
 from ..core_watchlist.watchlist_controls import filter_rows_by_controls, load_watchlist_controls, normalize_ticker
 
 
@@ -24,6 +25,15 @@ def load_emerging_context(config: dict[str, Any], *, universe: str | None = None
     catalysts = _load_json(inputs.get("catalysts_json", "projects/alphahunter/output/nightly/news/latest_catalysts.json"), warnings, errors)
     freshness = _load_json(inputs.get("freshness_json", "projects/alphahunter/output/nightly/freshness/latest_freshness.json"), warnings, errors)
     rows = core_rows(core)
+    for row in rows:
+        if row.get("emerging_rank_score") in {None, ""}:
+            history = price_history_from_core(row)
+            row["emerging_rank_score"] = _emerging_rank_score(
+                _num(row.get("latest_price")),
+                history,
+                _num(row.get("median_dollar_volume_63d")) or average_dollar_volume(history, 20),
+                _num(row.get("market_cap")),
+            )
     universe_meta = {"broad_universe_merged": False, "broad_universe_added": 0, "broad_universe_excluded": []}
     if _should_merge_broad_universe(config, universe):
         rows, universe_meta = merge_broad_universe(rows, config, warnings)
@@ -65,7 +75,7 @@ def merge_broad_universe(core_rows_in: list[dict[str, Any]], config: dict[str, A
         ticker = normalize_ticker(seed.get("ticker"))
         if not ticker or ticker in existing:
             continue
-        provider_data, cache_path = _load_provider_cache(ticker, cache_dir)
+        provider_data, cache_path = load_provider_cache(ticker, cache_dir)
         history = provider_data.get("price_history", []) if isinstance(provider_data.get("price_history"), list) else []
         latest_price = _num(provider_data.get("latest_price")) or _latest_close(history)
         market_cap = _num(provider_data.get("market_cap"))
@@ -89,9 +99,10 @@ def merge_broad_universe(core_rows_in: list[dict[str, Any]], config: dict[str, A
             "sp500_member": False,
             "latest_price": latest_price,
             "market_cap": market_cap,
-            "core_watchlist_score": _num(provider_data.get("emerging_score")) or 50.0,
+            "core_watchlist_score": _emerging_rank_score(latest_price, history, dollar_volume, market_cap),
+            "emerging_rank_score": _emerging_rank_score(latest_price, history, dollar_volume, market_cap),
             "quality_score": 50.0,
-            "data_reliability_score": 70.0,
+            "data_reliability_score": 70.0 if history else 40.0,
             "source": seed.get("source") or "broad_universe_seed",
             "source_paths": {"provider_cache": cache_path} if cache_path else {},
             "median_dollar_volume_63d": dollar_volume,
@@ -136,19 +147,20 @@ def _load_seed_rows(inputs: dict[str, Any], config: dict[str, Any]) -> list[dict
     return rows
 
 
-def _load_provider_cache(ticker: str, cache_dir: Path) -> tuple[dict[str, Any], str]:
-    if not cache_dir.exists():
-        return {}, ""
-    paths = sorted(cache_dir.glob(f"*_{ticker}_*.json"), key=lambda path: path.stat().st_mtime if path.exists() else 0, reverse=True)
-    for path in paths:
-        try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            continue
-        data = payload.get("data", payload) if isinstance(payload, dict) else {}
-        if isinstance(data, dict):
-            return data, str(path)
-    return {}, ""
+def _emerging_rank_score(latest_price: float | None, history: list[dict[str, Any]], dollar_volume: float | None, market_cap: float | None) -> float:
+    score = 20.0
+    if dollar_volume:
+        score += min(35.0, max(0.0, (float(dollar_volume) / 50_000_000.0) * 10.0))
+    if history and len(history) >= 60:
+        start = _latest_close(history[:-20] or history)
+        end = latest_price or _latest_close(history)
+        if start and end and start > 0:
+            ret = ((end - start) / start) * 100.0
+            score += max(-15.0, min(25.0, ret))
+        score += min(15.0, len(history) / 50.0)
+    if market_cap:
+        score += min(10.0, float(market_cap) / 5_000_000_000.0)
+    return round(max(0.0, min(100.0, score)), 2)
 
 
 def _latest_close(price_history: list[dict[str, Any]]) -> float | None:

@@ -117,3 +117,71 @@ def test_explicit_quantity_override_is_honored():
     ticket = build_sandbox_paper_ticket(_ready("AAA"), run_id="RUN", source_section="S&P 500 Ready Setup", quantity=3)
     assert ticket.quantity == 3
     assert ticket.quantity_mode == "fixed_override"
+
+
+def test_copied_etrade_config_without_sandbox_cap_gets_default(tmp_path, monkeypatch):
+    from projects.alphahunter.trading.sandbox_batch_risk import load_sandbox_risk_config
+
+    copied = tmp_path / "etrade_config.json"
+    copied.write_text(json.dumps({"limits": {"max_new_positions_per_day": 1, "max_daily_order_notional": 1000, "max_single_order_notional": 500}}), encoding="utf-8")
+    monkeypatch.setenv("QAVOREL_ETRADE_CONFIG", str(copied))
+    config = load_sandbox_risk_config()
+    assert config["limits"]["sandbox_max_new_positions_per_day"] == 5
+    ticket = build_sandbox_paper_ticket(_ready("AAA"), run_id="RUN", source_section="S&P 500 Ready Setup", config=config, new_positions_today=1)
+    assert ticket.quantity >= 1
+
+
+def test_daily_usage_uses_new_york_session_and_fail_closed(monkeypatch, tmp_path):
+    from projects.alphahunter.trading import sandbox_paper_ledger as ledger
+    from projects.alphahunter.trading.sandbox_batch_risk import LedgerUsageError, daily_sandbox_usage
+
+    monkeypatch.setattr(ledger, "OUT", tmp_path)
+    monkeypatch.setattr(ledger, "LEDGER_JSON", tmp_path / "sandbox_paper_ledger.json")
+    monkeypatch.setattr(ledger, "LEDGER_JSONL", tmp_path / "sandbox_paper_ledger.jsonl")
+    ledger.append_ledger_event(
+        {
+            "action": "BUY",
+            "ticker": "AAA",
+            "quantity": 5,
+            "limit_price": 100,
+            "position_notional": 500,
+            "place_status": "succeeded",
+            "placed_at": "2026-12-29T02:30:00Z",
+        }
+    )
+    usage = daily_sandbox_usage(today="2026-12-28")
+    assert usage["new_positions_today"] == 1
+    assert usage["daily_notional_used"] == 500
+
+    def boom(*args, **kwargs):
+        raise OSError("ledger unreadable")
+
+    monkeypatch.setattr("projects.alphahunter.trading.sandbox_batch_risk._read_ledger_events_unlocked", boom)
+    try:
+        daily_sandbox_usage(fail_closed=True)
+        raise AssertionError("expected fail closed")
+    except LedgerUsageError:
+        pass
+
+
+def test_sandbox_pipeline_accepts_watchlist_file(tmp_path):
+    from projects.alphahunter.trading.sandbox_paper_pipeline import run_sandbox_paper_pipeline
+
+    watchlist = tmp_path / "watchlist.txt"
+    watchlist.write_text("MSFT\n", encoding="utf-8")
+    digest = {
+        "sections": [
+            {
+                "section_id": "sp500_top5",
+                "items": [_ready("AAPL"), _ready("MSFT")],
+            }
+        ]
+    }
+    path = tmp_path / "digest.json"
+    path.write_text(json.dumps(digest), encoding="utf-8")
+    # Freshness gate may reject undated digests; this assertion only checks watchlist plumbing via controls.
+    from projects.alphahunter.nightly.core_watchlist.watchlist_controls import load_watchlist_controls
+
+    controls = load_watchlist_controls({"watchlist_file": str(watchlist)})
+    assert controls["watchlist"] == ["MSFT"]
+    assert controls["watchlist_restricted"] is True

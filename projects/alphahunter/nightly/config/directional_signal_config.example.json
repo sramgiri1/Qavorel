@@ -7,6 +7,8 @@
   "mode": "professional_directional_signals",
   "input_files": {
     "latest_report_json": "projects/alphahunter/output/nightly/latest_report.json",
+    "core_watchlist_json": "projects/alphahunter/output/nightly/core_watchlist/latest_core_watchlist.json",
+    "analysis_universe_json": "projects/alphahunter/output/nightly/core_watchlist/latest_analysis_universe.json",
     "brain_v2_top_25_json": "projects/alphahunter/output/nightly/brain_v2_top_25.json",
     "top_25_json": "projects/alphahunter/output/nightly/top_25.json",
     "candidate_diagnostics_json": "projects/alphahunter/output/nightly/calibration/candidate_diagnostics.json",

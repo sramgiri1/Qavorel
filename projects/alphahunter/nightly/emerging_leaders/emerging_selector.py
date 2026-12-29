@@ -24,7 +24,11 @@ def select_emerging_leaders(config: dict[str, Any] | None = None, *, top_n: int 
     max_pool = int(selection.get("max_candidate_pool_size") or 300)
     context = load_emerging_context(config, universe=universe)
     rows = _eligible_rows(context.get("core_rows", []), config, universe=universe)
-    rows.sort(key=lambda row: float(row.get("core_watchlist_score") or 0), reverse=True)
+    rows.sort(key=lambda row: float(row.get("emerging_rank_score") or row.get("core_watchlist_score") or 0), reverse=True)
+    if (context.get("universe_meta") or {}).get("broad_universe_merged"):
+        limit_cap = max(max_pool, len(rows))
+        max_pool = limit_cap
+        pool_size = max(pool_size, min(len(rows), max_pool))
     candidates = []
     diagnostics = []
     themes = Counter(map_theme(row) for row in rows)

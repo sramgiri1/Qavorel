@@ -23,7 +23,7 @@ VOLUME_ALIASES = ("volume", "Volume")
 
 def load_candidate_records(config: dict[str, Any]) -> list[dict[str, Any]]:
     inputs = config.get("input_files", {})
-    for key in ("brain_v2_top_25_json", "top_25_json", "latest_report_json"):
+    for key in ("analysis_universe_json", "core_watchlist_json", "brain_v2_top_25_json", "top_25_json", "latest_report_json"):
         path_value = inputs.get(key)
         if not path_value:
             continue
@@ -167,7 +167,7 @@ def _candidate_rows(payload: Any) -> list[dict[str, Any]]:
     if isinstance(payload, list):
         return [row for row in payload if isinstance(row, dict)]
     if isinstance(payload, dict):
-        for key in ("top_25", "candidates", "items", "signals"):
+        for key in ("top_25", "candidates", "selected", "records", "items", "signals"):
             rows = payload.get(key)
             if isinstance(rows, list):
                 return [row for row in rows if isinstance(row, dict)]

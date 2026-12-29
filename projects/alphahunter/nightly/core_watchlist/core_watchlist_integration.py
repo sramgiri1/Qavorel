@@ -75,7 +75,12 @@ def run_sp500_nightly_outputs(
     if bootstrap_missing_inputs:
         from .nightly_bootstrap import bootstrap_sp500_nightly_inputs
 
-        bootstrap_meta = bootstrap_sp500_nightly_inputs(core_config_path=config_path)
+        bootstrap_meta = bootstrap_sp500_nightly_inputs(
+            core_config_path=config_path,
+            provider_mode=provider_mode,
+            watchlist=watchlist,
+            watchlist_file=watchlist_file,
+        )
     if watchlist or watchlist_file:
         run_core_watchlist(config_path, watchlist=watchlist, watchlist_file=watchlist_file)
     live_gainers = (
