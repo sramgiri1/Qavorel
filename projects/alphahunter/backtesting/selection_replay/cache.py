@@ -67,9 +67,10 @@ def fetch_and_cache_history(
 
         for start in range(0, len(missing), batch_size):
             batch = missing[start : start + batch_size]
+            yf_batch = [_yf_symbol(ticker) for ticker in batch]
             try:
                 frame = yf.download(
-                    batch,
+                    yf_batch,
                     period=period,
                     auto_adjust=False,
                     group_by="ticker",
@@ -79,7 +80,7 @@ def fetch_and_cache_history(
             except Exception:
                 frame = None
             for ticker in batch:
-                history = _history_from_download(frame, ticker, batch)
+                history = _history_from_download(frame, _yf_symbol(ticker), yf_batch)
                 meta = _ticker_meta(ticker)
                 if not history:
                     failed.append(ticker)
@@ -135,11 +136,15 @@ def _history_from_download(frame: Any, ticker: str, batch: list[str]) -> list[di
     return rows or _single_ticker_history(ticker)
 
 
+def _yf_symbol(ticker: str) -> str:
+    return str(ticker or "").upper().replace(".", "-")
+
+
 def _single_ticker_history(ticker: str) -> list[dict[str, Any]]:
     try:
         import yfinance as yf
 
-        history_df = yf.Ticker(ticker).history(period="10y", auto_adjust=False)
+        history_df = yf.Ticker(_yf_symbol(ticker)).history(period="10y", auto_adjust=False)
     except Exception:
         return []
     if history_df is None or history_df.empty:

@@ -212,6 +212,39 @@ def test_emerging_market_universe_prefers_non_sp500(tmp_path):
     assert payload["summary"]["emerging_selected_tickers"] == selected
 
 
+def test_sp500_seed_names_are_not_relabelled_as_non_sp500(tmp_path):
+    from projects.alphahunter.nightly.emerging_leaders.emerging_universe import load_emerging_context
+
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    core_path = tmp_path / "core.json"
+    seed = tmp_path / "seed.csv"
+    expanded = tmp_path / "expanded.csv"
+    constituents = tmp_path / "sp500.json"
+    seed.write_text("ticker,name_optional\nNVDA,NVIDIA\nGROW,Grow Co\n", encoding="utf-8")
+    expanded.write_text("ticker,name_optional\n", encoding="utf-8")
+    constituents.write_text(json.dumps({"constituents": [{"symbol": "NVDA", "name": "NVIDIA", "sector": "Information Technology", "industry": "Semiconductors"}]}), encoding="utf-8")
+    _write_history(cache_dir / "yfinance_NVDA_all_1y.json", "NVDA", price=40)
+    _write_history(cache_dir / "yfinance_GROW_all_1y.json", "GROW", price=22)
+    core_path.write_text(json.dumps({"records": []}), encoding="utf-8")
+    context = load_emerging_context(
+        {
+            "input_files": {
+                "core_watchlist_json": str(core_path),
+                "provider_cache_dir": str(cache_dir),
+                "universe_seed_csv": str(seed),
+                "expanded_universe_seed_csv": str(expanded),
+                "cached_sp500_constituents_json": str(constituents),
+            },
+            "universe": {"primary": "market", "include_existing_broad_universe": True, "minimum_price": 3, "minimum_market_cap": 500_000_000, "minimum_average_dollar_volume_20d": 10_000_000, "minimum_price_history_days": 60},
+        },
+        universe="market",
+    )
+    by_ticker = {row["ticker"]: row for row in context["core_rows"]}
+    assert by_ticker["NVDA"]["sp500_member"] is True
+    assert by_ticker["GROW"]["sp500_member"] is False
+
+
 def test_identical_rank_inputs_are_deterministic_regardless_of_input_order():
     rows = [
         {"ticker": "BBB", "score": 80.001},

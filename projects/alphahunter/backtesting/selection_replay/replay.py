@@ -145,15 +145,23 @@ def _write_pit_caches(pit_dir: Path, histories: dict[str, dict[str, Any]], as_of
         if not sliced:
             continue
         last = sliced[-1]
+        # Use unadjusted closes so later splits do not leak into historical price gates.
+        pit_history = []
+        for row in sliced:
+            item = dict(row)
+            raw_close = item.get("close")
+            if raw_close is not None:
+                item["adjusted_close"] = raw_close
+            pit_history.append(item)
         cache_payload = {
             "data": {
                 "ticker": ticker,
                 "company_name": payload.get("company_name") or ticker,
                 "sector": payload.get("sector") or (by_ticker.get(ticker) or {}).get("sector") or "Unknown",
                 "industry": payload.get("industry") or (by_ticker.get(ticker) or {}).get("industry") or "",
-                "latest_price": last.get("adjusted_close") or last.get("close"),
+                "latest_price": last.get("close") or last.get("adjusted_close"),
                 "market_cap": payload.get("market_cap"),
-                "price_history": sliced,
+                "price_history": pit_history,
             }
         }
         (cache_dir / f"canonical_{ticker}_all.json").write_text(json.dumps(cache_payload), encoding="utf-8")
@@ -188,6 +196,7 @@ def _select_as_of(pit_dir: Path, as_of: str) -> tuple[list[dict[str, Any]], list
     emerging_config = {
         "input_files": {
             "core_watchlist_json": str(core_path),
+            "cached_sp500_constituents_json": str(pit_dir / "sp500_constituents_cache.json"),
             "provider_cache_dir": str(cache_dir),
             "analysis_universe_json": str(pit_dir / "analysis.json"),
             "research_plans_json": str(pit_dir / "missing_plans.json"),

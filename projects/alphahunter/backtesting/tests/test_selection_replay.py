@@ -26,6 +26,27 @@ def _history(days: int = 30, start: float = 100.0) -> list[dict]:
     return rows
 
 
+def test_replay_uses_unadjusted_close_for_point_in_time_price():
+    from projects.alphahunter.backtesting.selection_replay.replay import _write_pit_caches
+
+    history = _history(days=5, start=100)
+    history[-1]["close"] = 80.0
+    history[-1]["adjusted_close"] = 20.0
+    work = Path("/tmp/qavorel-pit-price-test")
+    if work.exists():
+        import shutil
+        shutil.rmtree(work)
+    _write_pit_caches(
+        work,
+        {"AAA": {"company_name": "AAA", "sector": "Tech", "price_history": history}},
+        history[-1]["date"],
+        {"sp500": ["AAA"], "emerging_seeds": [], "all": ["AAA"]},
+    )
+    payload = json.loads((work / "provider_cache" / "canonical_AAA_all.json").read_text(encoding="utf-8"))
+    assert payload["data"]["latest_price"] == 80.0
+    assert payload["data"]["price_history"][-1]["adjusted_close"] == 80.0
+
+
 def test_slice_history_has_no_lookahead():
     history = _history()
     sliced = slice_history(history, "2024-01-10")
