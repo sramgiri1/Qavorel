@@ -32,8 +32,6 @@ def main(argv: list[str] | None = None) -> int:
     if not args.skip_fetch:
         tickers = None
         if args.max_tickers:
-            from .cache import universe_tickers
-
             tickers = universe_tickers()["all"][: args.max_tickers]
         fetch_meta = fetch_and_cache_history(cache_dir=cache_dir, period=args.period, tickers=tickers)
     actions_meta = fetch_and_cache_actions(cache_dir, universe_tickers()["all"])

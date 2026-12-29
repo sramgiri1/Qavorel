@@ -1,34 +1,40 @@
 # Selection-path replay results
 
-Generated 2026-12-29 from cached 10-year history. Warmup is 756 sessions. Selection is replayed every 10 sessions from 2020-01-02 through 2026-12-18. CLI:
-
-```sh
-python3 -m projects.alphahunter.backtesting.selection_replay --skip-fetch --sample-step 10 --warmup-days 756
-```
+Replay of the nightly bootstrap pipeline with the clock pinned to each as-of date. Selection is replayed every 21 sessions after a 756-session warmup, from 2020-01-02 through 2026-12-28. Equity is marked every session. Runtime was about 51 minutes.
 
 ## Metrics
 
-| Sleeve | Total return | CAGR | Max DD | Sharpe | Win rate | Avg win | Avg loss | Trades | Exposure | Turnover |
+| Sleeve | Total return | CAGR | Max DD | Sharpe | Win rate | Avg win | Avg loss | Trades | Exposure | Sampled turnover |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Core Top 5 | 19.49% | 2.59% | -26.59% | 0.75 | 47.76% | 4.52% | -3.80% | 781 | 88.75% | 87.30% |
-| Emerging Leaders | 394.79% | 25.79% | -41.70% | 2.80 | 46.04% | 8.34% | -5.20% | 795 | 90.68% | 87.19% |
-| SPY buy-and-hold | 125.16% | 12.35% | -28.95% | 2.25 | n/a | n/a | n/a | 0 | 100% | 0% |
+| Core Top 5 | -26.84% | -4.37% | -40.29% | -0.06 | 36.08% | 6.61% | -4.34% | 352 | 35.28% | 90.70% |
+| Emerging Leaders | -55.18% | -10.85% | -74.14% | -0.35 | 36.31% | 10.51% | -7.61% | 325 | 21.28% | 93.66% |
+| SPY | 162.54% | 14.81% | -38.28% | 0.74 | n/a | n/a | n/a | 0 | 100% | 0% |
+| Equal-weight universe | 245.87% | 19.43% | -43.40% | 0.82 | n/a | n/a | n/a | 0 | 100% | 0% |
 
-Sharpe and drawdown are computed on the sampled equity curve, not daily marks.
+Sharpe, drawdown, and exposure use daily marks. Exposure is the average share of capital invested. SPY Sharpe is 0.74 on daily returns, not the earlier 2.25 from 10-session samples annualized by 252.
 
-## Last replayed session (2026-12-18)
+Consecutive-session turnover on 2026-12-11 through 2026-12-24: Core 60.23%, Emerging 61.77%.
 
-- Core Top 5: GWW, KO, CAH, ABBV, WAB
-- Emerging Leaders: GH, DUOL, CPNG, QLYS, RBLX
-- Emerging S&P 500 leakage across the replay: 0 of 877 picks
+## Method
+
+- Prices are continuous as of each date. The latest close is the traded price. Earlier bars are adjusted only for splits and dividends through that date.
+- The replay calls the nightly bootstrap builders: core watchlist, analysis universe, directional signals, technical signals, freshness, and research plans. Output paths are remapped so loaders cannot read today's news, catalysts, or sector files.
+- On identical frozen inputs for 2026-12-28, the replay pipeline and the live pipeline both selected Top 5 `PWR, KMI, MO, MCK, RSG` and Emerging `VRNS, TENB, RBLX, CPNG, TTD`.
+- Two independent runs from empty directories on that frozen cache produced the same picks.
+- Market cap is a point-in-time approximation: today's market cap scaled by the as-of traded price divided by today's price.
+- S&P membership is reconstructed from `chinobing/historical_sp500_constituents` change history.
+- Trades require stop < entry < target. The entry bar can stop out. A gap through the stop fills at the open. Positions are capped at 5 names and 100% of capital. The final holding window ends on SPY's last session, 2026-12-28.
+- Rank retention uses a pre-declared 0.50 score band. A previous pick is kept unless a challenger beats it by at least 0.50.
+
+## Why the live Top 5 changed
+
+The earlier Dec 28 list was `NTAP, KMI, TXN, PWR, LNG`. The frozen Dec 28 cache now ranks `PWR, KMI, MO, MCK, RSG`. NTAP is still close (59.06 versus RSG 60.03). LNG scores 53.41 and TXN scores 49.12, so they are no longer in the top five. The change is a rescoring from the later provider cache and the full signal/plan path, not an unstable sort. Two empty-directory runs on the frozen cache matched exactly.
 
 ## Remaining biases
 
-- Survivorship: today's S&P 500 constituents and today's emerging seed lists.
-- Missing historical news, earnings calendars, and point-in-time fundamentals.
-- Today's market cap is missing from the cache, so historical market-cap gates are not applied.
-- Directional-signal and technical-indicator files are omitted; Top 5 uses the live OHLCV plan-repair path.
-- Dates are sampled every 10 sessions for runtime.
-- Yahoo Close is split-adjusted; the cache reverses later splits so historical price gates see the traded price.
-
-Selection parameters were not tuned to improve these results. Emerging Leaders were changed to prefer non-S&P names; that is a universe fix, not a backtest fit.
+- Emerging seeds are today's lists, so that sleeve is survivorship-biased. The equal-weight universe is the control.
+- Fundamentals used in quality scores are today's provider snapshot.
+- Historical news, earnings calendars, and filings are missing.
+- Some historical emerging seeds have no cached prices.
+- Selection is sampled every 21 sessions. Daily marks follow the resulting holdings.
+- Parameters were not tuned to improve these results.

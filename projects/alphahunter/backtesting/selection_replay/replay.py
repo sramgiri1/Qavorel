@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,7 +35,9 @@ def run_selection_replay(
 ) -> dict[str, Any]:
     cache_dir = Path(cache_dir)
     work_dir = Path(work_dir)
-    if work_dir.exists():
+    checkpoint_path = work_dir / "checkpoint.json"
+    resume = checkpoint_path.exists()
+    if work_dir.exists() and not resume:
         shutil.rmtree(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     universe = universe_tickers()
@@ -58,8 +61,18 @@ def run_selection_replay(
     core_picks_log = []
     emerging_picks_log = []
     pit_histories_latest: dict[str, list[dict[str, Any]]] = {}
+    done_dates: set[str] = set()
+    if resume:
+        saved = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+        core_samples = list(saved.get("core_samples") or [])
+        emerging_samples = list(saved.get("emerging_samples") or [])
+        core_picks_log = list(saved.get("core_picks") or [])
+        emerging_picks_log = list(saved.get("emerging_picks") or [])
+        done_dates = {str(row.get("date")) for row in core_picks_log}
 
     for as_of in sample_dates:
+        if as_of in done_dates:
+            continue
         pin_as_of(as_of)
         write_pit_inputs(output_root=work_dir, cache_dir=cache_dir, histories=histories, as_of=as_of, fundamentals=fundamentals)
         result = run_nightly_pipeline_as_of(work_dir)
@@ -68,10 +81,13 @@ def run_selection_replay(
         emerging_samples.append({"date": as_of, "plans": emerging_plans})
         core_picks_log.append({"date": as_of, "tickers": [item["ticker"] for item in core_plans]})
         emerging_picks_log.append({"date": as_of, "tickers": [item["ticker"] for item in emerging_plans]})
-        pit_histories_latest = _pit_histories(cache_dir, histories, as_of=end_date)
+        (work_dir / "checkpoint.json").write_text(
+            json.dumps({"core_samples": core_samples, "emerging_samples": emerging_samples, "core_picks": core_picks_log, "emerging_picks": emerging_picks_log}),
+            encoding="utf-8",
+        )
 
     # Daily marks use the end-of-window continuous series so trade prices stay consistent.
-    trade_histories = pit_histories_latest or _pit_histories(cache_dir, histories, as_of=end_date)
+    trade_histories = _pit_histories(cache_dir, histories, as_of=end_date)
     core = run_sleeve(sample_picks=core_samples, histories=trade_histories, sessions=sessions, start_value=start_value, end_date=end_date)
     emerging = run_sleeve(sample_picks=emerging_samples, histories=trade_histories, sessions=sessions, start_value=start_value, end_date=end_date)
     spy_curve = buy_and_hold_curve(trade_histories.get("SPY") or spy_history_full, sessions, start_value)
@@ -91,6 +107,7 @@ def run_selection_replay(
         histories=histories,
         spy_history=spy_history_full,
         count=consecutive_turnover_sessions,
+        fundamentals=fundamentals,
     )
 
     core_turnovers = [turnover_rate(prev["tickers"], curr["tickers"]) for prev, curr in zip(core_picks_log, core_picks_log[1:])]
@@ -162,6 +179,7 @@ def _consecutive_turnover(
     histories: dict[str, dict[str, Any]],
     spy_history: list[dict[str, Any]],
     count: int,
+    fundamentals: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     dates = [str(row.get("date"))[:10] for row in spy_history if row.get("date")]
     window = dates[-(count + 1) : -1] if len(dates) > count + 1 else dates[:-1]
@@ -172,7 +190,7 @@ def _consecutive_turnover(
     work_dir.mkdir(parents=True, exist_ok=True)
     for as_of in window:
         pin_as_of(as_of)
-        write_pit_inputs(output_root=work_dir, cache_dir=cache_dir, histories=histories, as_of=as_of, fundamentals=fundamentals)
+        write_pit_inputs(output_root=work_dir, cache_dir=cache_dir, histories=histories, as_of=as_of, fundamentals=fundamentals or {})
         result = run_nightly_pipeline_as_of(work_dir)
         core_plans, emerging_plans = plans_from_pipeline(result, as_of)
         core_logs.append({"date": as_of, "tickers": [item["ticker"] for item in core_plans]})

@@ -141,7 +141,7 @@ def write_pit_inputs(
 
 
 def run_nightly_pipeline_as_of(output_root: Path) -> dict[str, Any]:
-    set_output_root(output_root)
+    set_output_root(Path(output_root).resolve())
     try:
         bootstrap = bootstrap_sp500_nightly_inputs(provider_mode="cache-only", skip_provider_refresh=True, force=True)
         picks = run_sp500_top5(top_n=5)
