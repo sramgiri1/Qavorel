@@ -29,7 +29,7 @@ def test_sandbox_preview_5_expands_preview_only_flow():
     assert resolution is not None
     assert resolution.execution_mode == "sandbox_preview"
     assert args.sandbox_paper_ready_now is True
-    assert args.sandbox_paper_quantity == 10
+    assert getattr(args, "sandbox_paper_quantity", None) is None
     assert args.sandbox_paper_max_orders == 5
     assert args.sandbox_paper_preview_only is True
     assert args.send_sandbox_order_email is True

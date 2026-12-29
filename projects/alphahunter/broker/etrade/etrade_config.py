@@ -68,6 +68,7 @@ DEFAULT_ETRADE_CONFIG: dict[str, Any] = {
         "max_single_order_notional": 500,
         "max_daily_order_notional": 1000,
         "max_new_positions_per_day": 1,
+        "sandbox_max_new_positions_per_day": 5,
         "max_open_alphahunter_positions": 5,
         "max_open_qavorel_positions": 5,
         "max_symbol_position_notional": 1000,

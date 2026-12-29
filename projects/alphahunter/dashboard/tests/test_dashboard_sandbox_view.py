@@ -15,7 +15,7 @@ def test_sandbox_trading_page_renders_preview_gated_workflows(tmp_path: Path) ->
     assert "workflow-chip-row" not in sandbox_source
     assert "workflowStepper" not in sandbox_source
     assert "Candidate source" in js
-    assert "Auto - smart profile default: 10 shares/ticker" in js
+    assert "Auto - risk-based sizing from configured limits" in js
     assert "Buy Preview Results" in js
     assert "No preview run yet" in js
     assert "Place Sandbox Batch Checklist" not in sandbox_source

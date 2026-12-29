@@ -69,12 +69,13 @@ def _normalize_payload(action_type: str, payload: dict[str, Any]) -> dict[str, A
         normalized["provider_mode"] = str(payload.get("provider_mode") or "live")[:20]
     elif action_type in {"sandbox_preview", "sandbox_place_from_preview"}:
         normalized["target_orders"] = bounded_int(payload.get("target_orders"), default=5, minimum=1, maximum=25)
-        normalized["quantity"] = bounded_int(payload.get("quantity"), default=10, minimum=1, maximum=500)
+        quantity_value = payload.get("quantity")
+        normalized["quantity"] = None if quantity_value in {None, "", "auto"} else bounded_int(quantity_value, default=10, minimum=1, maximum=500)
         normalized["exclude_existing_holdings"] = bool(payload.get("exclude_existing_holdings", True))
         normalized["require_news"] = bool(payload.get("require_news", True))
         normalized["require_sentiment"] = bool(payload.get("require_sentiment", True))
-        normalized["allow_partial_preview"] = bool(payload.get("allow_partial_preview", False))
-        normalized["allow_partial_execution_batch"] = bool(payload.get("allow_partial_execution_batch", False))
+        normalized["allow_partial_preview"] = bool(payload.get("allow_partial_preview", True))
+        normalized["allow_partial_execution_batch"] = bool(payload.get("allow_partial_execution_batch", True))
         normalized["selection_mode"] = _selection_mode(payload.get("selection_mode"))
     elif action_type in {"sandbox_sell_preview", "sandbox_sell_place_from_preview"}:
         normalized["tickers"] = sanitize_ticker_list(payload.get("tickers") or payload.get("ticker") or "")
@@ -176,8 +177,8 @@ def _preflight_place_from_preview(normalized: dict[str, Any], *, expected_mode: 
     phrase = str(normalized.get("confirmation_phrase") or "").strip()
     if phrase not in {expected, partial}:
         return DashboardActionPreflightResult(status="blocked", errors=[f"Confirmation phrase must match: {expected}" + (f" or {partial}" if tickets != target else "")], normalized_payload=normalized)
-    if tickets < target and not normalized.get("allow_partial_execution_batch"):
-        return DashboardActionPreflightResult(status="blocked", errors=["Partial sandbox batch is blocked by default."], normalized_payload=normalized)
+    if tickets < target and not normalized.get("allow_partial_execution_batch", True):
+        return DashboardActionPreflightResult(status="blocked", errors=["Partial sandbox batch is blocked because a full batch was required."], normalized_payload=normalized)
     if not bool(manifest.get("place_bridge_available", False)):
         return DashboardActionPreflightResult(status="blocked", errors=["Safe place-from-dashboard-preview bridge is not available yet; refusing to rerun selection from the dashboard."], normalized_payload=normalized)
     return DashboardActionPreflightResult(status="passed", normalized_payload={**normalized, "preview_manifest": manifest})

@@ -81,7 +81,13 @@ def run_execution_fill(
     if ticket_builder is None:
         raise BrokerOrderError("Execution fill requires a ticket builder.")
 
-    active_producers = producers or build_default_candidate_producers(candidates, selection_mode=request.selection_mode)
+    selected_sections = set(request.selected_section_groups) if request.selected_section_groups else None
+    active_producers = producers or build_default_candidate_producers(
+        candidates,
+        selection_mode=request.selection_mode,
+        selected_sections=selected_sections,
+        allow_unscored_fallback_pools=bool(request.allow_unscored_fallback_pools),
+    )
     sentiment_config = sentiment_config_from_runtime(config)
     sentiment_runtime = (
         SentimentRuntime(run_id=request.run_id, config=sentiment_config)
@@ -162,6 +168,20 @@ def run_execution_fill(
                 ev = evidence_from_candidate(candidate, execution_mode=mode)
                 ev.producer_name = producer_name
                 ev.existing_holding_status = "not_held" if request.exclude_existing_holdings else "not_checked"
+                excluded = {str(item).upper() for item in request.excluded_tickers if str(item).strip()}
+                watchlist = {str(item).upper() for item in request.watchlist_tickers if str(item).strip()}
+                if ticker and ticker in excluded:
+                    reason = "excluded_ticker"
+                    mark_skipped(ev, reason)
+                    evidence.append(ev)
+                    rejections.append(rejection_record(candidate, reason))
+                    continue
+                if ticker and watchlist and ticker not in watchlist:
+                    reason = "outside_custom_watchlist"
+                    mark_skipped(ev, reason)
+                    evidence.append(ev)
+                    rejections.append(rejection_record(candidate, reason))
+                    continue
                 if ticker and ticker in open_positions:
                     position = open_positions[ticker]
                     item = {

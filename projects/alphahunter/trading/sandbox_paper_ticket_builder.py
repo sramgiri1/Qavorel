@@ -165,6 +165,8 @@ def build_sandbox_paper_ticket(
     account_id_key_source: str = "unresolved",
     account_equity: float | None = None,
     config: dict[str, Any] | None = None,
+    daily_notional_used: float = 0.0,
+    new_positions_today: int = 0,
 ) -> SandboxPaperTradeTicket:
     """Return a sandbox paper LIMIT BUY ticket or raise with a safe blocker."""
 
@@ -180,18 +182,33 @@ def build_sandbox_paper_ticket(
     if not ticker or current is None or entry_low is None or entry_high is None or target_1 is None or target_2 is None or invalidation is None:
         raise BrokerOrderError("Missing required plan levels for sandbox paper ticket.")
     from projects.alphahunter.trading.risk_position_sizing import sizing_from_config
+    from projects.alphahunter.trading.sandbox_batch_risk import batch_limit_blockers, load_sandbox_risk_config
     from projects.alphahunter.trading.trade_config import DEFAULT_TRADE_CONFIG
 
+    risk_config = config or load_sandbox_risk_config() or DEFAULT_TRADE_CONFIG
+    limits = risk_config.get("limits", risk_config)
+    max_new = limits.get("sandbox_max_new_positions_per_day", limits.get("max_new_positions_per_day"))
+    if max_new not in {None, ""} and int(new_positions_today) >= int(max_new):
+        raise BrokerOrderError("max_new_positions_per_day")
     limit_preview = current if "breakout" in _status(candidate).lower() else min(current, entry_high)
     sizing = sizing_from_config(
         {**candidate, "limit_price": limit_preview, "current_price": current, "invalidation": invalidation},
-        config or DEFAULT_TRADE_CONFIG,
+        risk_config,
         account_equity=account_equity or candidate.get("account_equity"),
+        daily_notional_used=daily_notional_used,
         quantity_override=quantity,
     )
     quantity = int(sizing["quantity"])
     if quantity <= 0:
         raise BrokerOrderError("Quantity must be positive.")
+    limit_blockers = batch_limit_blockers(
+        notional=round(int(quantity) * round(limit_preview, 2), 2),
+        daily_notional_used=daily_notional_used,
+        new_positions_today=new_positions_today,
+        config=risk_config,
+    )
+    if limit_blockers:
+        raise BrokerOrderError("; ".join(limit_blockers))
     readiness = _status(candidate)
     is_breakout = "breakout" in readiness.lower()
     if not is_breakout and current > entry_high + 0.001:

@@ -144,7 +144,10 @@ def run_sandbox_paper_pipeline(
     client: Any | None = None,
     mode_label: str | None = None,
     exclude_existing_positions: bool = False,
-    allow_partial_execution_batch: bool = False,
+    allow_partial_execution_batch: bool = True,
+    require_full_execution_batch: bool = False,
+    allow_unscored_fallback_pools: bool = False,
+    watchlist: str | list[str] | None = None,
 ) -> dict[str, Any]:
     run_id = run_id or _run_id()
     started_at = _now()
@@ -155,11 +158,38 @@ def run_sandbox_paper_pipeline(
 
     assert_report_actionable(digest_payload, path=digest_json_path or DEFAULT_DIGEST_JSON)
     selection_mode = str(automation_config.get("_selection_mode") or automation_config.get("selection_mode") or "live-first")
+    from projects.alphahunter.nightly.core_watchlist.watchlist_controls import load_watchlist_controls, parse_watchlist_tickers
+    from projects.alphahunter.trading.execution_fill.execution_candidate_loader import filter_candidates_for_sections
+    from projects.alphahunter.trading.sandbox_batch_risk import daily_sandbox_usage, load_sandbox_risk_config
+
+    controls = load_watchlist_controls(automation_config)
+    watchlist_tickers = parse_watchlist_tickers(watchlist) or list(controls.get("watchlist") or [])
+    excluded_tickers = list(controls.get("excluded_tickers") or [])
     candidates = order_candidates(candidate_rows_from_digest_payload(digest_payload, selected_sections), selection_mode=selection_mode)
+    candidates = filter_candidates_for_sections(candidates, selected_sections, allow_unscored_fallback_pools=allow_unscored_fallback_pools)
+    filtered_candidates = []
+    for candidate in candidates:
+        row = candidate.get("row") if isinstance(candidate.get("row"), dict) else {}
+        ticker = str(row.get("ticker") or "").upper()
+        if ticker and ticker in set(excluded_tickers):
+            continue
+        if watchlist_tickers and ticker not in set(watchlist_tickers):
+            continue
+        filtered_candidates.append(candidate)
+    candidates = filtered_candidates
     if quantity is not None:
         for candidate in candidates:
             if isinstance(candidate.get("row"), dict):
                 candidate["row"]["_quantity_override"] = int(quantity)
+                candidate["row"]["quantity_source"] = "user_cli_flag"
+    risk_config = load_sandbox_risk_config()
+    usage = daily_sandbox_usage()
+    batch_state = {
+        "daily_notional_used": float(usage.get("daily_notional_used") or 0.0),
+        "new_positions_today": int(usage.get("new_positions_today") or 0),
+        "risk_config": risk_config,
+    }
+    allow_partial = bool(allow_partial_execution_batch) and not bool(require_full_execution_batch)
     automation_config = {
         **automation_config,
         "require_sandbox_quote_validation": True,
@@ -204,7 +234,11 @@ def run_sandbox_paper_pipeline(
         confirm_place=confirm_place,
         selection_mode=selection_mode,
         exclude_existing_holdings=bool(exclude_existing_positions),
-        allow_partial_execution_batch=bool(allow_partial_execution_batch),
+        allow_partial_execution_batch=bool(allow_partial),
+        selected_section_groups=sorted(selected_sections),
+        allow_unscored_fallback_pools=bool(allow_unscored_fallback_pools),
+        excluded_tickers=excluded_tickers,
+        watchlist_tickers=watchlist_tickers,
     )
     max_total_candidates = _number(automation_config.get("_fill_max_total_candidates") or automation_config.get("fill_max_total_candidates"))
     if max_total_candidates and max_total_candidates > 0:
@@ -231,7 +265,14 @@ def run_sandbox_paper_pipeline(
         automation_config=automation_config,
         quote_validator=_execution_quote_validator,
         news_validator=_execution_news_validator if _sandbox_news_check_enabled(automation_config) else None,
-        ticket_builder=_sandbox_execution_ticket_builder,
+        ticket_builder=lambda row, run_id, source_section, quantity, account_id_key_source: _sandbox_execution_ticket_builder(
+            row,
+            run_id,
+            source_section,
+            quantity,
+            account_id_key_source,
+            batch_state=batch_state,
+        ),
         account_id_key_source=account_source,
         broker_client=client if confirm_place else None,
         account_id_key=str(account_id_key_for_fill) if confirm_place and account_id_key_for_fill else None,
@@ -669,16 +710,25 @@ def _sandbox_execution_ticket_builder(
     source_section: str,
     quantity: int,
     account_id_key_source: str,
+    batch_state: dict[str, Any] | None = None,
 ) -> SandboxPaperTradeTicket:
     override = row.get("_quantity_override")
-    return build_sandbox_paper_ticket(
+    state = batch_state or {}
+    ticket = build_sandbox_paper_ticket(
         row,
         run_id=run_id,
         source_section=source_section,
         quantity=int(override) if override not in {None, ""} else None,
         account_id_key_source=account_id_key_source,
         account_equity=row.get("account_equity"),
+        config=state.get("risk_config"),
+        daily_notional_used=float(state.get("daily_notional_used") or 0.0),
+        new_positions_today=int(state.get("new_positions_today") or 0),
     )
+    if batch_state is not None:
+        batch_state["daily_notional_used"] = float(batch_state.get("daily_notional_used") or 0.0) + float(ticket.position_notional or 0.0)
+        batch_state["new_positions_today"] = int(batch_state.get("new_positions_today") or 0) + 1
+    return ticket
 
 
 def _exclude_existing_position_candidates(candidates: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:

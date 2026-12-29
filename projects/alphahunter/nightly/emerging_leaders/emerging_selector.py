@@ -22,7 +22,7 @@ def select_emerging_leaders(config: dict[str, Any] | None = None, *, top_n: int 
     top_n = int(top_n or selection.get("top_n") or config.get("top_n") or 5)
     pool_size = int(selection.get("candidate_pool_size") or 100)
     max_pool = int(selection.get("max_candidate_pool_size") or 300)
-    context = load_emerging_context(config)
+    context = load_emerging_context(config, universe=universe)
     rows = _eligible_rows(context.get("core_rows", []), config, universe=universe)
     rows.sort(key=lambda row: float(row.get("core_watchlist_score") or 0), reverse=True)
     candidates = []
@@ -73,6 +73,9 @@ def select_emerging_leaders(config: dict[str, Any] | None = None, *, top_n: int 
         "mode": "emerging_leaders",
         "top_n_requested": top_n,
         "universe": universe or config.get("universe", {}).get("primary", "market"),
+        "broad_universe_merged": bool((context.get("universe_meta") or {}).get("broad_universe_merged")),
+        "broad_universe_added": (context.get("universe_meta") or {}).get("broad_universe_added", 0),
+        "watchlist_restricted": bool((context.get("universe_meta") or {}).get("watchlist_restricted")),
         "emerging_candidates_considered": considered,
         "emerging_complete_count": len(selected),
         "emerging_selected_tickers": [item.get("ticker") for item in selected],

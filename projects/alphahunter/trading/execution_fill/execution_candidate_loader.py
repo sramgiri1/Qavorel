@@ -23,17 +23,17 @@ SECTION_MAP: dict[str, dict[str, str]] = {
 
 LIVE_FIRST_POOL_ORDER = [
     "artifact_ready_now_candidates",
-    "live_quote_computed_mover",
-    "full_sp500_quote_computed_mover_expanded",
     "fresh_quote_refreshed_setup",
     "full_sp500_quote_refreshed_setup_expanded",
+    "fresh_emerging_ranked",
     "live_ohlcv_rebuilt_setup",
     "full_sp500_ohlcv_rebuilt_setup_expanded",
     "repaired_research_plan",
     "research_plan_repair_expanded",
     "fresh_technical_composite",
     "technical_composite_expanded",
-    "fresh_emerging_ranked",
+    "live_quote_computed_mover",
+    "full_sp500_quote_computed_mover_expanded",
     "live_market_gainers_json",
     "broad_market_gainers_expanded",
     "emerging_diagnostics_expanded",
@@ -45,13 +45,49 @@ LIVE_FIRST_POOL_ORDER = [
 
 CACHE_FIRST_POOL_ORDER = [
     "fresh_quote_refreshed_setup",
-    "repaired_research_plan",
     "fresh_emerging_ranked",
-    "core_watchlist",
+    "repaired_research_plan",
     "live_quote_computed_mover",
+    "core_watchlist",
     "latest_artifact_only",
     "current_email_section",
 ]
+
+POOL_SECTION_GROUP = {
+    "artifact_ready_now_candidates": None,
+    "fresh_quote_refreshed_setup": "sp500",
+    "full_sp500_quote_refreshed_setup_expanded": "sp500",
+    "live_quote_computed_mover": "sp500",
+    "full_sp500_quote_computed_mover_expanded": "sp500",
+    "live_ohlcv_rebuilt_setup": "sp500",
+    "full_sp500_ohlcv_rebuilt_setup_expanded": "sp500",
+    "fresh_emerging_ranked": "emerging",
+    "emerging_diagnostics_expanded": "emerging",
+    "repaired_research_plan": "market",
+    "research_plan_repair_expanded": "market",
+    "fresh_technical_composite": "market",
+    "technical_composite_expanded": "market",
+    "live_market_gainers_json": "market",
+    "broad_market_gainers_expanded": "market",
+    "core_watchlist": "sp500",
+    "core_watchlist_expanded": "sp500",
+    "latest_artifact_only": None,
+    "current_email_section": None,
+}
+
+UNSCORED_FALLBACK_POOLS = {
+    "core_watchlist",
+    "core_watchlist_expanded",
+    "latest_artifact_only",
+    "current_email_section",
+    "emerging_diagnostics_expanded",
+    "full_sp500_quote_computed_mover_expanded",
+    "broad_market_gainers_expanded",
+    "live_market_gainers_json",
+    "technical_composite_expanded",
+    "research_plan_repair_expanded",
+    "full_sp500_ohlcv_rebuilt_setup_expanded",
+}
 
 LATEST_ONLY_POOL_ORDER = ["latest_artifact_only", "current_email_section", "fresh_quote_refreshed_setup", "repaired_research_plan", "fresh_emerging_ranked"]
 
@@ -61,6 +97,60 @@ def load_execution_candidates_from_digest(path: str | Path, selected_sections: s
     payload = json.loads(source.read_text(encoding="utf-8"))
     rows = candidate_rows_from_digest_payload(payload, selected_sections=selected_sections)
     return order_candidates(rows, selection_mode=selection_mode)
+
+
+def normalize_section_groups(selected_sections: set[str] | list[str] | str | None) -> set[str]:
+    if selected_sections is None:
+        return {"sp500", "emerging", "market"}
+    if isinstance(selected_sections, str):
+        values = [item.strip().lower() for item in selected_sections.split(",")]
+    else:
+        values = [str(item).strip().lower() for item in selected_sections]
+    groups = {item for item in values if item}
+    return groups or {"sp500", "emerging", "market"}
+
+
+def pool_allowed_for_sections(
+    source_pool: str,
+    selected_sections: set[str] | None,
+    *,
+    allow_unscored_fallback_pools: bool = False,
+) -> bool:
+    pool = str(source_pool or "")
+    if pool in UNSCORED_FALLBACK_POOLS and not allow_unscored_fallback_pools:
+        return False
+    group = POOL_SECTION_GROUP.get(pool)
+    if group is None:
+        return True
+    selected = normalize_section_groups(selected_sections)
+    return group in selected
+
+
+def filter_candidates_for_sections(
+    candidates: list[dict[str, Any]],
+    selected_sections: set[str] | None,
+    *,
+    allow_unscored_fallback_pools: bool = False,
+) -> list[dict[str, Any]]:
+    kept: list[dict[str, Any]] = []
+    for candidate in candidates:
+        pool = str(candidate.get("source_pool") or "")
+        section = str(candidate.get("source_section") or "")
+        group = POOL_SECTION_GROUP.get(pool)
+        if group is None:
+            section_l = section.lower()
+            if "emerging" in section_l:
+                group = "emerging"
+            elif "s&p" in section_l or "sp500" in section_l or "mover" in section_l:
+                group = "sp500"
+            elif section:
+                group = "market"
+        if pool in UNSCORED_FALLBACK_POOLS and not allow_unscored_fallback_pools:
+            continue
+        if group and group not in normalize_section_groups(selected_sections):
+            continue
+        kept.append(candidate)
+    return kept
 
 
 def candidate_rows_from_digest_payload(payload: dict[str, Any], selected_sections: set[str] | None = None) -> list[dict[str, Any]]:

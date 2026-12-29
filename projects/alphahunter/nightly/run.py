@@ -160,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--emerging-leaders-only", action="store_true")
     parser.add_argument("--emerging-top-n", type=int)
     parser.add_argument("--emerging-universe", choices=["market", "sp500", "core50", "all"])
+    parser.add_argument("--watchlist", help="Comma-separated tickers that restrict candidate selection.")
+    parser.add_argument("--watchlist-file", help="Path to a watchlist file with one ticker per line or a ticker column.")
     parser.add_argument("--emerging-require-complete-plan", action="store_true")
     parser.add_argument("--emerging-allow-watch-stage", action="store_true")
     parser.add_argument("--sp500-full", action="store_true")
@@ -181,6 +183,12 @@ def main(argv: list[str] | None = None) -> int:
     config_path = args.config
     config = load_config(config_path)
     nightly_sp500_enabled = _apply_nightly_sp500_defaults(args, config)
+    if getattr(args, "watchlist", None):
+        config["watchlist"] = args.watchlist
+        config["_watchlist"] = args.watchlist
+    if getattr(args, "watchlist_file", None):
+        config["watchlist_file"] = args.watchlist_file
+        config["_watchlist_file"] = args.watchlist_file
     if args.provider_config:
         config["provider_config_file"] = args.provider_config
     if args.provider_mode:
@@ -747,6 +755,8 @@ def _run_emerging_leaders_only(args: argparse.Namespace, config: dict) -> int:
             config.get("emerging_leaders_config_file"),
             top_n=int(getattr(args, "emerging_top_n", None) or 5),
             universe=getattr(args, "emerging_universe", None) or "market",
+            watchlist=getattr(args, "watchlist", None) or config.get("watchlist"),
+            watchlist_file=getattr(args, "watchlist_file", None) or config.get("watchlist_file"),
         )
         summary = result.get("summary", {})
         print("Emerging Leaders completed.")
@@ -806,6 +816,8 @@ def _run_sp500_nightly_only(args: argparse.Namespace, config: dict) -> int:
             emerging_universe=getattr(args, "emerging_universe", None) or "market",
             emerging_config_path=config.get("emerging_leaders_config_file"),
             legacy_markdown_reports=bool(getattr(args, "legacy_markdown_reports", False)),
+            watchlist=getattr(args, "watchlist", None) or config.get("watchlist"),
+            watchlist_file=getattr(args, "watchlist_file", None) or config.get("watchlist_file"),
         )
         summary = result.get("summary", {})
         print("S&P 500 nightly outputs completed.")
@@ -828,7 +840,12 @@ def _run_sp500_nightly_only(args: argparse.Namespace, config: dict) -> int:
 
 def _run_core_watchlist_only(args: argparse.Namespace, config: dict) -> int:
     try:
-        result = run_core_watchlist(args.core_watchlist_config or config.get("core_watchlist_config_file"), target_count=args.core_watchlist_size)
+        result = run_core_watchlist(
+            args.core_watchlist_config or config.get("core_watchlist_config_file"),
+            target_count=args.core_watchlist_size,
+            watchlist=getattr(args, "watchlist", None) or config.get("watchlist"),
+            watchlist_file=getattr(args, "watchlist_file", None) or config.get("watchlist_file"),
+        )
         summary = result.get("summary", {})
         print("Core 50 watchlist completed.")
         print(f"Selected count: {summary.get('selected_count', 0)}")

@@ -132,7 +132,7 @@ def run_earnings_calendar_mode(
                 config,
                 digest_json_path=digest_result.json_path,
                 run_id=run_id,
-                quantity=int(getattr(args, "sandbox_paper_quantity", 10) or 10),
+                quantity=getattr(args, "sandbox_paper_quantity", None),
                 max_orders=getattr(args, "sandbox_paper_max_orders", None),
                 preview_only=bool(getattr(args, "sandbox_paper_preview_only", False)),
                 confirm_place=bool(getattr(args, "confirm_sandbox_batch_place", False)),
