@@ -113,6 +113,7 @@ def run_selection_replay(
             "Today's market cap and sector labels are reused on historical dates.",
             "Directional-signal and technical-indicator files are omitted; Top 5 uses the live OHLCV plan-repair path.",
             "Dates are sampled every N sessions for runtime; intervening sessions are not independently reselected.",
+            "Yahoo Close is split-adjusted; the cache reverses later splits so historical price gates see the traded price.",
         ],
         "core_top5": sleeve_metrics(equity_curve=core_curve, trades=core_trades, exposures=core_exposures, turnovers=core_turnovers),
         "emerging_leaders": sleeve_metrics(equity_curve=emerging_curve, trades=emerging_trades, exposures=emerging_exposures, turnovers=emerging_turnovers),

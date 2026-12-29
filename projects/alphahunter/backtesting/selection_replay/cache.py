@@ -85,6 +85,7 @@ def fetch_and_cache_history(
                 if not history:
                     failed.append(ticker)
                     continue
+                history = unadjust_history_for_splits(ticker, history)
                 payload = {
                     "ticker": ticker,
                     "fetched_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
@@ -93,6 +94,7 @@ def fetch_and_cache_history(
                     "sector": meta.get("sector") or "Unknown",
                     "industry": meta.get("industry") or "",
                     "market_cap": meta.get("market_cap"),
+                    "split_unadjusted": True,
                     "price_history": history,
                 }
                 cache_path(cache_dir, ticker).write_text(json.dumps(payload) + "\n", encoding="utf-8")
@@ -134,6 +136,71 @@ def _history_from_download(frame: Any, ticker: str, batch: list[str]) -> list[di
             }
         )
     return rows or _single_ticker_history(ticker)
+
+
+def unadjust_cached_histories(cache_dir: Path | None = None) -> dict[str, Any]:
+    cache_dir = Path(cache_dir or DEFAULT_CACHE_DIR)
+    updated = 0
+    skipped = 0
+    failed: list[str] = []
+    for path in sorted(cache_dir.glob("*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            failed.append(path.stem)
+            continue
+        if payload.get("split_unadjusted"):
+            skipped += 1
+            continue
+        ticker = str(payload.get("ticker") or path.stem).upper()
+        history = payload.get("price_history") or []
+        payload["price_history"] = unadjust_history_for_splits(ticker, history)
+        payload["split_unadjusted"] = True
+        path.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+        updated += 1
+    return {"updated": updated, "skipped": skipped, "failed": failed}
+
+
+def unadjust_history_for_splits(ticker: str, history: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    splits = _split_events(ticker)
+    if not splits:
+        return history
+    rewritten = []
+    for row in history:
+        factor = 1.0
+        bar_date = str(row.get("date") or "")[:10]
+        for split_date, ratio in splits:
+            if split_date > bar_date and ratio:
+                factor *= float(ratio)
+        item = dict(row)
+        if factor != 1.0:
+            for key in ("open", "high", "low", "close", "adjusted_close"):
+                if item.get(key) is not None:
+                    item[key] = float(item[key]) * factor
+            if item.get("volume") is not None:
+                item["volume"] = float(item["volume"]) / factor
+        rewritten.append(item)
+    return rewritten
+
+
+def _split_events(ticker: str) -> list[tuple[str, float]]:
+    try:
+        import yfinance as yf
+
+        splits = yf.Ticker(_yf_symbol(ticker)).splits
+    except Exception:
+        return []
+    events = []
+    if splits is None:
+        return []
+    for index, value in splits.items():
+        try:
+            ratio = float(value)
+        except (TypeError, ValueError):
+            continue
+        if ratio and ratio != 1.0:
+            events.append((str(getattr(index, "date", lambda: index)())[:10], ratio))
+    return events
 
 
 def _yf_symbol(ticker: str) -> str:

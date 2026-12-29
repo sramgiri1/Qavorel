@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .cache import DEFAULT_CACHE_DIR, fetch_and_cache_history
+from .cache import DEFAULT_CACHE_DIR, fetch_and_cache_history, unadjust_cached_histories
 from .replay import run_selection_replay
 
 
@@ -35,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
 
             tickers = universe_tickers()["all"][: args.max_tickers]
         fetch_meta = fetch_and_cache_history(cache_dir=cache_dir, period=args.period, tickers=tickers)
+    split_meta = unadjust_cached_histories(cache_dir)
     result = run_selection_replay(
         cache_dir=cache_dir,
         work_dir=output_dir / "work",
@@ -42,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         warmup_days=args.warmup_days,
     )
     result["fetch"] = fetch_meta
+    result["split_unadjust"] = split_meta
     json_path = output_dir / "latest_selection_replay.json"
     md_path = output_dir / "latest_selection_replay.md"
     json_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")

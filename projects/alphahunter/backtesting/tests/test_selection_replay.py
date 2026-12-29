@@ -47,6 +47,16 @@ def test_replay_uses_unadjusted_close_for_point_in_time_price():
     assert payload["data"]["price_history"][-1]["adjusted_close"] == 80.0
 
 
+def test_split_unadjust_restores_pre_split_traded_price(monkeypatch):
+    from projects.alphahunter.backtesting.selection_replay import cache as cache_mod
+
+    monkeypatch.setattr(cache_mod, "_split_events", lambda ticker: [("2021-07-20", 4.0), ("2024-06-10", 10.0)])
+    history = [{"date": "2020-01-02", "open": 6.0, "high": 6.0, "low": 6.0, "close": 6.0, "adjusted_close": 5.9, "volume": 4000}]
+    restored = cache_mod.unadjust_history_for_splits("NVDA", history)[0]
+    assert restored["close"] == 240.0
+    assert restored["volume"] == 100.0
+
+
 def test_slice_history_has_no_lookahead():
     history = _history()
     sliced = slice_history(history, "2024-01-10")
