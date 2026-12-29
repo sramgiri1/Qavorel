@@ -1,3 +1,4 @@
+import json
 from datetime import date, timedelta
 
 from projects.alphahunter.backtesting.selection_replay.constituents import constituents_as_of
@@ -5,7 +6,7 @@ from projects.alphahunter.backtesting.selection_replay.metrics import sleeve_met
 from projects.alphahunter.backtesting.selection_replay.prices import pit_history
 from projects.alphahunter.backtesting.selection_replay.replay import sample_session_dates
 from projects.alphahunter.backtesting.selection_replay.simulate import plan_entry_fill, simulate_trade
-from projects.alphahunter.nightly.ranking import retain_within_band
+from projects.alphahunter.nightly.ranking import apply_top_n_retention
 from projects.alphahunter.trading.sandbox_batch_risk import remaining_batch_slots
 
 
@@ -90,7 +91,7 @@ def test_invalid_plan_geometry_is_rejected():
         "invalidation": 95,
     }
     rejected = simulate_trade(plan, history, as_of=history[0]["date"])
-    assert rejected and rejected.get("reject_reason") == "invalid_geometry"
+    assert rejected and rejected.get("reject_reason") == "fill_outside_plan"
 
 
 def test_historical_constituents_and_rank_band_and_slots():
@@ -102,10 +103,6 @@ def test_historical_constituents_and_rank_band_and_slots():
         {"ticker": "NEW", "top5_score": 80.2},
         {"ticker": "OLD", "top5_score": 80.0},
     ]
-    kept = retain_within_band(ranked, ["OLD"], score_key="top5_score", top_n=1)
-    assert kept[0]["ticker"] == "OLD"
-    from projects.alphahunter.nightly.ranking import apply_top_n_retention
-
     selected = apply_top_n_retention(ranked, ["OLD"], score_key="top5_score", top_n=1, selected=[ranked[0]])
     assert selected[0]["ticker"] == "OLD"
     again = apply_top_n_retention(ranked, ["OLD"], score_key="top5_score", top_n=1, selected=selected)
@@ -154,6 +151,43 @@ def test_plan_after_split_is_rescaled_onto_trade_series():
     assert trade.get("rejected") is not True
     assert 170.0 < trade["entry_price"] < 200.0
     assert trade["exit_price"] < 250.0
+
+
+def test_retention_respects_sector_cap_and_non_sp500_rule():
+    candidates = [
+        {"ticker": "NEW", "top5_score": 80.2, "sector": "Tech", "sp500_member": False},
+        {"ticker": "B", "top5_score": 80.1, "sector": "Tech", "sp500_member": False},
+        {"ticker": "C", "top5_score": 80.0, "sector": "Health", "sp500_member": False},
+        {"ticker": "OLD", "top5_score": 79.9, "sector": "Tech", "sp500_member": True},
+    ]
+    selected = apply_top_n_retention(candidates, ["OLD"], score_key="top5_score", top_n=3, selected=candidates[:3])
+    assert "OLD" not in {row["ticker"] for row in selected}
+    assert {row["ticker"] for row in selected} == {"NEW", "B", "C"}
+
+
+def test_top5_rerun_same_session_keeps_prior_session_picks(tmp_path):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from projects.alphahunter.nightly.core_watchlist.top5_selector import _previous_top5_tickers
+    from projects.alphahunter.nightly.replay_clock import pin_clock
+
+    out = tmp_path / "out"
+    out.mkdir()
+    pin_clock(datetime(2026, 12, 28, 18, 0, tzinfo=ZoneInfo("America/New_York")))
+    try:
+        (out / "prior_session_sp500_top5.json").write_text(
+            json.dumps({"generated_at": "2026-12-24T23:00:00Z", "top5": [{"ticker": "OLD"}]}),
+            encoding="utf-8",
+        )
+        (out / "latest_sp500_top5.json").write_text(
+            json.dumps({"generated_at": "2026-12-28T23:00:00Z", "top5": [{"ticker": "NEW"}]}),
+            encoding="utf-8",
+        )
+        assert _previous_top5_tickers(out) == ["OLD"]
+        assert _previous_top5_tickers(out) == ["OLD"]
+    finally:
+        pin_clock(None)
 
 
 def test_turnover_and_metrics_are_computed():

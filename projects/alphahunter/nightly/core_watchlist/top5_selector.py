@@ -1856,15 +1856,43 @@ def _money(value: Any) -> str:
 
 
 def _previous_top5_tickers(output_dir: str | Path) -> list[str]:
-    path = resolve_path(str(output_dir)) / "latest_sp500_top5.json"
+    directory = resolve_path(str(output_dir))
+    latest = directory / "latest_sp500_top5.json"
+    prior = directory / "prior_session_sp500_top5.json"
+    payload = _read_json(latest)
+    current_session = _payload_session(payload)
+    from .nightly_bootstrap import trading_session_date
+
+    session = trading_session_date()
+    if payload and current_session == session and prior.exists():
+        payload = _read_json(prior)
+    elif payload and current_session and current_session != session:
+        prior.write_text(json.dumps(payload), encoding="utf-8")
+    rows = payload.get("top5") if isinstance(payload, dict) else []
+    return [str(item.get("ticker") or "").upper() for item in rows or [] if isinstance(item, dict) and item.get("ticker")]
+
+
+def _read_json(path: Path) -> dict[str, Any]:
     if not path.exists():
-        return []
+        return {}
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
-        return []
-    rows = payload.get("top5") if isinstance(payload, dict) else []
-    return [str(item.get("ticker") or "").upper() for item in rows or [] if isinstance(item, dict) and item.get("ticker")]
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _payload_session(payload: dict[str, Any]) -> str | None:
+    stamp = str(payload.get("generated_at") or "")
+    if not stamp:
+        return None
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    except Exception:
+        return stamp[:10] if len(stamp) >= 10 else None
 
 
 def _utc_now() -> str:

@@ -38,24 +38,68 @@ FUNDAMENTAL_FIELDS = (
 )
 
 
-def load_live_fundamentals(cache_dir: Path | None = None) -> dict[str, dict]:
+def load_live_fundamentals(cache_dir: Path | None = None, tickers: list[str] | None = None) -> dict[str, dict]:
     snapshot = Path(cache_dir) / FUNDAMENTALS_SNAPSHOT if cache_dir else None
+    result: dict[str, dict] = {}
     if snapshot and snapshot.exists():
         payload = json.loads(snapshot.read_text(encoding="utf-8"))
-        return payload if isinstance(payload, dict) else {}
-    from projects.alphahunter.nightly.core_watchlist.provider_cache_loader import load_provider_cache
+        if isinstance(payload, dict) and payload:
+            result = {str(key).upper(): _slim_fundamentals(value) for key, value in payload.items() if isinstance(value, dict)}
+    if not result and LIVE_CACHE.exists():
+        from projects.alphahunter.nightly.core_watchlist.provider_cache_loader import load_provider_cache
 
-    result = {}
-    if LIVE_CACHE.exists():
         for path in LIVE_CACHE.glob("canonical_*_all.json"):
             ticker = path.name[len("canonical_") : -len("_all.json")].upper()
             data, _ = load_provider_cache(ticker, LIVE_CACHE)
             if data:
-                result[ticker] = data
-    if snapshot:
+                result[ticker] = _slim_fundamentals(data)
+    missing = [ticker for ticker in (tickers or []) if ticker.upper() not in result]
+    if missing:
+        result.update(_fetch_missing_fundamentals(missing))
+    if snapshot and result:
         snapshot.parent.mkdir(parents=True, exist_ok=True)
         snapshot.write_text(json.dumps(result) + "\n", encoding="utf-8")
     return result
+
+
+def _slim_fundamentals(data: dict[str, Any]) -> dict[str, Any]:
+    keep = ("company_name", "sector", "industry", "latest_price", *FUNDAMENTAL_FIELDS)
+    return {key: data.get(key) for key in keep if data.get(key) not in {None, ""}}
+
+
+def _fetch_missing_fundamentals(tickers: list[str]) -> dict[str, dict[str, Any]]:
+    fetched: dict[str, dict[str, Any]] = {}
+    try:
+        import yfinance as yf
+    except Exception:
+        return fetched
+    for ticker in tickers:
+        try:
+            info = yf.Ticker(str(ticker).upper().replace(".", "-")).info or {}
+        except Exception:
+            continue
+        row = _slim_fundamentals(
+            {
+                "company_name": info.get("shortName") or info.get("longName"),
+                "sector": info.get("sector"),
+                "industry": info.get("industry"),
+                "latest_price": info.get("currentPrice") or info.get("regularMarketPrice"),
+                "market_cap": info.get("marketCap"),
+                "shares_outstanding": info.get("sharesOutstanding"),
+                "revenue_growth": info.get("revenueGrowth"),
+                "earnings_growth": info.get("earningsGrowth"),
+                "gross_margin": info.get("grossMargins"),
+                "operating_margin": info.get("operatingMargins"),
+                "profit_margin": info.get("profitMargins"),
+                "free_cash_flow": info.get("freeCashflow"),
+                "debt_to_equity": info.get("debtToEquity"),
+                "return_on_equity": info.get("returnOnEquity"),
+                "average_volume": info.get("averageVolume"),
+            }
+        )
+        if row:
+            fetched[ticker.upper()] = row
+    return fetched
 
 
 def pin_as_of(as_of: str) -> None:

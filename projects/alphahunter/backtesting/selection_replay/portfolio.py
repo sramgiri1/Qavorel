@@ -57,6 +57,7 @@ def run_sleeve(
                 trade = simulate_trade(plan, history, as_of=plan.get("signal_date") or session, until_date=end_date)
                 if trade and trade.get("rejected"):
                     rejected.append(trade)
+                    entered.append(ticker)
                     continue
                 if not trade or trade["entry_date"] != session:
                     continue

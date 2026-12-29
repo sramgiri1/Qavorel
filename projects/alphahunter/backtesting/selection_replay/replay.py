@@ -54,11 +54,13 @@ def run_selection_replay(
     histories = _load_all_histories(cache_dir, universe["all"])
     for path in sorted(cache_dir.glob("*.json")):
         ticker = path.stem.upper()
+        if ticker == "FUNDAMENTALS_SNAPSHOT" or ticker not in histories and path.name == "fundamentals_snapshot.json":
+            continue
         if ticker not in histories:
             payload = load_cached_history(cache_dir, ticker)
             if payload.get("price_history"):
                 histories[ticker] = payload
-    fundamentals = load_live_fundamentals(cache_dir)
+    fundamentals = load_live_fundamentals(cache_dir, tickers=sorted(histories))
     end_date = str(spy_history_full[-1]["date"])[:10]
     sessions = [str(row.get("date"))[:10] for row in spy_history_full if sample_dates and str(row.get("date"))[:10] >= sample_dates[0] and str(row.get("date"))[:10] <= end_date]
 
@@ -110,22 +112,14 @@ def run_selection_replay(
         filled_members[session] = last_members
     ew_curve = equal_weight_curve(trade_histories, filled_members, sessions, start_value)
 
-    previous_result = work_dir.parent / "latest_selection_replay.json"
-    consecutive = None
-    if previous_result.exists():
-        try:
-            consecutive = json.loads(previous_result.read_text(encoding="utf-8")).get("consecutive_turnover")
-        except Exception:
-            consecutive = None
-    if not consecutive or not consecutive.get("sessions"):
-        consecutive = _consecutive_turnover(
-            cache_dir=cache_dir,
-            work_dir=work_dir / "consecutive",
-            histories=histories,
-            spy_history=spy_history_full,
-            count=consecutive_turnover_sessions,
-            fundamentals=fundamentals,
-        )
+    consecutive = _consecutive_turnover(
+        cache_dir=cache_dir,
+        work_dir=work_dir / "consecutive",
+        histories=histories,
+        spy_history=spy_history_full,
+        count=consecutive_turnover_sessions,
+        fundamentals=fundamentals,
+    )
 
     core_turnovers = [turnover_rate(prev["tickers"], curr["tickers"]) for prev, curr in zip(core_picks_log, core_picks_log[1:])]
     emerging_turnovers = [turnover_rate(prev["tickers"], curr["tickers"]) for prev, curr in zip(emerging_picks_log, emerging_picks_log[1:])]
@@ -153,7 +147,14 @@ def run_selection_replay(
         "rejected_plans": {
             "core_top5": len(core.get("rejected") or []),
             "emerging_leaders": len(emerging.get("rejected") or []),
+            "emerging_reasons": _exit_reasons([{"exit_reason": item.get("reject_reason")} for item in emerging.get("rejected") or []]),
+            "core_reasons": _exit_reasons([{"exit_reason": item.get("reject_reason")} for item in core.get("rejected") or []]),
         },
+        "median_holding_sessions": {
+            "core_top5": _median_holding(core["trades"], sessions),
+            "emerging_leaders": _median_holding(emerging["trades"], sessions),
+        },
+        "spy_forward_sample": _spy_forward_sample(trade_histories.get("SPY") or [], core_picks_log, sessions),
         "biases": [
             "Survivorship remains for emerging seeds: today's seed list is used on historical dates.",
             "S&P membership is reconstructed from chinobing/historical_sp500_constituents change history.",
@@ -253,6 +254,52 @@ def _close_on(history: list[dict[str, Any]], session: str) -> float | None:
     return None if last is None else float(last)
 
 
+def _median_holding(trades: list[dict[str, Any]], sessions: list[str]) -> float | None:
+    index = {day: idx for idx, day in enumerate(sessions)}
+    holds = []
+    for trade in trades:
+        start = index.get(str(trade.get("entry_date") or "")[:10])
+        end = index.get(str(trade.get("exit_date") or "")[:10])
+        if start is None or end is None:
+            continue
+        holds.append(max(0, end - start))
+    if not holds:
+        return None
+    holds.sort()
+    mid = len(holds) // 2
+    if len(holds) % 2:
+        return float(holds[mid])
+    return round((holds[mid - 1] + holds[mid]) / 2.0, 2)
+
+
+def _spy_forward_sample(history: list[dict[str, Any]], picks: list[dict[str, Any]], sessions: list[str]) -> dict[str, Any]:
+    index = {day: idx for idx, day in enumerate(sessions)}
+    out = {}
+    for horizon in (5, 21):
+        values = []
+        for row in picks:
+            start = index.get(str(row.get("date")))
+            if start is None or start + horizon >= len(sessions):
+                continue
+            start_px = _close_on(history, sessions[start])
+            end_px = _close_on(history, sessions[start + horizon])
+            if start_px and end_px:
+                values.append(end_px / start_px - 1.0)
+        if not values:
+            out[f"hold_{horizon}"] = None
+            continue
+        values_sorted = sorted(values)
+        mid = len(values_sorted) // 2
+        out[f"hold_{horizon}"] = {
+            "count": len(values),
+            "mean": round(sum(values) / len(values), 6),
+            "median": round(values_sorted[mid], 6),
+            "min": round(values_sorted[0], 6),
+            "max": round(values_sorted[-1], 6),
+        }
+    return out
+
+
 def _exit_reasons(trades: list[dict[str, Any]]) -> dict[str, int]:
     counts: dict[str, int] = {}
     for trade in trades:
@@ -288,6 +335,8 @@ def _consecutive_turnover(
         "sessions": window,
         "core_average_turnover": _avg_turnover(core_logs),
         "emerging_average_turnover": _avg_turnover(emerging_logs),
+        "core_average_names_kept": _avg_kept(core_logs),
+        "emerging_average_names_kept": _avg_kept(emerging_logs),
         "core_picks": core_logs,
         "emerging_picks": emerging_logs,
     }
@@ -295,4 +344,9 @@ def _consecutive_turnover(
 
 def _avg_turnover(logs: list[dict[str, Any]]) -> float | None:
     values = [turnover_rate(prev["tickers"], curr["tickers"]) for prev, curr in zip(logs, logs[1:])]
+    return None if not values else round(sum(values) / len(values), 4)
+
+
+def _avg_kept(logs: list[dict[str, Any]]) -> float | None:
+    values = [len(set(prev["tickers"]) & set(curr["tickers"])) for prev, curr in zip(logs, logs[1:])]
     return None if not values else round(sum(values) / len(values), 4)

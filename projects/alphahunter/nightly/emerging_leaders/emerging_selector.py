@@ -293,16 +293,18 @@ def _previous_emerging_tickers(config: dict[str, Any]) -> list[str]:
     output = config.get("output", {}) if isinstance(config.get("output"), dict) else {}
     path_value = output.get("latest_emerging_leaders_json") or "projects/alphahunter/output/nightly/emerging_leaders/latest_emerging_leaders.json"
     from ..config import resolve_path
+    from ..core_watchlist.nightly_bootstrap import trading_session_date
+    from ..core_watchlist.top5_selector import _payload_session, _read_json
 
-    path = resolve_path(path_value)
-    if not path.exists():
-        return []
-    try:
-        import json
-
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        return []
+    latest = resolve_path(path_value)
+    prior = latest.with_name("prior_session_emerging_leaders.json")
+    payload = _read_json(latest)
+    session = trading_session_date()
+    current_session = _payload_session(payload)
+    if payload and current_session == session and prior.exists():
+        payload = _read_json(prior)
+    elif payload and current_session and current_session != session:
+        prior.write_text(__import__("json").dumps(payload), encoding="utf-8")
     rows = payload.get("emerging_leaders") if isinstance(payload, dict) else []
     return [str(item.get("ticker") or "").upper() for item in rows or [] if isinstance(item, dict) and item.get("ticker")]
 

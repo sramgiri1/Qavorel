@@ -96,7 +96,8 @@ def simulate_trade(
         return None
     raw_entry = float(fill["raw_price"])
     if not plan_is_valid(plan, raw_entry):
-        return {"rejected": True, "reject_reason": "invalid_geometry", "ticker": plan.get("ticker"), "signal_date": as_of}
+        reason = "missing_levels" if _num(plan.get("invalidation_level") or plan.get("invalidation")) is None or _num(plan.get("target_2") or plan.get("target_1")) is None else "fill_outside_plan"
+        return {"rejected": True, "reject_reason": reason, "ticker": plan.get("ticker"), "signal_date": as_of, "entry_price": raw_entry}
     invalidation = _num(plan.get("invalidation_level") or plan.get("invalidation"))
     target = _num(plan.get("target_2") or plan.get("target_1"))
     horizon = horizon_days if horizon_days is not None else plan_horizon_days(plan)
